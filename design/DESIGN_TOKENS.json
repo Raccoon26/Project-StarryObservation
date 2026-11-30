@@ -1,32 +1,155 @@
 {
   "schemaVersion": 1,
-  "designVersion": "4.0",
+  "designVersion": "4.0+DESIGN-06-R1",
   "status": "proposed implementation baseline; user review pending",
-  "productName": {"ja": "星空観測", "en": "Starry Observation"},
+  "productName": {
+    "ja": "星空観測",
+    "en": "Starry Observation"
+  },
   "units": "iOS logical points; not screenshot pixels",
   "colors": {
     "dark": {
-      "background": "#0B1020", "surface": "#0F1629", "card": "#1A2338", "elevated": "#232E48",
-      "primary": "#6878FF", "accent": "#9D5CFF", "primaryButton": "#5941D6", "onPrimaryButton": "#FFFFFF",
-      "text": "#FFFFFF", "textSecondary": "#B8C4DA", "textMuted": "#9DAAC3", "border": "#465575",
-      "success": "#4CD69B", "warning": "#F6C55B", "error": "#FF6B6B", "info": "#8BBFFF",
-      "skyGrid": "#7289BD", "constellationLine": "#8CA6EC", "selectedObject": "#C4A7FF"
+      "background": "#0B1020",
+      "surface": "#0F1629",
+      "card": "#1A2338",
+      "elevated": "#232E48",
+      "primary": "#6878FF",
+      "accent": "#9D5CFF",
+      "primaryButton": "#5941D6",
+      "onPrimaryButton": "#FFFFFF",
+      "text": "#FFFFFF",
+      "textSecondary": "#B8C4DA",
+      "textMuted": "#9DAAC3",
+      "border": "#465575",
+      "success": "#4CD69B",
+      "warning": "#F6C55B",
+      "error": "#FF6B6B",
+      "info": "#8BBFFF",
+      "skyGrid": "#7289BD",
+      "constellationLine": "#8CA6EC",
+      "selectedObject": "#C4A7FF"
     },
     "nightRed": {
-      "background": "#050000", "surface": "#100202", "card": "#1A0404", "elevated": "#240707",
-      "primary": "#A82A2A", "accent": "#C43D3D", "primaryButton": "#6F1717", "onPrimaryButton": "#F8B2B2",
-      "text": "#E38A8A", "textSecondary": "#D07A7A", "textMuted": "#B76A6A", "border": "#6D2626",
-      "success": "#DF8585", "warning": "#F29A9A", "error": "#FFA1A1", "info": "#D98C8C",
-      "skyGrid": "#743131", "constellationLine": "#B84F4F", "selectedObject": "#F49B9B"
+      "background": "#050000",
+      "surface": "#100202",
+      "card": "#1A0404",
+      "elevated": "#240707",
+      "primary": "#A82A2A",
+      "accent": "#C43D3D",
+      "primaryButton": "#6F1717",
+      "onPrimaryButton": "#F8B2B2",
+      "text": "#E38A8A",
+      "textSecondary": "#D07A7A",
+      "textMuted": "#B76A6A",
+      "border": "#6D2626",
+      "success": "#DF8585",
+      "warning": "#F29A9A",
+      "error": "#FFA1A1",
+      "info": "#D98C8C",
+      "skyGrid": "#743131",
+      "constellationLine": "#B84F4F",
+      "selectedObject": "#F49B9B"
     },
-    "powerSaving": {"background": "#000000", "text": "#929AA8", "secondary": "#738096", "control": "#171D26"}
+    "powerSaving": {
+      "background": "#000000",
+      "text": "#929AA8",
+      "secondary": "#738096",
+      "control": "#171D26"
+    }
   },
-  "typography": {"family": "system with native script fallback", "largeTitle": 28, "title": 22, "section": 18, "body": 16, "secondary": 14, "caption": 12, "dynamicType": true, "tabularNumbersForMetrics": true},
-  "spacing": {"xs": 4, "sm": 8, "md": 12, "lg": 16, "xl": 24, "xxl": 32, "screenInset": 16},
-  "radius": {"small": 8, "control": 12, "card": 16, "modal": 24, "pill": 999},
-  "controls": {"minimumHitTarget": 44, "gloveModeMinimumHitTarget": 56, "primaryButtonMinHeight": 48, "shutterDiameter": 68, "tabIcon": 24, "standardIcon": 24, "borderWidth": 1},
-  "navigation": {"tabs": ["home", "sky", "capture", "encyclopedia", "records"], "jaLabels": ["ホーム", "星図", "撮影", "図鑑", "記録"], "settingsEntry": "home toolbar", "captureHidesTabs": true},
-  "motion": {"standardTransitionMs": 200, "respectReduceMotion": true, "continuousDecorativeAnimation": false},
-  "accessibility": {"rtl": true, "colorOnlyStatusForbidden": true, "systemVoiceOver": true, "normalTextContrastTarget": 4.5, "largeTextContrastTarget": 3, "testAtRuntime": true},
-  "assetPolicy": {"referenceImagesAreNotRuntimeAssets": true, "noPhoneFramesInApp": true, "approvedIconSource": "reference/00_design_overview.png", "iconReferenceCrop": "assets/app_icon.png", "productionIcon1024Required": true}
+  "typography": {
+    "family": "system with native script fallback",
+    "largeTitle": 28,
+    "title": 22,
+    "section": 18,
+    "body": 16,
+    "secondary": 14,
+    "caption": 12,
+    "dynamicType": true,
+    "tabularNumbersForMetrics": true
+  },
+  "spacing": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "xxl": 32,
+    "screenInset": 16
+  },
+  "radius": {
+    "small": 8,
+    "control": 12,
+    "card": 16,
+    "modal": 24,
+    "pill": 999
+  },
+  "controls": {
+    "minimumHitTarget": 44,
+    "gloveModeMinimumHitTarget": 56,
+    "primaryButtonMinHeight": 48,
+    "shutterDiameter": 68,
+    "tabIcon": 24,
+    "standardIcon": 24,
+    "borderWidth": 1
+  },
+  "navigation": {
+    "tabs": [
+      "home",
+      "sky",
+      "capture",
+      "encyclopedia",
+      "records"
+    ],
+    "jaLabels": [
+      "ホーム",
+      "星図",
+      "撮影",
+      "図鑑",
+      "記録"
+    ],
+    "settingsEntry": "home toolbar",
+    "captureHidesTabs": true
+  },
+  "motion": {
+    "standardTransitionMs": 200,
+    "respectReduceMotion": true,
+    "continuousDecorativeAnimation": false
+  },
+  "accessibility": {
+    "rtl": true,
+    "colorOnlyStatusForbidden": true,
+    "systemVoiceOver": true,
+    "normalTextContrastTarget": 4.5,
+    "largeTextContrastTarget": 3,
+    "testAtRuntime": true
+  },
+  "assetPolicy": {
+    "referenceImagesAreNotRuntimeAssets": true,
+    "noPhoneFramesInApp": true,
+    "approvedIconSource": "reference/00_design_overview.png",
+    "iconReferenceCrop": "assets/app_icon.png",
+    "productionIcon1024Required": true
+  },
+  "monetization": {
+    "bannerEligibleRoutes": [
+      "home",
+      "encyclopediaList",
+      "recordsList"
+    ],
+    "placement": "separate layout sibling above tab bar; measured height; never overlay content",
+    "collapseWhenHidden": true,
+    "targetJapanPriceJPY": 500,
+    "priceDisplay": "StoreKit Product.displayPrice",
+    "purchaseType": "nonConsumable",
+    "featureParity": true,
+    "suppressDuringCapture": true,
+    "suppressInNightAndEducationModes": true,
+    "sharedContentTree": true,
+    "preserveContentAndHitTargets": true,
+    "scrollLastCardFullyIntoView": true,
+    "suppressWhenInsufficientSpace": true,
+    "collapseAdOnlySpacing": true,
+    "minimumNoninteractiveSeparationPt": 8
+  }
 }
