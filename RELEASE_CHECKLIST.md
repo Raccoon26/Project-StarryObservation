@@ -1,0 +1,10 @@
+# Release checklist — all unchecked initially
+- [ ] Confirm Apple Developer membership, legal seller identity, agreements/tax/bank, app identifier, signing and current SDK/OS submission requirements; no credentials committed.
+- [ ] Verify supported hardware/OS, actual tested capabilities and accessibility; no untested claims of silent, background, max MP or unlimited guarantees. All release-blocking QA evidence and unresolved gaps reviewed.
+- [ ] License manifest including catalog, solver, images, fonts/icons, dependencies; accurate offline credits; no unauthorized NAOJ association or logo. Production icon approved and validated at 1024px; screenshots actual app (not mockups), localized metadata.
+- [ ] Privacy policy and support URL, app privacy answers, SDK manifests, consent/age/ATT where applicable, data retention/delete, permissions descriptions. No own backend or required account. Test network separation and ad-free policies.
+- [ ] StoreKit non-consumable product registered, Japan ¥500 target tier verified, localized price/description, review screenshot, restore/refund/revocation and sandbox verified. No subscription. Confirm current regional fees and tax rather than assuming fixed net revenue.
+- [ ] Global countries/regions where lawful; check current EU trader disclosures, mainland China and other local requirements, age rating/export compliance and regional ad/privacy rules. Do not enable territories with unmet requirements. Localized listings and screenshots truthful; launch locale coverage verified.
+- [ ] TestFlight internal/external testing, real device outdoor capture, long-session reliability, migration/backup/restore, offline and accessibility, crash/thermal checks; fix blockers.
+- [ ] Archive release build, signing, build number and version 1.0.0; no design ref files/test fixtures/secrets/test ads in production; review notes explain offline core, optional IAP, limitations, permissions. Submit only with user authorization.
+- [ ] Release plan, rollback/patch, issue reporting, user support; no unsupported promise of partnerships. Track release status and post-release defects. Android later, separate platform review.
