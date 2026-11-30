@@ -1,0 +1,230 @@
+{
+  "status": "reference drafts; review required",
+  "screen_count": 27,
+  "screens": [
+    {
+      "path": "design/reference/01_home.png",
+      "pixels": [
+        863,
+        1822
+      ],
+      "method": "standalone generated original; not upscaled"
+    },
+    {
+      "path": "design/reference/02_sky_map.png",
+      "pixels": [
+        863,
+        1822
+      ],
+      "method": "standalone generated original; not upscaled"
+    },
+    {
+      "path": "design/reference/03_ar_mode.png",
+      "pixels": [
+        1290,
+        2796
+      ],
+      "method": "new native 3x UI reference render (not an upscaled crop)"
+    },
+    {
+      "path": "design/reference/04_search.png",
+      "pixels": [
+        863,
+        1822
+      ],
+      "method": "standalone generated original; not upscaled"
+    },
+    {
+      "path": "design/reference/05_navigation.png",
+      "pixels": [
+        863,
+        1822
+      ],
+      "method": "standalone generated original; not upscaled"
+    },
+    {
+      "path": "design/reference/06_camera.png",
+      "pixels": [
+        863,
+        1822
+      ],
+      "method": "standalone generated original; not upscaled"
+    },
+    {
+      "path": "design/reference/07_capture_check.png",
+      "pixels": [
+        863,
+        1822
+      ],
+      "method": "standalone generated original; not upscaled"
+    },
+    {
+      "path": "design/reference/08_long_exposure.png",
+      "pixels": [
+        863,
+        1822
+      ],
+      "method": "standalone generated original; not upscaled"
+    },
+    {
+      "path": "design/reference/08a_power_saving.png",
+      "pixels": [
+        1290,
+        2796
+      ],
+      "method": "new native 3x UI reference render (not an upscaled crop)"
+    },
+    {
+      "path": "design/reference/08b_capture_settings.png",
+      "pixels": [
+        1290,
+        2796
+      ],
+      "method": "new native 3x UI reference render (not an upscaled crop)"
+    },
+    {
+      "path": "design/reference/08c_pro_camera.png",
+      "pixels": [
+        1290,
+        2796
+      ],
+      "method": "new native 3x UI reference render (not an upscaled crop)"
+    },
+    {
+      "path": "design/reference/09_capture_result.png",
+      "pixels": [
+        863,
+        1822
+      ],
+      "method": "standalone generated original; not upscaled"
+    },
+    {
+      "path": "design/reference/10_image_editor.png",
+      "pixels": [
+        1290,
+        2796
+      ],
+      "method": "new native 3x UI reference render (not an upscaled crop)"
+    },
+    {
+      "path": "design/reference/11_encyclopedia.png",
+      "pixels": [
+        1290,
+        2796
+      ],
+      "method": "new native 3x UI reference render (not an upscaled crop)"
+    },
+    {
+      "path": "design/reference/12_observation_plan.png",
+      "pixels": [
+        1290,
+        2796
+      ],
+      "method": "new native 3x UI reference render (not an upscaled crop)"
+    },
+    {
+      "path": "design/reference/13_observation_log.png",
+      "pixels": [
+        1290,
+        2796
+      ],
+      "method": "new native 3x UI reference render (not an upscaled crop)"
+    },
+    {
+      "path": "design/reference/14_settings.png",
+      "pixels": [
+        863,
+        1822
+      ],
+      "method": "standalone generated original; not upscaled"
+    },
+    {
+      "path": "design/reference/15_language.png",
+      "pixels": [
+        863,
+        1822
+      ],
+      "method": "standalone generated original; not upscaled"
+    },
+    {
+      "path": "design/reference/16_storage_management.png",
+      "pixels": [
+        1290,
+        2796
+      ],
+      "method": "new native 3x UI reference render (not an upscaled crop)"
+    },
+    {
+      "path": "design/reference/17_image_stacking.png",
+      "pixels": [
+        1290,
+        2796
+      ],
+      "method": "new native 3x UI reference render (not an upscaled crop)"
+    },
+    {
+      "path": "design/reference/18_night_mode.png",
+      "pixels": [
+        1290,
+        2796
+      ],
+      "method": "new native 3x UI reference render (not an upscaled crop)"
+    },
+    {
+      "path": "design/reference/19_accessibility.png",
+      "pixels": [
+        1290,
+        2796
+      ],
+      "method": "new native 3x UI reference render (not an upscaled crop)"
+    },
+    {
+      "path": "design/reference/20_onboarding.png",
+      "pixels": [
+        1290,
+        2796
+      ],
+      "method": "new native 3x UI reference render (not an upscaled crop)"
+    },
+    {
+      "path": "design/reference/21_permissions.png",
+      "pixels": [
+        1290,
+        2796
+      ],
+      "method": "new native 3x UI reference render (not an upscaled crop)"
+    },
+    {
+      "path": "design/reference/22_error_states.png",
+      "pixels": [
+        1290,
+        2796
+      ],
+      "method": "new native 3x UI reference render (not an upscaled crop)"
+    },
+    {
+      "path": "design/reference/23_equipment.png",
+      "pixels": [
+        1290,
+        2796
+      ],
+      "method": "new native 3x UI reference render (not an upscaled crop)"
+    },
+    {
+      "path": "design/reference/24_backup_restore.png",
+      "pixels": [
+        1290,
+        2796
+      ],
+      "method": "new native 3x UI reference render (not an upscaled crop)"
+    }
+  ],
+  "icon": {
+    "path": "design/assets/app_icon.png",
+    "pixels": [
+      1024,
+      1024
+    ],
+    "status": "vector-style recreation draft, approval required"
+  }
+}
