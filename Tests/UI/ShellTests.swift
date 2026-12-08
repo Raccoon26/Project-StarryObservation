@@ -54,6 +54,18 @@ final class ShellTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["設定"].exists)
     }
 
+    #if targetEnvironment(simulator)
+    @MainActor
+    func testCameraDiagnosticReportsNoPhysicalCameraInSimulator() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--camera-probe-report"]
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Camera probe"].exists)
+        XCTAssertTrue(app.staticTexts["No physical camera available."].exists)
+        XCTAssertFalse(app.buttons["Capture one test image"].exists)
+    }
+    #endif
+
     @MainActor
     private func attachScreenshot(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())

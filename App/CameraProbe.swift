@@ -7,6 +7,7 @@ import SwiftUI
 private struct ProbeLens: Identifiable, Sendable {
     let id: String
     let name: String
+    let isRear: Bool
 }
 
 private enum ProbeFormat: String, CaseIterable, Identifiable, Sendable {
@@ -232,6 +233,9 @@ private final class CameraProbe: @unchecked Sendable {
 }
 
 struct CameraProbeView: View {
+    var runDeviceReport = false
+    var testPhotos = false
+
     @Environment(\.scenePhase) private var scenePhase
     @State private var probe = CameraProbe()
     @State private var lenses: [ProbeLens] = []
@@ -241,6 +245,8 @@ struct CameraProbeView: View {
     @State private var silent = false
     @State private var busy = false
     @State private var message = ""
+    @State private var hasReportPermission = false
+    @State private var didRunReport = false
 
     var body: some View {
         Form {
@@ -274,11 +280,20 @@ struct CameraProbeView: View {
         }
         .disabled(busy)
         .navigationTitle("Camera probe")
-        .onAppear {
+        .task {
             lenses = CameraProbe.devices().map {
-                ProbeLens(id: $0.uniqueID, name: $0.localizedName)
+                ProbeLens(id: $0.uniqueID, name: $0.localizedName, isRear: $0.position == .back)
             }
             lens = lenses.first?.id ?? ""
+            if runDeviceReport {
+                hasReportPermission = await AVCaptureDevice.requestAccess(for: .video)
+                if !hasReportPermission { emitReport("Camera permission unavailable.") }
+            }
+        }
+        .task(id: hasReportPermission && scenePhase == .active) {
+            guard hasReportPermission, scenePhase == .active, !didRunReport else { return }
+            didRunReport = true
+            await reportRearCameras()
         }
         .onDisappear { endSession() }
         .onChange(of: scenePhase) { phase in
@@ -310,14 +325,59 @@ struct CameraProbeView: View {
         defer { busy = false }
         do {
             let result = try await probe.capture(format: format, silent: silent)
-            let requested = result.requestedMaximum
-            let actual = result.encodedDimensions
-            let difference = result.matchesRequest ? "" : "\nDelivered dimensions differ from request."
-            let resolved = result.resolvedDimensions.map { "\($0.width)×\($0.height)" } ?? "unavailable"
-            message = "Requested: \(requested.width)×\(requested.height)\nResolved: \(resolved)\nEncoded: \(actual.width)×\(actual.height)\(difference)"
+            message = deliveryReport(result)
         } catch {
             message = error.localizedDescription
         }
+    }
+
+    private func reportRearCameras() async {
+        let rear = lenses.filter(\.isRear)
+        guard !rear.isEmpty else {
+            emitReport("No physical rear camera; no device measurements.")
+            return
+        }
+        busy = true
+        defer {
+            endSession()
+            busy = false
+            emitReport("Finished.")
+        }
+        emitReport("Thermal state: \(ProcessInfo.processInfo.thermalState); Low Power Mode: \(ProcessInfo.processInfo.isLowPowerModeEnabled)")
+        for camera in rear {
+            guard scenePhase == .active, !Task.isCancelled else { return }
+            do {
+                let current = try await probe.inspect(lens: camera.id)
+                emitReport("\(camera.name)\n\(current.report)")
+                if testPhotos {
+                    for format in current.formats {
+                        guard scenePhase == .active, !Task.isCancelled else { return }
+                        let quiet = current.shutter == .supported
+                        do {
+                            let photo = try await probe.capture(format: format, silent: quiet)
+                            emitReport("\(camera.name) \(format.rawValue) suppression requested=\(quiet)\n\(deliveryReport(photo))")
+                        } catch {
+                            emitReport("\(camera.name) \(format.rawValue): \(error.localizedDescription)")
+                        }
+                    }
+                }
+            } catch {
+                emitReport("\(camera.name): \(error.localizedDescription)")
+            }
+        }
+    }
+
+    private func deliveryReport(_ result: PhotoDelivery) -> String {
+        let requested = result.requestedMaximum
+        let actual = result.encodedDimensions
+        let resolved = result.resolvedDimensions.map { "\($0.width)×\($0.height)" } ?? "unavailable"
+        let difference = result.matchesRequest ? "" : "\nDelivered dimensions differ from request."
+        return "Requested: \(requested.width)×\(requested.height)\nResolved: \(resolved)\nEncoded: \(actual.width)×\(actual.height)\(difference)"
+    }
+
+    private func emitReport(_ report: String) {
+        message = report
+        FileHandle.standardOutput.write(Data(("[Starry camera probe] " + report + "\n").utf8))
     }
 
     private func endSession() {

@@ -4,7 +4,7 @@ An offline-first stargazing and astrophotography app in development for iPhone. 
 
 ## Run and test
 
-Use Xcode 27.2 or a compatible Xcode with Swift 6 for the app. The provisional minimum is iOS 16. Open `StarryObservation.xcodeproj` and run the shared `StarryObservation` scheme with an iPhone simulator. Add a matching development provisioning profile before installing on a physical iPhone. The diagnostic camera route is available in Debug when the launch argument `--camera-probe` is present. Its safe field procedure is in [camera capabilities](CAMERA_CAPABILITY_MATRIX.md).
+Use Xcode 27.2 or a compatible Xcode with Swift 6 for the app. The provisional minimum is iOS 16. Open `StarryObservation.xcodeproj` and run the shared `StarryObservation` scheme with an iPhone simulator. Add a matching development provisioning profile before installing on a physical iPhone. The diagnostic camera route is available in Debug when the launch argument `--camera-probe` is present. Use `--camera-probe-report` to inspect rear lenses from the device console, and explicitly add `--camera-probe-test-photos` for one single shot per advertised format. See the [camera capabilities and field procedure](CAMERA_CAPABILITY_MATRIX.md).
 
 ```sh
 sh scripts/check-foundation.sh

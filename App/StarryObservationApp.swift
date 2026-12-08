@@ -3,7 +3,20 @@ import SwiftUI
 @main
 struct StarryObservationApp: App {
     var body: some Scene {
-        WindowGroup { ObservationTabs() }
+        WindowGroup {
+            #if DEBUG
+            let arguments = ProcessInfo.processInfo.arguments
+            if arguments.contains("--camera-probe-report") {
+                NavigationStack {
+                    CameraProbeView(runDeviceReport: true, testPhotos: arguments.contains("--camera-probe-test-photos"))
+                }
+            } else {
+                ObservationTabs()
+            }
+            #else
+            ObservationTabs()
+            #endif
+        }
     }
 }
 
