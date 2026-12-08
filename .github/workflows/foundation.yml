@@ -23,6 +23,7 @@ jobs:
         run: |
           python3 scripts/audit_design.py
           python3 scripts/audit_gates.py
+          python3 scripts/generate_design_tokens.py --check
       - name: Test portable Swift
         run: |
           docker run --rm --volume "$PWD:/source:ro" --workdir /source swift:6.4.3-noble \

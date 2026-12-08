@@ -54,3 +54,16 @@ The user approved DEV-00R as the foundation and feasibility completion review. E
 | H00-10 | R06, R07, R11 | QA-04 | Safe 1/3/6/12/24-hour runs with device, mode, interruptions, thermal/battery, disk and recovery evidence. | PENDING |
 | H00-11 | R01, R05, R09, R11 | DEV-02, DEV-15, QA-05 | Run launch, navigation, installed language fallback and camera availability checks at the chosen minimum iOS runtime. | PENDING |
 | H00-12 | R01, R11 | DEV-01, QA-01, RELEASE-01 | Obtain user approval of the production icon, verify visual fidelity and asset-catalog variants, and inspect the signed archive before release. | PENDING |
+
+## DEV-01 design-system traceability
+
+| Acceptance | Requirements | DEV-01 evidence and downstream boundary |
+|---|---|---|
+| F01-01 | R01, R09 | Generated token equality, active contrast, shared components, dark/red/black theme foundations, scalable text and touch semantics. Full right/left reachability, spoken VoiceOver and release accessibility remain DEV-37/QA-01. |
+| F01-02 | R01, R02, R03, R04 | Home and settings fidelity, five-tab presentation, honest empty content and reusable observing roles. Independent routing/restoration stays DEV-02. Sky, catalog, planner and records stay in existing functional stages. |
+| F01-03 | R05, R06, R07, R08 | Capture, progress, storage and image presentation fixtures. Existing camera and processing baseline regressions preserved. H00-01–H00-10 and the product imaging gates are still required. |
+| F01-04 | R09 | Five existing offline locales, wrapped long/RTL fixture, selection and persistence checks. Full translations, linguistic review and release RTL/accessibility stay DEV-03/DATA-07/DEV-37. |
+| F01-05 | R10 | Banner sibling geometry, policy and last-content interaction checks. SDK, consent, StoreKit and purchase parity remain DEV-39/QA-05. |
+| F01-06 | R11 | Design/asset audit, no Release fixture or reference images, simulator and CI. H00-11 minimum runtime and H00-12 production icon approval remain mandatory. |
+
+[DEV-01 verification](DEV-01_VERIFICATION.md) records screenshots, executions, limitations and PR acceptance. The existing product requirement statuses and all twelve DEV-00R gates remain open where unverified.

@@ -1,12 +1,13 @@
-# Project status — DEV-00 and DEV-00R closeout
+# Project status
 
 | Stage | Current status | Evidence and remaining work |
 |---|---|---|
-| DESIGN-01–06 | REFERENCES_AUDITED | 42 decoded PNGs, 27 DESIGN-05 paths, shared tokens and DESIGN-06 Rev.1 placement audited. Visual implementation and icon approval remain open. |
-| DEV-00 | COMPLETE upon validated merge of PR #1 | Foundation and feasibility acceptance under DEV-00R. See the product gates below for separate acceptance evidence. |
-| DEV-01–39 / DATA-01–08 / QA-01–05 / RELEASE-01–03 | NOT_STARTED | Roadmap intact. No production observation, camera, catalog, language, accessibility, monetization or distribution capability declared complete. |
+| DESIGN-01–06 | REFERENCES_AUDITED | 42 decoded PNGs, 27 DESIGN-05 paths, shared tokens and DESIGN-06 Rev.1 placement audited. DEV-01 implements the native shell. Feature screens and icon approval retain their assigned gates. |
+| DEV-00 | COMPLETE | Foundation and feasibility acceptance under DEV-00R. See the product gates below for separate acceptance evidence. |
+| DEV-01 | COMPLETE on verified merge | Native design system, shared components, Home, Settings and Debug fixtures. Local acceptance passed. GitHub CI and merge are tracked in the DEV-01 pull request. |
+| DEV-02–39 / DATA-01–08 / QA-01–05 / RELEASE-01–03 | NOT_STARTED | Roadmap intact. No production observation, camera, catalog, language, accessibility, monetization or distribution capability declared complete. |
 
-Baseline `fc1cc2b` from `origin/main`. Work branch `dev/dev-00-foundation`. [Draft PR #1](https://github.com/Raccoon26/Project-StarryObservation/pull/1) records the published commit IDs and open stage gate. See [traceability](REQUIREMENTS_MATRIX.md#dev-00-audit), [design evidence](DESIGN_AUDIT.md), [camera procedure](CAMERA_CAPABILITY_MATRIX.md), [technical details](TECHNICAL_FEASIBILITY.md), and [candidate licenses](DEPENDENCY_LICENSES.md). Japanese is the shell default. The other four locale resources cover the small shell only and await native-language and scientific review. iOS 16 is a provisional deployment floor, and this stage was tested with newer tooling. No production SDK, account, backend, tracking, ads, payment or App Store configuration was introduced.
+DEV-00 baseline `fc1cc2b` from `origin/main`. Work branch `dev/dev-00-foundation`. [PR #1](https://github.com/Raccoon26/Project-StarryObservation/pull/1) records that stage's published commits and merge. See [traceability](REQUIREMENTS_MATRIX.md#dev-00-audit), [design evidence](DESIGN_AUDIT.md), [camera procedure](CAMERA_CAPABILITY_MATRIX.md), [technical details](TECHNICAL_FEASIBILITY.md), and [candidate licenses](DEPENDENCY_LICENSES.md). Japanese is the shell default. The other four locale resources cover the shell and await native-language and scientific review. iOS 16 is a provisional deployment floor, and the app was tested with newer tooling. No production SDK, account, backend, tracking, ads, payment or App Store configuration was introduced.
 
 ## Evidence and commands
 
@@ -48,3 +49,9 @@ DEV-01 formal entry follows verified completion and merge of [PR #1](https://git
 - The synthetic 8064 × 6048 fixture was rerun on Mac at 3 and 24 frames. Each run restored its expected mean and retained 780,337,232 checkpoint bytes. Peak RSS was 1,370,734,592 and 1,119,944,704 bytes respectively during concurrent local validation. This comparison covers a fixed geometry and two run lengths. iOS memory, throughput and real RGB remain H00-04/H00-05.
 - The release bundle audit checks scoped privacy metadata, installed locale tables and exclusion of design references. The manifest declares C617.1 for app-private checkpoint file metadata and CA92.1 for local preferences. Camera inspection uses the existing public API and a foreground diagnostic. See [Apple's required-reason categories](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype).
 - Design audit passed all 42 PNGs and 27 DESIGN-05 manifest paths. The gate audit checks all 12 follow-on IDs and their roadmap and test-plan references. The standard public `macos-26` job adds portable Swift, unsigned device build and simulator UI verification alongside the existing Linux job. [PR #1](https://github.com/Raccoon26/Project-StarryObservation/pull/1) records the final local UI result, hosted checks, review disposition and merge state. See [runner terms](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
+
+## DEV-01 design implementation
+
+PR #1 merged at `85dba688780672d5f42e40da04e8f36e12a7adf6`. Its [post-merge Foundation checks](https://github.com/Raccoon26/Project-StarryObservation/actions/runs/48089665773) passed on Linux and macOS. DEV-01 work uses `dev/dev-01-design-system`. See [design system](DESIGN_SYSTEM.md) and [visual verification](DEV-01_VERIFICATION.md). [H00-01–H00-12](REQUIREMENTS_MATRIX.md#dev-00r-follow-on-gates) retain their downstream owners and requirements.
+
+DEV-01 local acceptance covers 17 Swift tests, unsigned Release and compiled resource inspection, eight iPhone 17e UI cases, and two focused iPhone SE (3rd generation) UI cases. The iPhone 13 Pro Max evidence verifies the installed Debug app's Home and theme rendering. Visual comparisons cover the compact and large viewports, safe areas, banners, Increase Contrast, AX XXXL, and language-direction fixtures. [DEV-01 PR and CI](https://github.com/Raccoon26/Project-StarryObservation/pulls?q=is%3Apr+head%3Adev%2Fdev-01-design-system) record the final GitHub acceptance. Standalone tab navigation and restoration begin in DEV-02 after the verified merge.

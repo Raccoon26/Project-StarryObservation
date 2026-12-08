@@ -7,3 +7,26 @@
 "settings" = "设置";
 "language" = "显示语言";
 "unavailable" = "此功能正在开发中。";
+
+"common.back" = "返回";
+"common.close" = "关闭";
+"settings.display" = "显示与操作";
+"settings.gloves" = "手套模式";
+"theme.standard" = "标准深色";
+"theme.nightRed" = "夜间红色";
+"theme.powerSaving" = "省电显示";
+"home.offlineShell" = "支持离线";
+"home.tonight" = "今晚的观测推荐";
+"home.noRecommendations" = "暂无推荐";
+"home.noRecommendationsDetail" = "有可用建议时，将在此显示。";
+"home.explore" = "观测菜单";
+"home.find" = "寻找星星";
+"home.photograph" = "拍摄星星";
+"home.plan" = "观测计划";
+"home.plannerUnavailable" = "观测计划目前不可用。";
+"home.recent" = "近期记录";
+"home.noRecords" = "暂无观测记录。";
+"home.tips" = "观测提示";
+"home.tipSummary" = "在暗处给眼睛一点时间适应黑暗。";
+"home.readTip" = "阅读提示";
+"home.tipDetail" = "选择可安全站立的位置。避开明亮的屏幕和灯光，等眼睛适应黑暗后再观测。";

@@ -7,15 +7,18 @@ final class ShellTests: XCTestCase {
         // An invalid stored value exercises the same fallback as a clean install.
         app.launchArguments = ["-AppleLanguages", "(en)", "-starry.locale", "invalid"]
         app.launch()
-        XCTAssertTrue(app.navigationBars["星空観測"].exists)
-        XCTAssertEqual(app.tabBars.buttons.count, 5)
-        for tab in ["星図", "撮影", "図鑑", "記録"] {
-            app.tabBars.buttons[tab].tap()
-            XCTAssertTrue(app.navigationBars[tab].exists)
+        XCTAssertTrue(app.staticTexts["home.productHeading"].exists)
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "tab.")).count, 5)
+        for (id, label) in [("sky", "星図"), ("capture", "撮影"), ("encyclopedia", "図鑑"), ("records", "記録")] {
+            let tab = app.buttons["tab.\(id)"]
+            XCTAssertEqual(tab.label, label)
+            tab.tap()
+            XCTAssertEqual(app.staticTexts["page.heading"].label, label)
+            XCTAssertTrue(tab.isSelected)
             XCTAssertTrue(app.staticTexts["shell.status"].exists)
         }
-        app.tabBars.buttons["ホーム"].tap()
-        XCTAssertTrue(app.navigationBars["星空観測"].exists)
+        app.buttons["tab.home"].tap()
+        XCTAssertTrue(app.staticTexts["home.productHeading"].exists)
         attachScreenshot("Home-Japanese")
     }
 
@@ -29,11 +32,11 @@ final class ShellTests: XCTestCase {
             let app = XCUIApplication()
             app.launchArguments = ["-starry.locale", locale, "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
             app.launch()
-            XCTAssertTrue(app.tabBars.buttons[sky].exists, locale)
+            XCTAssertEqual(app.buttons["tab.sky"].label, sky, locale)
             XCTAssertEqual(app.staticTexts["home.productHeading"].label, "Starry Observation", locale)
             if locale == "ko" { attachScreenshot("Home-\(locale)-AXXXL") }
             app.buttons["home.settings"].tap()
-            XCTAssertTrue(app.navigationBars[settings].exists, locale)
+            XCTAssertEqual(app.staticTexts["page.heading"].label, settings, locale)
             attachScreenshot("Settings-\(locale)-AXXXL")
             app.terminate()
         }
@@ -45,13 +48,48 @@ final class ShellTests: XCTestCase {
         app.launch()
         app.buttons["home.settings"].tap()
         app.buttons["locale.en"].tap()
-        XCTAssertTrue(app.navigationBars["Settings"].exists)
+        XCTAssertEqual(app.staticTexts["page.heading"].label, "Settings")
         app.terminate()
         app.launch()
-        XCTAssertTrue(app.tabBars.buttons["Sky Map"].exists)
+        XCTAssertEqual(app.buttons["tab.sky"].label, "Sky Map")
         app.buttons["home.settings"].tap()
         app.buttons["locale.ja"].tap()
-        XCTAssertTrue(app.navigationBars["設定"].exists)
+        XCTAssertEqual(app.staticTexts["page.heading"].label, "設定")
+    }
+
+    @MainActor
+    func testSettingsDisplayPreferencesAndTouchTargets() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-starry.locale", "en"]
+        app.launch()
+        let settings = app.buttons["home.settings"]
+        XCTAssertGreaterThanOrEqual(settings.frame.width, 44)
+        settings.tap()
+        attachScreenshot("Settings-Standard")
+        let content = app.scrollViews["page.content"]
+        let night = app.buttons["theme.nightRed"]
+        let gloves = app.switches["Glove mode"]
+        reveal(night, in: content)
+        night.tap()
+        XCTAssertTrue(night.isSelected)
+        reveal(gloves, in: content)
+        if gloves.value as? String != "1" { gloves.tap() }
+        XCTAssertEqual(gloves.value as? String, "1")
+        XCTAssertGreaterThanOrEqual(gloves.frame.height, 56)
+        app.terminate()
+        app.launch()
+        XCTAssertGreaterThanOrEqual(settings.frame.width, 56)
+        settings.tap()
+        reveal(night, in: content)
+        XCTAssertTrue(night.isSelected)
+        reveal(gloves, in: content)
+        XCTAssertEqual(gloves.value as? String, "1")
+        gloves.tap()
+        XCTAssertEqual(gloves.value as? String, "0")
+        let standard = app.buttons["theme.standard"]
+        if !standard.isHittable { content.swipeDown() }
+        reveal(standard, in: content)
+        standard.tap()
     }
 
     #if targetEnvironment(simulator)
@@ -65,6 +103,118 @@ final class ShellTests: XCTestCase {
         XCTAssertFalse(app.buttons["Capture one test image"].exists)
     }
     #endif
+
+    @MainActor
+    func testBannerSeparationAndFinalTipIsReachable() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-starry.locale", "ja", "--dev01-banner", "--dev01-tall-banner"]
+        app.launch()
+        let banner = app.staticTexts["fixture.banner"]
+        XCTAssertTrue(banner.waitForExistence(timeout: 8))
+        let content = app.scrollViews["page.content"]
+        XCTAssertLessThanOrEqual(content.frame.maxY, banner.frame.minY - 7)
+        XCTAssertGreaterThanOrEqual(app.buttons["tab.home"].frame.minY - banner.frame.maxY, 7)
+        XCTAssertEqual(banner.frame.height, 92, accuracy: 1)
+        attachScreenshot("Home-Banner")
+        let tip = app.buttons["home.tips.action"]
+        reveal(tip, in: content)
+        XCTAssertTrue(tip.isHittable)
+        XCTAssertLessThanOrEqual(tip.frame.maxY, banner.frame.minY - 7)
+        attachScreenshot("Home-Banner-Last-Content")
+        tip.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "identifier == %@ AND label == %@", "page.heading", "観測のヒント"))
+            .firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(banner.exists)
+    }
+
+    @MainActor
+    func testAdFreeNoFillAndProtectedRoutesCollapseBanner() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-starry.locale", "ja", "--dev01-banner", "--dev01-ad-free"]
+        app.launch()
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        let adFreeHeight = app.scrollViews["page.content"].frame.height
+        attachScreenshot("Home-Ad-Free")
+        app.launchArguments = ["-starry.locale", "ja", "--dev01-banner", "--dev01-no-fill"]
+        app.launch()
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        XCTAssertEqual(app.scrollViews["page.content"].frame.height, adFreeHeight, accuracy: 1)
+        app.launchArguments = ["-starry.locale", "ja", "--dev01-banner", "--dev01-oversized-banner"]
+        app.launch()
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        XCTAssertEqual(app.scrollViews["page.content"].frame.height, adFreeHeight, accuracy: 1)
+        app.launchArguments = ["-starry.locale", "ja", "--dev01-banner"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["fixture.banner"].waitForExistence(timeout: 8))
+        app.buttons["home.settings"].tap()
+        XCTAssertEqual(app.staticTexts["page.heading"].label, "設定")
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        app.buttons["tab.encyclopedia"].tap()
+        XCTAssertTrue(app.staticTexts["fixture.banner"].waitForExistence(timeout: 8))
+        app.buttons["tab.records"].tap()
+        XCTAssertTrue(app.staticTexts["fixture.banner"].waitForExistence(timeout: 8))
+        XCTAssertLessThan(app.scrollViews["page.content"].frame.height, adFreeHeight)
+        app.buttons["tab.capture"].tap()
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        XCTAssertEqual(app.scrollViews["page.content"].frame.height, adFreeHeight, accuracy: 1)
+    }
+
+    @MainActor
+    func testGalleryThemesAndAccessibleControls() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-starry.locale", "en", "--dev01-gallery", "--dev01-red", "--dev01-banner",
+                               "--dev01-long", "--dev01-gloves",
+                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Component Gallery"].exists)
+        XCTAssertTrue(app.switches["Glove mode"].exists)
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        attachScreenshot("Gallery-Night-Red-AXXXL")
+        let primary = app.buttons["gallery.primary"]
+        let content = app.scrollViews["page.content"]
+        reveal(primary, in: content)
+        XCTAssertTrue(primary.isHittable)
+        XCTAssertEqual(primary.label, "Beobachtungsinformationen für den ausgewählten Himmelskörper anzeigen")
+        XCTAssertGreaterThanOrEqual(primary.frame.height, 56)
+        attachScreenshot("Gallery-Long-Controls-AXXXL")
+        app.launchArguments = ["-starry.locale", "en", "--dev01-gallery", "--dev01-rtl", "--dev01-power"]
+        app.launch()
+        XCTAssertTrue(app.buttons["tab.home"].isSelected)
+        XCTAssertGreaterThan(app.buttons["tab.home"].frame.midX, app.buttons["tab.records"].frame.midX)
+        reveal(app.buttons["gallery.primary"], in: app.scrollViews["page.content"])
+        XCTAssertTrue(app.buttons["gallery.primary"].label.contains("إحداثيات"))
+        attachScreenshot("Gallery-Power-Saving-RTL")
+    }
+
+    @MainActor
+    func testGalleryFeedbackAndDisabledStates() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-starry.locale", "en", "--dev01-gallery"]
+        app.launch()
+        let content = app.scrollViews["page.content"]
+        let disable = app.switches["Disable sample actions"]
+        reveal(disable, in: content)
+        disable.tap()
+        let primary = app.buttons["gallery.primary"]
+        reveal(primary, in: content)
+        XCTAssertTrue(primary.exists)
+        XCTAssertFalse(primary.isEnabled)
+        attachScreenshot("Gallery-Disabled")
+        let loading = app.staticTexts["Loading observations"]
+        reveal(loading, in: content)
+        XCTAssertTrue(loading.exists)
+        XCTAssertTrue(app.staticTexts["Sample could not be opened"].exists)
+        XCTAssertTrue(app.staticTexts["Camera permission denied"].exists)
+        attachScreenshot("Gallery-Feedback")
+    }
+
+    @MainActor
+    private func reveal(_ element: XCUIElement, in scrollView: XCUIElement) {
+        for _ in 0..<8 {
+            if element.exists && element.isHittable && element.frame.maxY <= scrollView.frame.maxY { break }
+            scrollView.swipeUp()
+        }
+    }
 
     @MainActor
     private func attachScreenshot(_ name: String) {

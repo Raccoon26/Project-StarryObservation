@@ -22,7 +22,7 @@ Audit baseline is GitHub main at `fc1cc2b`. Visual authority is DESIGN-01 for th
 
 All 27 DESIGN-05 screen paths and sizes match the manifest. Earlier DESIGN-03/04 notes describe the original crops, including the old planner/icon. UI_SPEC now reflects the current files. The larger icon follows the mountain and constellation motif but changes the star arrangement and mountain silhouettes from the style anchor. It needs visual approval. No PNG was changed or bundled.
 
-Pixel comparison of the decoded DESIGN-06 home variants found an insertion at zero-based row 1575, 144 pixels high. The 1575 rows above and 247 rows below match the ad-free home exactly. Recent records and tips remain fully visible in the reference. The independent layout slot, measured space, scroll-to-last-card and ad-free collapse still require runtime verification in DEV-39.
+Pixel comparison of the decoded DESIGN-06 home variants found an insertion at zero-based row 1575, 144 pixels high. The 1575 rows above and 247 rows below match the ad-free home exactly. Recent records and tips remain fully visible in the reference. DEV-01 exercises the independent layout slot with local fixtures. SDK sizes, consent, fill and entitlement behavior still require production runtime verification in DEV-39.
 
 ## Visual findings and implementation rules
 
@@ -39,3 +39,11 @@ DESIGN-01 and many preserved originals have busier purple gradients and denser t
 ## Screenshot comparison protocol
 
 For each implemented route, capture the actual iOS app at compact and large sizes, include Japanese and long translations, large Dynamic Type and RTL where applicable, and record simulator/device, OS, configuration, reference path, differences and a result artifact outside the source tree. Compare state, hierarchy, safe areas, image semantics, labels, accessible hit targets and contrast. Add VoiceOver, red mode, route-specific permission and lifecycle testing on hardware. Get review for material changes. The DEV-00 shell uses native tab presentation and a basic navy/purple background and buttons. Its sparse screen content and absent production icon are intentional stage differences. The 17e iOS 27.2 screenshots were visually checked against Home, Settings and Language. OS-native tab styling and a standard dark settings form differ from the illustrated custom controls. Japanese labels fit at default text size. In the AX XXXL Korean Home the product name wraps without truncation. Four AX XXXL locale settings screens move long headings to two lines where needed and preserve the selected language row and tab bar. See PROJECT_STATUS for artifact paths and later gates.
+
+## DEV-01 implementation comparison
+
+The approved dark navy and violet style is carried by the Home hero, grouped indigo cards, line icons and the five-item tab bar. The hero is a decorative landscape layered with live SwiftUI controls. Recommendations and recent records present honest empty or unavailable states, and the icon area remains reserved for an approved product icon. Settings uses native rows grouped in theme cards and exposes the currently implemented offline languages, display themes and glove preference. Full planner, camera, storage and notification screen designs keep their existing stage assignments.
+
+The bottom banner follows DESIGN-06 Rev.1 as a layout sibling above the native tab controls with 8pt separation. Home content is shared by all fixture states. Accessibility layouts adapt in logical points, and the five-item rail scrolls horizontally at accessibility sizes. Full comparisons and test evidence are tracked in [DEV-01 verification](DEV-01_VERIFICATION.md).
+
+Icon candidate `design/assets/app_icon.png` is a 1024 × 1024 RGB PNG without alpha or an embedded ICC profile. A full-scale preview shows a clean silhouette, continuous star lines, and the constellation-and-mountains motif. Reference framing is illustrative. The candidate has not been approved or submitted and remains outside the app bundle. Verify color management, asset-catalog treatment, alternate appearances and the final signed archive under H00-12.

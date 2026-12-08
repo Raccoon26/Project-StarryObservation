@@ -7,3 +7,26 @@
 "settings" = "설정";
 "language" = "표시 언어";
 "unavailable" = "이 기능은 개발 중입니다.";
+
+"common.back" = "뒤로";
+"common.close" = "닫기";
+"settings.display" = "화면 및 조작";
+"settings.gloves" = "장갑 모드";
+"theme.standard" = "기본 어두운 테마";
+"theme.nightRed" = "야간 적색";
+"theme.powerSaving" = "절전 화면";
+"home.offlineShell" = "오프라인 지원";
+"home.tonight" = "오늘 밤의 추천";
+"home.noRecommendations" = "아직 추천 대상이 없습니다";
+"home.noRecommendationsDetail" = "관측 추천을 사용할 수 있게 되면 여기에 표시됩니다.";
+"home.explore" = "관측 메뉴";
+"home.find" = "별 찾기";
+"home.photograph" = "별 촬영";
+"home.plan" = "관측 계획";
+"home.plannerUnavailable" = "지금은 관측 계획을 사용할 수 없습니다.";
+"home.recent" = "최근 기록";
+"home.noRecords" = "아직 관측 기록이 없습니다.";
+"home.tips" = "관측 팁";
+"home.tipSummary" = "어두운 곳에서 눈이 어둠에 적응할 시간을 주세요.";
+"home.readTip" = "팁 읽기";
+"home.tipDetail" = "안전하게 멈춰 설 수 있는 곳을 고르세요. 밝은 화면이나 조명에서 눈을 돌리고 어둠에 적응한 뒤 관측하세요.";
