@@ -25,3 +25,15 @@ Release stage QA-01 UI, QA-02 astronomy/offline, QA-03 camera quality and silenc
 - Run XCUITest with the shared scheme for Japanese default, navigation, priority locale strings, language switch/relaunch and screenshots. App and simulator commands are in README. Actual 16/17 compatibility, compact legacy hardware, VoiceOver and language quality remain separate.
 - Run `SyntheticStack` in release configuration with `/usr/bin/time -l` on macOS. Compare equal dimensions at differing frame counts. Capture actual file bytes and peak RSS. Disk/full rate, frames over hours, GPU and battery characterize different conditions and must be measured in their responsible stages.
 - Track the real device evidence in CAMERA_CAPABILITY_MATRIX and PROJECT_STATUS, including explicit denial/error/no-device and model combinations. Platform-only permission, signing, acoustic, background, thermal and endurance tests require hardware. Use representative 12MP and higher-capability devices and stop safely if thermal, battery or storage conditions require it.
+
+## DEV-00R follow-on test procedures
+
+Track each execution against the [gate IDs and mandatory owners](REQUIREMENTS_MATRIX.md#dev-00r-follow-on-gates) and attach the commands, hardware model and OS, input/configuration and measured output. These are open product acceptance tests.
+
+- **H00-01, H00-02, H00-03** — Use physical 24MP/48MP-capable devices and record request, resolution and output by supported lens and format. Exercise the public shutter API with eligible and ineligible configurations and independent listening. Repeat across actual custom exposure settings and measure sustainable cadence.
+- **H00-04, H00-05** — Compare a real registered RGB stack with a trusted full-frame linear reference at input bit depth. Verify per-channel precision and clipping, GPU and CPU parity, tile seams and live memory/throughput on device. Keep the existing monochrome fixture as a separate foundation regression.
+- **H00-06, H00-07, H00-08** — Drive disk low/full and interrupt or terminate the physical capture process during staging. Verify safe recovery, restoration of the last verified result, protected unsaved work, lifecycle controls and compatible pause/resume.
+- **H00-09, H00-10** — Measure battery, thermal pressure and resource use in safe device tests. Run the 1/3/6/12/24-hour matrix and log interruptions and recovery. Abort and record a safety limit when encountered.
+- **H00-11, H00-12** — Exercise the agreed floor runtime on a compatible device, including fallback and core navigation. Inspect reference-matched icon variants on-device and in the archive and retain approval evidence before release.
+
+For DEV-00R itself run `sh scripts/check-foundation.sh` and `STARRY_IOS_EVIDENCE=/tmp/starry-dev00r/ios sh scripts/check-ios.sh`. The macOS workflow exercises the unsigned release bundle and shell on an available iPhone simulator. Use the [separate device procedure](CAMERA_CAPABILITY_MATRIX.md#device-procedure) for actual capture evidence. Keep dated captures and distinguish any rerun from the original nine reports.

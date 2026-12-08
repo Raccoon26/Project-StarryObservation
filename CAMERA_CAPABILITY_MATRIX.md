@@ -41,3 +41,7 @@ xcrun devicectl device install app --device "$STARRY_TEST_DEVICE" \
 xcrun devicectl device process launch --device "$STARRY_TEST_DEVICE" --terminate-existing \
   --console com.raccoon26.StarryObservation -- --camera-probe-report
 ```
+
+## DEV-00R device replay
+
+Using the existing profile, the hardened foreground diagnostic repeated all nine rear-lens still captures on the same iPhone 13 Pro Max / iOS 27.3. Every combination matched at 4032 × 3024 in requested, resolved and encoded dimensions. Public suppression was unavailable on all three lens configurations. The original detailed evidence above remains valid. Actual acoustics and broader capability remain [H00-01/H00-02](REQUIREMENTS_MATRIX.md#dev-00r-follow-on-gates).

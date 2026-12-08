@@ -1,5 +1,5 @@
 # Architecture
-Status: proposed baseline; DEV-00 validates OS minimum, Xcode/Swift versions, device capabilities, dependencies and target compatibility before freezing. No backend. SwiftUI iOS shell; portable pure algorithms with stable interfaces. Prefer native frameworks and small audited dependencies; do not lock third-party SDK until license/privacy/platform checks.
+Status: native SwiftUI foundation adopted in DEV-00R. The iOS 16 deployment setting is provisional until the floor-runtime gate is verified. Keep platform-neutral astronomy, data and image-processing interfaces and fixtures for future Android portability. Develop the native app independently of Flutter-App-Foundation and keep its Dart/Flutter code outside this project. The core remains offline and serverless. Prefer Apple frameworks and audited dependencies.
 
 | Layer | Responsibilities | Candidate technology |
 |---|---|---|

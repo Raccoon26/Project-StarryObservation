@@ -54,6 +54,19 @@ final class FoundationTests: XCTestCase {
         ))
     }
 
+    func testHorizontalNadirAndWholeTurnInvariance() throws {
+        let nadir = try XCTUnwrap(HorizontalCoordinates.geometric(
+            rightAscension: .pi, declination: 0, latitude: 0, localSiderealTime: 0
+        ))
+        XCTAssertEqual(nadir.altitude, -.pi / 2, accuracy: 1e-14)
+        XCTAssertNil(nadir.azimuth)
+        let southernMeridian = try XCTUnwrap(HorizontalCoordinates.geometric(
+            rightAscension: -4 * .pi, declination: 0, latitude: -.pi / 3, localSiderealTime: 2 * .pi
+        ))
+        XCTAssertEqual(southernMeridian.altitude, .pi / 6, accuracy: 1e-14)
+        XCTAssertEqual(try XCTUnwrap(southernMeridian.azimuth), 0, accuracy: 1e-14)
+    }
+
     func testBannerFailClosedAndEligibleRoutes() {
         var state = BannerContext()
         XCTAssertFalse(state.mayAccessSDK)
@@ -78,6 +91,7 @@ final class FoundationTests: XCTestCase {
             block(&blocked)
             XCTAssertFalse(blocked.mayAccessSDK)
             XCTAssertFalse(blocked.mayShowBanner(hasFill: true))
+            XCTAssertFalse(blocked.mayShowBanner(hasFill: false))
         }
     }
 }

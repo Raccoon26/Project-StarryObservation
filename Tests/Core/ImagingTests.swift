@@ -124,6 +124,82 @@ final class ImagingTests: XCTestCase {
         }
     }
 
+    func testMaximumExactFrameCountRejectsOverflowWithoutMutation() throws {
+        let size = try XCTUnwrap(ImageDimensions(width: 1, height: 1))
+        var stack = LinearStack(dimensions: size)
+        stack.acceptedFrames = (1 << 53) - 1
+        stack.sums[0] = Double(stack.acceptedFrames) * 0.5
+        try stack.acceptAligned([0.5], tilePixels: 1)
+        XCTAssertEqual(stack.acceptedFrames, 1 << 53)
+        XCTAssertEqual(stack.mean(at: 0), 0.5)
+        XCTAssertThrowsError(try stack.acceptAligned([1], tilePixels: 1)) {
+            XCTAssertEqual($0 as? StackError, .frameCountOverflow)
+        }
+        XCTAssertEqual(stack.acceptedFrames, 1 << 53)
+        XCTAssertEqual(stack.mean(at: 0), 0.5)
+    }
+
+    func testChecksumValidInvalidSumDoesNotDisplaceLastGoodGeneration() throws {
+        try withStore { directory, size, store in
+            var stack = LinearStack(dimensions: size)
+            try stack.acceptAligned([0.25, 0.5], tilePixels: 1)
+            try store.save(stack)
+            try stack.acceptAligned([0.25, 0.5], tilePixels: 1)
+            try store.save(stack)
+
+            let newest = directory.appendingPathComponent("checkpoint-b.stack")
+            var bytes = try Data(contentsOf: newest)
+            let invalid = withUnsafeBytes(of: Double.infinity.bitPattern.littleEndian) { Array($0) }
+            bytes.replaceSubrange(32..<40, with: invalid)
+            let checksum = bytes.dropLast(8).reduce(UInt64(14_695_981_039_346_656_037)) {
+                ($0 ^ UInt64($1)) &* 1_099_511_628_211
+            }
+            bytes.replaceSubrange((bytes.count - 8)..<bytes.count,
+                                  with: withUnsafeBytes(of: checksum.littleEndian) { Array($0) })
+            try bytes.write(to: newest)
+
+            XCTAssertEqual(try store.restore()?.acceptedFrames, 1)
+            try store.save(stack)
+            XCTAssertEqual(try store.restore()?.acceptedFrames, 2)
+            XCTAssertEqual(try store.restore()?.mean(at: 0), 0.25)
+        }
+    }
+
+    func testUnexpectedStagingDirectoryAndItsContentsArePreserved() throws {
+        try withStore { directory, size, store in
+            var stack = LinearStack(dimensions: size)
+            try stack.acceptAligned([0, 1], tilePixels: 2)
+            try store.save(stack)
+
+            let staging = directory.appendingPathComponent("checkpoint.pending")
+            try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: false)
+            let result = staging.appendingPathComponent("user-data")
+            try Data([42]).write(to: result)
+            try stack.acceptAligned([1, 0], tilePixels: 2)
+            XCTAssertThrowsError(try store.save(stack)) {
+                XCTAssertEqual($0 as? CheckpointError, .invalidStagingEntry)
+            }
+            XCTAssertEqual(try Data(contentsOf: result), Data([42]))
+            XCTAssertEqual(try store.restore()?.acceptedFrames, 1)
+        }
+    }
+
+    func testCheckpointSymbolicLinkIsNotAcceptedAsGeneration() throws {
+        try withStore { directory, size, store in
+            var stack = LinearStack(dimensions: size)
+            try stack.acceptAligned([0.5, 0.5], tilePixels: 2)
+            try store.save(stack)
+            let slot = directory.appendingPathComponent("checkpoint-a.stack")
+            let retained = directory.appendingPathComponent("retained")
+            try FileManager.default.moveItem(at: slot, to: retained)
+            try FileManager.default.createSymbolicLink(at: slot, withDestinationURL: retained)
+            XCTAssertThrowsError(try store.restore()) {
+                XCTAssertEqual($0 as? CheckpointError, .noValidGeneration)
+            }
+            XCTAssertEqual(try Data(contentsOf: retained).count, store.generationBytes)
+        }
+    }
+
     private func withStore(_ action: (URL, ImageDimensions, CheckpointStore) throws -> Void) throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }

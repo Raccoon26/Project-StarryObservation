@@ -6,10 +6,10 @@ import Glibc
 #endif
 
 public enum CheckpointError: Error, Equatable {
-    case invalidDimensions, noValidGeneration, emptyStack, staleGeneration
+    case invalidDimensions, noValidGeneration, emptyStack, staleGeneration, invalidStagingEntry
 }
 
-/// One serial owner per session directory. Never use this directory for user exports.
+/// One serial owner per app-private session directory. Keep user exports elsewhere.
 /// v1 stores only dimensions, accepted count and monochrome sums (little endian).
 public struct CheckpointStore: Sendable {
     private let directory: URL
@@ -46,11 +46,12 @@ public struct CheckpointStore: Sendable {
         let target = newest?.url == choices[0] ? choices[1] : choices[0]
         let pending = directory.appendingPathComponent("checkpoint.pending")
         // A previous interrupted save may have left this owned staging file.
-        if FileManager.default.fileExists(atPath: pending.path) {
+        if let kind = try fileKind(at: pending) {
+            guard kind == mode_t(S_IFREG) else { throw CheckpointError.invalidStagingEntry }
             try FileManager.default.removeItem(at: pending)
         }
-        defer { try? FileManager.default.removeItem(at: pending) }
         try Data().write(to: pending, options: .withoutOverwriting)
+        defer { try? FileManager.default.removeItem(at: pending) }
         let handle = try FileHandle(forWritingTo: pending)
         defer { try? handle.close() }
         var checksum = StackChecksum()
@@ -91,7 +92,7 @@ public struct CheckpointStore: Sendable {
     }
 
     private func validGenerations() throws -> [(url: URL, count: UInt64)] {
-        let existing = slots.filter { FileManager.default.fileExists(atPath: $0.path) }
+        let existing = try slots.filter { try fileKind(at: $0) != nil }
         let valid = try existing.compactMap { url -> (url: URL, count: UInt64)? in
             do {
                 return (url, try read(url, loadPixels: false).count)
@@ -103,8 +104,18 @@ public struct CheckpointStore: Sendable {
         return valid.sorted { $0.count > $1.count }
     }
 
+    private func fileKind(at url: URL) throws -> mode_t? {
+        var metadata = stat()
+        guard lstat(url.path, &metadata) == 0 else {
+            let code = errno
+            if code == ENOENT { return nil }
+            throw NSError(domain: NSPOSIXErrorDomain, code: Int(code))
+        }
+        return metadata.st_mode & mode_t(S_IFMT)
+    }
+
     private func read(_ url: URL, loadPixels: Bool) throws -> (count: UInt64, stack: LinearStack?) {
-        guard try url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
+        guard try fileKind(at: url) == mode_t(S_IFREG) else {
             throw CheckpointError.noValidGeneration
         }
         let handle = try FileHandle(forReadingFrom: url)
@@ -126,13 +137,14 @@ public struct CheckpointStore: Sendable {
             let pixels = min(Self.chunkPixels, dimensions.pixelCount - start)
             let chunk = try handle.readExactly(pixels * 8)
             checksum.update(chunk)
-            if loadPixels {
+            try chunk.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
                 for index in 0..<pixels {
-                    let sum = Double(bitPattern: chunk.word(at: index * 8))
+                    let bits = bytes.loadUnaligned(fromByteOffset: index * 8, as: UInt64.self)
+                    let sum = Double(bitPattern: UInt64(littleEndian: bits))
                     guard sum.isFinite, sum >= 0, sum <= Double(count) else {
                         throw CheckpointError.noValidGeneration
                     }
-                    stack?.sums[start + index] = sum
+                    if loadPixels { stack?.sums[start + index] = sum }
                 }
             }
         }

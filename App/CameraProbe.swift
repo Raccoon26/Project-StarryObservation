@@ -19,15 +19,17 @@ private struct ProbeCapability: Sendable {
     let dimensions: ImageDimensions
     let activeFormatDimensions: [ImageDimensions]
     let nativeVideo: ImageDimensions?
-    let exposure: ClosedRange<Double>
-    let iso: ClosedRange<Float>
+    let exposure: ClosedRange<Double>?
+    let iso: ClosedRange<Float>?
     let shutter: ShutterSuppression
     let formats: [ProbeFormat]
 
     var report: String {
         let sizes = activeFormatDimensions.map { "\($0.width)×\($0.height)" }.joined(separator: ", ")
         let video = nativeVideo.map { "\($0.width)×\($0.height)" } ?? "unavailable"
-        return "Photo ceilings: \(sizes)\nActive video format: \(video)\nExposure: \(exposure.lowerBound)…\(exposure.upperBound) s\nISO: \(iso.lowerBound)…\(iso.upperBound)\nShutter suppression: \(shutter)\nFormats: \(formats.map(\.rawValue).joined(separator: ", "))"
+        let exposureText = exposure.map { "\($0.lowerBound)…\($0.upperBound) s" } ?? "unavailable"
+        let isoText = iso.map { "\($0.lowerBound)…\($0.upperBound)" } ?? "unavailable"
+        return "Photo ceilings: \(sizes)\nActive video format: \(video)\nExposure: \(exposureText)\nISO: \(isoText)\nShutter suppression: \(shutter)\nFormats: \(formats.map(\.rawValue).joined(separator: ", "))"
     }
 }
 
@@ -100,7 +102,10 @@ private final class CameraProbe: @unchecked Sendable {
     }
 
     func inspect(lens: String) async throws -> ProbeCapability {
-        guard await AVCaptureDevice.requestAccess(for: .video) else { throw ProbeError.permission }
+        try Task.checkCancellation()
+        guard AVCaptureDevice.authorizationStatus(for: .video) == .authorized else {
+            throw ProbeError.permission
+        }
         return try await withCheckedThrowingContinuation { continuation in
             queue.async {
                 continuation.resume(with: Result { try self.configure(lens: lens) })
@@ -140,7 +145,9 @@ private final class CameraProbe: @unchecked Sendable {
         self.session = session
         self.output = output
         session.startRunning()
-        guard session.isRunning, let maximum = Self.imageDimensions(output.maxPhotoDimensions) else {
+        guard session.isRunning, !session.isInterrupted,
+              let connection = output.connection(with: .video), connection.isEnabled, connection.isActive,
+              let maximum = Self.imageDimensions(output.maxPhotoDimensions) else {
             closeSession()
             throw ProbeError.unavailable
         }
@@ -162,8 +169,8 @@ private final class CameraProbe: @unchecked Sendable {
             dimensions: maximum,
             activeFormatDimensions: active.supportedMaxPhotoDimensions.compactMap(Self.imageDimensions),
             nativeVideo: Self.imageDimensions(CMVideoFormatDescriptionGetDimensions(active.formatDescription)),
-            exposure: active.minExposureDuration.seconds...active.maxExposureDuration.seconds,
-            iso: active.minISO...active.maxISO,
+            exposure: Self.validRange(active.minExposureDuration.seconds, active.maxExposureDuration.seconds),
+            iso: Self.validRange(active.minISO, active.maxISO),
             shutter: shutter,
             formats: formats
         )
@@ -172,7 +179,8 @@ private final class CameraProbe: @unchecked Sendable {
     }
 
     func capture(format: ProbeFormat, silent: Bool) async throws -> PhotoDelivery {
-        try await withCheckedThrowingContinuation { continuation in
+        try Task.checkCancellation()
+        return try await withCheckedThrowingContinuation { continuation in
             queue.async {
                 do {
                     try self.capture(format: format, silent: silent, continuation: continuation)
@@ -188,8 +196,13 @@ private final class CameraProbe: @unchecked Sendable {
         silent: Bool,
         continuation: CheckedContinuation<PhotoDelivery, Error>
     ) throws {
+        guard AVCaptureDevice.authorizationStatus(for: .video) == .authorized else {
+            throw ProbeError.permission
+        }
         guard delegate == nil, let session, session.isRunning, !session.isInterrupted,
               let cap = capability, cap.formats.contains(format), let output,
+              let connection = output.connection(with: .video), connection.isEnabled, connection.isActive,
+              output.supportedFlashModes.contains(.off),
               let device = (session.inputs.first as? AVCaptureDeviceInput)?.device else {
             throw ProbeError.unavailable
         }
@@ -227,6 +240,11 @@ private final class CameraProbe: @unchecked Sendable {
         output.capturePhoto(with: settings, delegate: captureDelegate)
     }
 
+    private static func validRange<T: BinaryFloatingPoint>(_ lower: T, _ upper: T) -> ClosedRange<T>? {
+        guard lower.isFinite, upper.isFinite, lower > 0, lower <= upper else { return nil }
+        return lower...upper
+    }
+
     private static func imageDimensions(_ dimensions: CMVideoDimensions) -> ImageDimensions? {
         ImageDimensions(width: Int(dimensions.width), height: Int(dimensions.height))
     }
@@ -247,6 +265,7 @@ struct CameraProbeView: View {
     @State private var message = ""
     @State private var hasReportPermission = false
     @State private var didRunReport = false
+    @State private var isVisible = false
 
     var body: some View {
         Form {
@@ -290,14 +309,18 @@ struct CameraProbeView: View {
                 if !hasReportPermission { emitReport("Camera permission unavailable.") }
             }
         }
-        .task(id: hasReportPermission && scenePhase == .active) {
-            guard hasReportPermission, scenePhase == .active, !didRunReport else { return }
+        .task(id: hasReportPermission && isVisible && scenePhase == .active) {
+            guard hasReportPermission, isVisible, scenePhase == .active, !didRunReport else { return }
             didRunReport = true
             await reportRearCameras()
         }
-        .onDisappear { endSession() }
+        .onAppear { isVisible = true }
+        .onDisappear {
+            isVisible = false
+            endSession()
+        }
         .onChange(of: scenePhase) { phase in
-            if phase == .background { endSession() }
+            if phase != .active { endSession() }
         }
     }
 
@@ -306,8 +329,10 @@ struct CameraProbeView: View {
         message = ""
         defer { busy = false }
         do {
+            guard await AVCaptureDevice.requestAccess(for: .video) else { throw ProbeError.permission }
+            guard isVisible, scenePhase == .active else { return }
             let result = try await probe.inspect(lens: lens)
-            if scenePhase == .background {
+            if !isVisible || scenePhase != .active {
                 endSession()
             } else {
                 capability = result
@@ -321,6 +346,7 @@ struct CameraProbeView: View {
     }
 
     private func capture() async {
+        guard isVisible, scenePhase == .active else { return }
         busy = true
         defer { busy = false }
         do {
@@ -345,13 +371,13 @@ struct CameraProbeView: View {
         }
         emitReport("Thermal state: \(ProcessInfo.processInfo.thermalState); Low Power Mode: \(ProcessInfo.processInfo.isLowPowerModeEnabled)")
         for camera in rear {
-            guard scenePhase == .active, !Task.isCancelled else { return }
+            guard isVisible, scenePhase == .active, !Task.isCancelled else { return }
             do {
                 let current = try await probe.inspect(lens: camera.id)
                 emitReport("\(camera.name)\n\(current.report)")
                 if testPhotos {
                     for format in current.formats {
-                        guard scenePhase == .active, !Task.isCancelled else { return }
+                        guard isVisible, scenePhase == .active, !Task.isCancelled else { return }
                         let quiet = current.shutter == .supported
                         do {
                             let photo = try await probe.capture(format: format, silent: quiet)
