@@ -9,7 +9,7 @@
 | DESIGN-04 | Settings/localization/accessibility | References uploaded; implementation/visual QA pending |
 | DESIGN-05 | High-resolution references | References uploaded; implementation/visual QA pending |
 | DESIGN-06 | Monetization/Rev.1 no overlap | References uploaded; implementation/visual QA pending |
-| DEV-00 | Foundation and feasibility | Runnable shell; feasibility evidence or blockers |
+| DEV-00 | Foundation and feasibility | Native shell, feasibility prototypes, available-device evidence, documented follow-on gates, local/CI regression and PR review (DEV-00R) |
 | DEV-01 | Design tokens and native components | Token/UI comparison |
 | DEV-02 | Navigation and state | Five tabs and restoration |
 | DEV-03 | Localization infrastructure | Offline switch, RTL and fallback |
@@ -69,3 +69,14 @@
 ## Dependencies and execution
 DATA-01 before imports, DATA-02/03 before production sky renderer, DATA-04/06/07 before full catalog/locale acceptance, DATA-05 before event predictions, DATA-08 before solver QA. DEV-15/16/17 real capability proof before marketing or long capture release. DEV-21/22/23/24 storage/precision/recovery before endurance QA. DEV-39 before QA-05. QA-01–05 before release; do not release unverified functionality. Every stage audit all previous requirements, regressions, docs, screenshots and GitHub workflow per AGENTS.
 Stage sequencing can be adjusted for dependencies; record reason without dropping IDs. Future Apple Watch, Android, 50+ locales, institutional partnerships, citizen science outside initial scope unless user approves.
+
+## DEV-00R hardware and release ownership
+
+DEV-00R reconciles the DEV-00 gate under the existing foundation branch and PR. DEV-01 depends on passing this foundation gate and merging its PR. The [canonical evidence table](REQUIREMENTS_MATRIX.md#dev-00r-follow-on-gates) and [test procedures](TEST_PLAN.md#dev-00r-follow-on-test-procedures) apply at the following required stages:
+
+- DEV-15/16 and QA-03 own **H00-01**. DEV-17 and QA-03 own **H00-02**. DEV-18/20 own **H00-03**.
+- DEV-21 owns **H00-04**, DEV-22 **H00-05**, DEV-23 **H00-06**, DEV-24 **H00-07**, and DEV-20/24/25 **H00-08**.
+- DEV-38 owns **H00-09**. QA-04 owns **H00-10**.
+- DEV-02/15 and QA-05 own **H00-11**. DEV-01, QA-01 and RELEASE-01 own **H00-12**.
+
+A gate owned by multiple stages needs evidence appropriate to each stage. The QA and release owners validate the integrated product and approval status. These assignments preserve the original 62 stages and final quality criteria.

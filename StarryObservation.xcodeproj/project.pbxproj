@@ -1,0 +1,106 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4778F41E189867C666A77D2D /* build_main */ = { isa = PBXBuildFile; fileRef = B28B7AF69320201D1CF206EB; };
+		68BA99E9E6AFCEE34783BD65 /* build_probe */ = { isa = PBXBuildFile; fileRef = A949C530710F9FCA76B45776; };
+		D9B15C0C16BEC3E66D1B2315 /* build_language */ = { isa = PBXBuildFile; fileRef = E11523C5FF23FC1600ACA2D8; };
+		7C9AD4B244F1B7B1C3124624 /* build_Localizable */ = { isa = PBXBuildFile; fileRef = BF65B53244D21C29569888EF; };
+		D3255BC4C6409C52E8E3BFB3 /* build_InfoPlist */ = { isa = PBXBuildFile; fileRef = 03E1CEFFE632A155D2676AF5; };
+		5D89BEF726BE7F467018AA39 /* build_privacy */ = { isa = PBXBuildFile; fileRef = 96ED5C5789B174A01557791C; };
+		E76E068E39AFF9E8207F058F /* build_core */ = { isa = PBXBuildFile; productRef = 94A0426E8D3203DA5468CCF0; };
+		939EC0387E9FE80CA8AA2B30 /* build_uitests */ = { isa = PBXBuildFile; fileRef = 21A4721043EF7FE8B14BE5D9; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D799BAE6088A90139B415FCC /* proxy */ = { isa = PBXContainerItemProxy; containerPortal = 98F54143AB4E86B28C3AFEE0; proxyType = 1; remoteGlobalIDString = 7D1043473D55BFA90E8530D3; remoteInfo = StarryObservation; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		2D08BDE6080EC861C126DC7D /* Localizableja */ = { isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "ja.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		51E803214F364CC3890362B0 /* Localizableen */ = { isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "en.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		877C053040DE48DC62790483 /* Localizableko */ = { isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ko"; path = "ko.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		5BE3FB8B948DD16E19A4FA58 /* Localizablezh-Hans */ = { isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		8AC31AB308BAB1F42A11B529 /* Localizablezh-Hant */ = { isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		16346BA4AA217F6E75CF0F06 /* InfoPlistja */ = { isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "ja.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		A470B840D7EE3B0E037F6247 /* InfoPlisten */ = { isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "en.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		562BA8F21DB069BBD69EF445 /* InfoPlistko */ = { isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ko"; path = "ko.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		47FEBBEA0D0578F062609CD1 /* InfoPlistzh-Hans */ = { isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		2CAF5211878DC83BABF780DC /* InfoPlistzh-Hant */ = { isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		B28B7AF69320201D1CF206EB /* main */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StarryObservationApp.swift"; sourceTree = "<group>"; };
+		A949C530710F9FCA76B45776 /* probe */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraProbe.swift"; sourceTree = "<group>"; };
+		96ED5C5789B174A01557791C /* privacy */ = { isa = PBXFileReference; lastKnownFileType = text.xml; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
+		E11523C5FF23FC1600ACA2D8 /* language */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppLanguage.swift"; sourceTree = "<group>"; };
+		21A4721043EF7FE8B14BE5D9 /* uitests */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShellTests.swift"; sourceTree = "<group>"; };
+		8BCD5BC4CDFDF0918087C782 /* appProduct */ = { isa = PBXFileReference; lastKnownFileType = wrapper.application; path = "StarryObservation.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		F219C0274590DA45E4BEF1EA /* testProduct */ = { isa = PBXFileReference; lastKnownFileType = wrapper.cfbundle; path = "ShellUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7561BFB015D8F536760CB671 /* frameworks */ = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (E76E068E39AFF9E8207F058F); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		82792A940AEB9DBA2EEAA46C /* localization */ = { isa = PBXGroup; children = (E11523C5FF23FC1600ACA2D8, BF65B53244D21C29569888EF, 03E1CEFFE632A155D2676AF5); path = "Localization"; sourceTree = "<group>"; };
+		69F8D45498D7E20DA99BB780 /* appGroup */ = { isa = PBXGroup; children = (B28B7AF69320201D1CF206EB, A949C530710F9FCA76B45776, 82792A940AEB9DBA2EEAA46C, 96ED5C5789B174A01557791C); path = "App"; sourceTree = "<group>"; };
+		BFC937463906E5DB7A02A37C /* testGroup */ = { isa = PBXGroup; children = (21A4721043EF7FE8B14BE5D9); path = "Tests/UI"; sourceTree = "<group>"; };
+		FBDC4F23F93125BBEEAE800C /* products */ = { isa = PBXGroup; children = (8BCD5BC4CDFDF0918087C782, F219C0274590DA45E4BEF1EA); path = "Products"; sourceTree = "<group>"; };
+		DC76E9F0C0006E8F919E0C51 /* root */ = { isa = PBXGroup; children = (69F8D45498D7E20DA99BB780, BFC937463906E5DB7A02A37C, FBDC4F23F93125BBEEAE800C); sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7D1043473D55BFA90E8530D3 /* app */ = { isa = PBXNativeTarget; buildConfigurationList = 8A8642C6B28662881237D956; buildPhases = (971ED9D05B25DB6C4D7680D4, 7561BFB015D8F536760CB671, 364863F9F2E558B0F50473FC); dependencies = (); name = StarryObservation; packageProductDependencies = (94A0426E8D3203DA5468CCF0); productName = StarryObservation; productReference = 8BCD5BC4CDFDF0918087C782; productType = "com.apple.product-type.application"; };
+		A94A8FE5CCB19BA61C4C0873 /* test */ = { isa = PBXNativeTarget; buildConfigurationList = 72C322F0960ECAD6090B486F; buildPhases = (6E431EB0650617AA1756B320); dependencies = (DE58E2B17C19600779694943); name = ShellUITests; productName = ShellUITests; productReference = F219C0274590DA45E4BEF1EA; productType = "com.apple.product-type.bundle.ui-testing"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		98F54143AB4E86B28C3AFEE0 /* project */ = { isa = PBXProject; attributes = { TargetAttributes = { A94A8FE5CCB19BA61C4C0873 = { TestTargetID = 7D1043473D55BFA90E8530D3; }; }; }; buildConfigurationList = 49EA05A46B1A86EA7E413B43; compatibilityVersion = "Xcode 14.0"; developmentRegion = ja; hasScannedForEncodings = 0; knownRegions = (ja, en, ko, "zh-Hans", "zh-Hant", Base); mainGroup = DC76E9F0C0006E8F919E0C51; packageReferences = (582681C2EAE02B3F3D399C0C); productRefGroup = FBDC4F23F93125BBEEAE800C; projectDirPath = ""; projectRoot = ""; targets = (7D1043473D55BFA90E8530D3, A94A8FE5CCB19BA61C4C0873); };
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		364863F9F2E558B0F50473FC /* appResources */ = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (7C9AD4B244F1B7B1C3124624, D3255BC4C6409C52E8E3BFB3, 5D89BEF726BE7F467018AA39); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		971ED9D05B25DB6C4D7680D4 /* appSources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (4778F41E189867C666A77D2D, 68BA99E9E6AFCEE34783BD65, D9B15C0C16BEC3E66D1B2315); runOnlyForDeploymentPostprocessing = 0; };
+		6E431EB0650617AA1756B320 /* testSources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (939EC0387E9FE80CA8AA2B30); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		DE58E2B17C19600779694943 /* dependency */ = { isa = PBXTargetDependency; target = 7D1043473D55BFA90E8530D3; targetProxy = D799BAE6088A90139B415FCC; };
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		BF65B53244D21C29569888EF /* Localizable */ = { isa = PBXVariantGroup; children = (2D08BDE6080EC861C126DC7D, 51E803214F364CC3890362B0, 877C053040DE48DC62790483, 5BE3FB8B948DD16E19A4FA58, 8AC31AB308BAB1F42A11B529); name = "Localizable.strings"; sourceTree = "<group>"; };
+		03E1CEFFE632A155D2676AF5 /* InfoPlist */ = { isa = PBXVariantGroup; children = (16346BA4AA217F6E75CF0F06, A470B840D7EE3B0E037F6247, 562BA8F21DB069BBD69EF445, 47FEBBEA0D0578F062609CD1, 2CAF5211878DC83BABF780DC); name = "InfoPlist.strings"; sourceTree = "<group>"; };
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		843302E998F615868C358F42 /* projectConfigsDebug */ = { isa = XCBuildConfiguration; name = Debug; buildSettings = { CLANG_ENABLE_MODULES = YES; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SWIFT_VERSION = 6.0; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; ENABLE_TESTABILITY = YES; ONLY_ACTIVE_ARCH = YES; }; };
+		683DC4C02CF3A4C3C5BE100F /* projectConfigsRelease */ = { isa = XCBuildConfiguration; name = Release; buildSettings = { CLANG_ENABLE_MODULES = YES; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SWIFT_VERSION = 6.0; SWIFT_COMPILATION_MODE = wholemodule; }; };
+		3B07193CDADCA8674B446016 /* appConfigsDebug */ = { isa = XCBuildConfiguration; name = Debug; buildSettings = { GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "星空観測"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; MARKETING_VERSION = 1.0.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.raccoon26.StarryObservation; TARGETED_DEVICE_FAMILY = 1; INFOPLIST_KEY_NSCameraUsageDescription = "カメラが対応する撮影設定と出力サイズを確認します。"; }; };
+		525073D3B5708EE60CC8A78B /* appConfigsRelease */ = { isa = XCBuildConfiguration; name = Release; buildSettings = { GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "星空観測"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; MARKETING_VERSION = 1.0.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.raccoon26.StarryObservation; TARGETED_DEVICE_FAMILY = 1;  }; };
+		FCD3802426EF8DED5E26565E /* testConfigsDebug */ = { isa = XCBuildConfiguration; name = Debug; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.raccoon26.StarryObservation.ShellUITests; TEST_TARGET_NAME = StarryObservation; TARGETED_DEVICE_FAMILY = 1;  }; };
+		FA2317E9320C3A9864CDA0C5 /* testConfigsRelease */ = { isa = XCBuildConfiguration; name = Release; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.raccoon26.StarryObservation.ShellUITests; TEST_TARGET_NAME = StarryObservation; TARGETED_DEVICE_FAMILY = 1;  }; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		49EA05A46B1A86EA7E413B43 /* projectConfigs */ = { isa = XCConfigurationList; buildConfigurations = (843302E998F615868C358F42, 683DC4C02CF3A4C3C5BE100F); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		8A8642C6B28662881237D956 /* appConfigs */ = { isa = XCConfigurationList; buildConfigurations = (3B07193CDADCA8674B446016, 525073D3B5708EE60CC8A78B); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		72C322F0960ECAD6090B486F /* testConfigs */ = { isa = XCConfigurationList; buildConfigurations = (FCD3802426EF8DED5E26565E, FA2317E9320C3A9864CDA0C5); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		582681C2EAE02B3F3D399C0C /* package */ = { isa = XCLocalSwiftPackageReference; relativePath = "."; };
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		94A0426E8D3203DA5468CCF0 /* core */ = { isa = XCSwiftPackageProductDependency; package = 582681C2EAE02B3F3D399C0C; productName = StarryCore; };
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 98F54143AB4E86B28C3AFEE0;
+}
