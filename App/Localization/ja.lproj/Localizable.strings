@@ -7,3 +7,26 @@
 "settings" = "設定";
 "language" = "表示言語";
 "unavailable" = "この機能は開発中です。";
+
+"common.back" = "戻る";
+"common.close" = "閉じる";
+"settings.display" = "表示と操作";
+"settings.gloves" = "手袋モード";
+"theme.standard" = "標準ダーク";
+"theme.nightRed" = "夜間赤色";
+"theme.powerSaving" = "省電力表示";
+"home.offlineShell" = "オフライン対応";
+"home.tonight" = "今夜のおすすめ";
+"home.noRecommendations" = "おすすめはまだありません";
+"home.noRecommendationsDetail" = "観測のおすすめが利用可能になると、ここに表示されます。";
+"home.explore" = "観測メニュー";
+"home.find" = "星を探す";
+"home.photograph" = "星を撮る";
+"home.plan" = "観測計画";
+"home.plannerUnavailable" = "観測計画は現在利用できません。";
+"home.recent" = "最近の記録";
+"home.noRecords" = "観測記録はまだありません。";
+"home.tips" = "観測のヒント";
+"home.tipSummary" = "暗い場所で、目が暗さに慣れるのを待ちましょう。";
+"home.readTip" = "ヒントを読む";
+"home.tipDetail" = "安全に立ち止まれる場所を選び、明るい画面や照明から目を離して、暗さに慣れてから観測しましょう。";

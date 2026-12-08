@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 if [ "${1:-}" != "--swift-only" ]; then
     python3 scripts/audit_design.py
     python3 scripts/audit_gates.py
+    python3 scripts/generate_design_tokens.py --check
     git diff --check
 fi
 scratch="$(mktemp -d "${TMPDIR:-/tmp}/starry-check.XXXXXX")"

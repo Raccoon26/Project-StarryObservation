@@ -43,7 +43,18 @@ checks = (
 for valid, reason in checks:
     if not valid:
         raise SystemExit(reason)
-print("PASS: unsigned foundation release bundle")
+binary = (app / info["CFBundleExecutable"]).read_bytes()
+for fixture in (b"--dev01-gallery", b"--dev01-banner", b"Banner layout fixture", b"Object fixture"):
+    if fixture in binary:
+        raise SystemExit(f"Debug design fixture present in release binary: {fixture!r}")
+tables = [plistlib_file for plistlib_file in sorted(app.glob("*.lproj/Localizable.strings"))]
+keys = []
+for table in tables:
+    import subprocess
+    keys.append(set(plistlib.loads(subprocess.check_output(["plutil", "-convert", "xml1", "-o", "-", str(table)]))))
+if not keys or any(table_keys != keys[0] for table_keys in keys[1:]):
+    raise SystemExit("Inconsistent offline localization keys in release bundle.")
+print("PASS: unsigned release design bundle, locale parity and Debug fixture exclusion")
 PY
 
 simulator="${STARRY_SIMULATOR_ID:-}"

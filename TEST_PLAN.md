@@ -37,3 +37,7 @@ Track each execution against the [gate IDs and mandatory owners](REQUIREMENTS_MA
 - **H00-11, H00-12** — Exercise the agreed floor runtime on a compatible device, including fallback and core navigation. Inspect reference-matched icon variants on-device and in the archive and retain approval evidence before release.
 
 For DEV-00R itself run `sh scripts/check-foundation.sh` and `STARRY_IOS_EVIDENCE=/tmp/starry-dev00r/ios sh scripts/check-ios.sh`. The macOS workflow exercises the unsigned release bundle and shell on an available iPhone simulator. Use the [separate device procedure](CAMERA_CAPABILITY_MATRIX.md#device-procedure) for actual capture evidence. Keep dated captures and distinguish any rerun from the original nine reports.
+
+## DEV-01 design regression
+
+Run `python3 scripts/generate_design_tokens.py --check`, `sh scripts/check-foundation.sh`, and `STARRY_IOS_EVIDENCE=/tmp/starry-dev01/ios sh scripts/check-ios.sh`. The simulator tests cover the five native tabs and selected traits, shell localization and preference persistence, supported camera diagnostic behavior, constrained banner layout and empty slot, last-content activation, themed and large-text gallery controls, mirrored navigation, and disabled/loading/error states. Verify release resource parity and exclusion of Debug fixture strings. Inspect actual screenshots separately and publish comparisons in [DEV-01 verification](DEV-01_VERIFICATION.md). Spoken VoiceOver, extended reachability and the real SDK request and fill lifecycle retain their downstream gates.

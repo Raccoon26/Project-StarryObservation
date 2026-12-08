@@ -7,3 +7,26 @@
 "settings" = "Settings";
 "language" = "Display Language";
 "unavailable" = "This feature is in development.";
+
+"common.back" = "Back";
+"common.close" = "Close";
+"settings.display" = "Display and controls";
+"settings.gloves" = "Glove mode";
+"theme.standard" = "Standard Dark";
+"theme.nightRed" = "Night Red";
+"theme.powerSaving" = "Power Saving";
+"home.offlineShell" = "Works offline";
+"home.tonight" = "Tonight’s recommendations";
+"home.noRecommendations" = "No recommendations yet";
+"home.noRecommendationsDetail" = "Observing suggestions will appear here when available.";
+"home.explore" = "Observe";
+"home.find" = "Find stars";
+"home.photograph" = "Capture stars";
+"home.plan" = "Plan a session";
+"home.plannerUnavailable" = "The observation planner is currently unavailable.";
+"home.recent" = "Recent observations";
+"home.noRecords" = "No observations recorded yet.";
+"home.tips" = "Observing tips";
+"home.tipSummary" = "Give your eyes time to adjust to the dark.";
+"home.readTip" = "Read tip";
+"home.tipDetail" = "Choose a safe place to stand. Look away from bright screens and lights, and let your eyes adjust before observing.";

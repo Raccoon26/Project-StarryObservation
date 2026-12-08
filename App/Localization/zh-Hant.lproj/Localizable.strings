@@ -7,3 +7,26 @@
 "settings" = "設定";
 "language" = "顯示語言";
 "unavailable" = "此功能正在開發中。";
+
+"common.back" = "返回";
+"common.close" = "關閉";
+"settings.display" = "顯示與操作";
+"settings.gloves" = "手套模式";
+"theme.standard" = "標準深色";
+"theme.nightRed" = "夜間紅色";
+"theme.powerSaving" = "省電顯示";
+"home.offlineShell" = "支援離線";
+"home.tonight" = "今晚的觀測推薦";
+"home.noRecommendations" = "暫無推薦";
+"home.noRecommendationsDetail" = "有可用建議時，將在此顯示。";
+"home.explore" = "觀測選單";
+"home.find" = "尋找星星";
+"home.photograph" = "拍攝星星";
+"home.plan" = "觀測計畫";
+"home.plannerUnavailable" = "觀測計畫目前無法使用。";
+"home.recent" = "近期紀錄";
+"home.noRecords" = "暫無觀測紀錄。";
+"home.tips" = "觀測提示";
+"home.tipSummary" = "在暗處給眼睛一點時間適應黑暗。";
+"home.readTip" = "閱讀提示";
+"home.tipDetail" = "選擇可安全站立的位置。避開明亮的螢幕和燈光，等眼睛適應黑暗後再觀測。";
