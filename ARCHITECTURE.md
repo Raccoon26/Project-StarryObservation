@@ -22,3 +22,24 @@ Network adapter is optional, never dependency of astronomy/capture/catalog/plann
 
 ## Build and data boundaries
 Proposed directories App/, Core/, Features/, Resources/, Tests/, scripts/, design/ and docs as needed; DEV-00 records actual decision. Reference images excluded from app targets. Data generation reproducible offline artifacts with license manifest and hashes; no runtime scraped assets. Pin dependencies, review redistribution, no paid API. Use small portable fixture tests on CI and macOS/iOS where available; never claim simulator validates hardware. No cloud cost or company resource. Android port later reuses schemas, catalog, computation and tests, not SwiftUI/StoreKit directly.
+
+## DEV-00 implementation boundary
+
+The checked-in `StarryObservation.xcodeproj` builds an iPhone-first SwiftUI shell with an iOS 16 provisional deployment target. `Package.swift` exposes one local `StarryCore` target, organized by responsibility. A single target keeps dependency edges small at this stage. Introduce additional targets when the feature requires a separately compiled platform dependency, bundle or reusable build boundary. The app owns UIKit/SwiftUI/AVFoundation/StoreKit/PhotoKit integrations. Portable model, math and pipeline code use Swift values and Foundation where appropriate.
+
+| Area | Location and dependency |
+|---|---|
+| App, DesignSystem | `App/StarryObservationApp.swift` supplies five native tabs, a Home settings entry and token-derived colors. Reusable tokens/components and state restoration are DEV-01/02. App → Core. |
+| Localization | `App/Localization` is an offline, table-backed five-locale shell with Japanese development region and fallback. DEV-03 owns production translation coverage, RTL and scientific aliases. |
+| Astronomy | `Core/Astronomy` holds geometry independent of camera/sensors. DEV-05 adds a versioned ephemeris interface and test fixtures. |
+| Catalog, Observation | DEV-04/08/12–14/34–36. SQLite schemas, stable IDs and local notifications remain independent of UI. Production catalog imports depend on DATA-01–08. |
+| SkyMap, Sensors, AR | DEV-06/07/09–11. Shared math/sky domain inputs flow into a native renderer and replaceable device pose/preview adapter. AR does not mutate computed or observed evidence. |
+| Camera, CaptureSession | `Core/Camera`, `Core/CaptureSession` hold camera-independent capability facts and duration semantics. `App/CameraProbe.swift` is a Debug-only serial AVFoundation diagnostic. DEV-15–20/25 owns device negotiation, session actor and runtime state machine. |
+| ImageProcessing, PlateSolving | `Core/ImageProcessing` holds CPU oracle and bounded intake. Separate image feature and WCS results from catalog intersection. DEV-21–33 owns renderer, registration, algorithm validation and plate solving. |
+| Storage, Recovery | `Core/Recovery` prototypes two checksummed generations with direct staging cleanup. DEV-04/23/24/35/36 owns private path/protection, budgets, scanning, quarantine and backup/migration. No app camera writes in DEV-00. |
+| Monetization, Privacy | `Core/Monetization` defines entitlement and fail-closed banner policy; app privacy manifest declares app-local language preferences. DEV-39 owns adapters, SDK cancel/initialization lifecycle, signed entitlement reconciliation and data inventory. |
+| Tests, Tools | `Tests/Core`, `Tests/UI`, `Tools/SyntheticStack`, `scripts`. No fixture or design PNG in app bundle. |
+
+DEV-39 must model loaded content versus eligibility separately and represent any protected modal/activity in the route snapshot before meaningful SDK access. A route transition invalidates in-flight banner load generations and removes the sibling banner slot and dedicated spacing. Verify SDK networking behavior before adoption. Keeping the feature layer independent of purchasing preserves free feature parity. See DESIGN-06 Rev.1, MONETIZATION and the [privacy manifest reason list](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons).
+
+Android reuse means algorithm specs/fixtures, camera-independent contracts and the versioned SQLite/checkpoint encodings. Reimplement platform adapters where needed and test parity. Shared Swift binaries, identical high-resolution camera behavior and cross-platform purchase ownership are unverified.

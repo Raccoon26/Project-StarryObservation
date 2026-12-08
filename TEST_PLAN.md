@@ -17,3 +17,11 @@ Every stage records exact commands, environment, device/OS, fixture provenance, 
 | Release | signed archive, TestFlight, store listing accurate, accessibility, rights/credits, region availability, review notes, no unsupported marketing |
 
 Release stage QA-01 UI, QA-02 astronomy/offline, QA-03 camera quality and silence, QA-04 long capture reliability, QA-05 audit/regression including commerce. CI cannot replace hardware. If hardware unavailable mark BLOCKED/PARTIAL and give manual steps and evidence required. Use safe power/temperature guidance; stop at OS thermal or storage limits. No fake success screenshots or fabricated test counts.
+
+## DEV-00 test entry points
+
+- `scripts/check-foundation.sh` validates committed design PNG structure/dimensions, token and manifest consistency, portable Swift behavior and whitespace. GitHub runs the same command on Linux. Locally lint the Xcode plist, localization resources and app privacy manifest with `plutil -lint`.
+- `swift test --scratch-path /tmp/starry-dev00/swift` verifies analytically derived horizon geometry, requested versus delivered dimensions, duration handling, ad gating, finite normalized frame ingestion, overload, tile parity, file count/size and corruption/failed staging. Images and matrices are synthetic; no test double establishes physical capability.
+- Run XCUITest with the shared scheme for Japanese default, navigation, priority locale strings, language switch/relaunch and screenshots. App and simulator commands are in README. Actual 16/17 compatibility, compact legacy hardware, VoiceOver and language quality remain separate.
+- Run `SyntheticStack` in release configuration with `/usr/bin/time -l` on macOS. Compare equal dimensions at differing frame counts. Capture actual file bytes and peak RSS. Disk/full rate, frames over hours, GPU and battery characterize different conditions and must be measured in their responsible stages.
+- Track the real device evidence in CAMERA_CAPABILITY_MATRIX and PROJECT_STATUS, including explicit denial/error/no-device and model combinations. Platform-only permission, signing, acoustic, background, thermal and endurance tests require hardware. Use representative 12MP and higher-capability devices and stop safely if thermal, battery or storage conditions require it.
