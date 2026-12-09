@@ -243,11 +243,11 @@ extension ShellTests {
         app.launchArguments = ["-starry.locale", "en", "--dev02-routes"]
         app.launch()
         let destinations = [
-            ("home", "recommendations", "Recommendation preview"),
-            ("sky", "skySearch", "Sky search preview"),
-            ("capture", "captureSettings", "Capture settings preview"),
-            ("encyclopedia", "catalogObject", "Catalog object preview"),
-            ("records", "recordDetail", "Record detail preview")
+            ("home", "recommendations", "Recommendation preview", ""),
+            ("sky", "skySearch", "Sky search preview", "Sky Map"),
+            ("capture", "captureSettings", "Capture settings preview", "Capture"),
+            ("encyclopedia", "catalogObject", "Catalog object preview", "Catalog"),
+            ("records", "recordDetail", "Record detail preview", "Records")
         ]
         attachScreenshot("DEV02-Home")
         app.buttons["Find stars"].tap()
@@ -259,7 +259,7 @@ extension ShellTests {
         app.buttons["Plan a session"].tap()
         expectPage("Plan a session", in: app)
         app.buttons["modal.close"].tap()
-        for (tab, route, title) in destinations {
+        for (tab, route, title, _) in destinations {
             app.buttons["tab.\(tab)"].tap()
             let button = app.buttons["dev02.route.\(route)"]
             reveal(button, in: app.scrollViews["page.content"])
@@ -268,14 +268,21 @@ extension ShellTests {
             XCTAssertTrue(app.buttons["tab.\(tab)"].isSelected)
             attachScreenshot("DEV02-Route-\(tab)")
         }
-        for (tab, _, title) in destinations.reversed() {
+        for (tab, _, title, root) in destinations.reversed() {
             let item = app.buttons["tab.\(tab)"]
             item.tap()
             expectPage(title, in: app)
             item.tap()
             expectPage(title, in: app)
             app.buttons["page.back"].tap()
-            XCTAssertFalse(heading(title, in: app).exists)
+            if tab == "home" {
+                XCTAssertTrue(app.staticTexts["home.productHeading"].waitForExistence(timeout: 8))
+            } else {
+                expectPage(root, in: app)
+            }
+            let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"),
+                                                 object: heading(title, in: app))
+            XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 8), .completed, title)
         }
         XCTAssertTrue(app.staticTexts["home.productHeading"].exists)
     }
