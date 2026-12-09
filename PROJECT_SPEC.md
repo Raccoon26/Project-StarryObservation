@@ -1,6 +1,8 @@
 # PROJECT_SPEC — 星空観測 / Starry Observation
 Baseline 2026-11-30. Product specification; implementation not yet started. Design references uploaded, not functional verification. Release target 1.0.0. Japanese default, iOS first, Android later. Global availability wherever compliant. Independent of ポケット天文台 game. Beginner-first, usable offline in short sessions or long observation; no account, no proprietary server, monthly server cost target ¥0. Free full functionality; optional advertising removal only. No fixed install size cap; quality and efficiency matter.
 
+The user approved iOS 18.0 as the minimum for the iPhone app in DEV-02R. Device, lens, format, region and runtime capabilities still determine the features available on a supported device. H00-11 tracks runtime evidence for this floor.
+
 ## R01 Navigation and design
 Five tabs ホーム / 星図 / 撮影 / 図鑑 / 記録. Settings via toolbar; planner/search/guidance child routes. Navy/purple style; approved constellation-and-mountains icon (production validation/approval pending). Use native adaptive UI and tokens; no baked UI or fictional metrics. Home quick actions, recommendations, recent records, observing tips and planner. Keep each tab's state; beginner default, pro controls discoverable. No account. One-handed use, large targets 44pt minimum, glove 56pt, left/right-handed layout, Dynamic Type, VoiceOver, RTL, Reduce Motion, high contrast, color-independent statuses; optional red night mode, no white flashes, no color alteration of exported data. Localized onboarding, skip, help/glossary; contextual permissions only, denial fallback. No mandatory online/permissions to view manual sky. Settings, storage, backup and recovery.
 

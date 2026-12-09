@@ -56,7 +56,7 @@ private struct ObservationTabs: View {
             presentationPage(modal)
         }
         .modifier(WorkNotice(navigation: navigation, language: language, covering: false))
-        .onChange(of: scenePhase) { phase in if phase != .active { navigation.flush() } }
+        .onChange(of: scenePhase) { _, phase in if phase != .active { navigation.flush() } }
         .foregroundStyle(theme.palette.text)
         .background(theme.palette.background.ignoresSafeArea())
         .tint(theme.palette.selectedObject)

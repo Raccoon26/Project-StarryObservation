@@ -31,7 +31,7 @@ struct DesignTabBar: View {
                         }
                     }
                     .onAppear { scroll.scrollTo(selection) }
-                    .onChange(of: selection) { scroll.scrollTo($0) }
+                    .onChange(of: selection) { _, tab in scroll.scrollTo(tab) }
                 }
             } else {
                 HStack(spacing: 0) {

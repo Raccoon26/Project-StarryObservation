@@ -4,6 +4,8 @@ Baseline PR #2 merged as `18201c068feea9c6be4989d184be7b37ed17c443`. Both Linux 
 
 ## H00-11 minimum iOS runtime
 
+This section records the original DEV-02 environment and provisional floor. The user approved the iOS 18.0 app minimum in DEV-02R. Current acceptance is recorded in [DEV-02R verification](DEV-02R_VERIFICATION.md#h00-11-runtime-verification).
+
 **OPEN for DEV-02.** The supported floor remains provisionally iOS 16. The host's Xcode 27.2 (27B52) has SDK 27.2, installed iOS 27.2 simulator runtimes and a connected iPhone 13 Pro Max on iOS 27.3. `xcodebuild -downloadPlatform iOS -buildVersion 16.0 -exportPath /tmp/starry-dev02/floor` and the 16.4 retry both reported that the requested version was unavailable. Apple lists Xcode 27.2's iOS deployment range as 15–27, and its supported device and simulator range as iOS 17 or later. The Release build compiles the route, persistence and accessibility APIs, and `xcrun vtool -show-build` reports `minos 16.0` and `sdk 27.2`. The new navigation model imports only Foundation. The camera diagnostic keeps its existing iOS 18 availability guards. SF Symbols use the same named glyphs and navigation back chevron as DEV-01. Actual glyph appearance, app execution, five tabs, restoration, fallback and camera capability handling on iOS 16 still require a compatible runtime. See [Apple's Xcode support matrix](https://developer.apple.com/xcode/system-requirements/) and [runtime installation instructions](https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components).
 
 ## Local evidence

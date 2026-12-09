@@ -52,7 +52,7 @@ The user approved DEV-00R as the foundation and feasibility completion review. E
 | H00-08 | R06 | DEV-20, DEV-24, DEV-25 | Exercise interruptions and foreground transitions, pause and compatible resume, protected controls and final safe stop on device. | PENDING |
 | H00-09 | R05, R06, R11 | DEV-38 | Physical power and thermal/pressure profiles across representative modes. Verify warnings and safe behavior at thermal limits. | PENDING |
 | H00-10 | R06, R07, R11 | QA-04 | Safe 1/3/6/12/24-hour runs with device, mode, interruptions, thermal/battery, disk and recovery evidence. | PENDING |
-| H00-11 | R01, R05, R09, R11 | DEV-02, DEV-15, QA-05 | Run launch, navigation, installed language fallback and camera availability checks at the chosen minimum iOS runtime. | PENDING |
+| H00-11 | R01, R05, R09, R11 | DEV-02, DEV-15, QA-05 | DEV-02R runs launch, independent navigation, restoration, language fallback, accessible layout and camera-unavailable handling on exactly iOS 18.0. DEV-15 verifies camera discovery and supported configurations on compatible physical hardware at the floor. QA-05 verifies integrated runtime compatibility and release settings. See [stage evidence](DEV-02R_VERIFICATION.md#h00-11-runtime-verification). | PENDING |
 | H00-12 | R01, R11 | DEV-01, QA-01, RELEASE-01 | Obtain user approval of the production icon, verify visual fidelity and asset-catalog variants, and inspect the signed archive before release. | PENDING |
 
 ## DEV-01 design-system traceability
@@ -76,6 +76,6 @@ The user approved DEV-00R as the foundation and feasibility completion review. E
 | F02-02 | R02, R03, R04, R08 | Typed owner and stable object, plan, record and result references. Sample transitions prove the interface. Functional map, catalog, planner, records and editor remain with their roadmap owners. |
 | F02-03 | R05, R06, R07 | Protected navigation waits for session-owner acknowledgement. Capture and storage regressions retain DEV-00 results. H00-01–H00-10 remain open. |
 | F02-04 | R09, R10 | Scope of safe restoration and cancellation. Banner policy uses the visible route, modal and work state. DEV-39 owns the SDK and purchase tests. |
-| F02-05 | R11 | Latest iOS UI, no Release fixtures, real-device UI and requirement audit. Minimum-runtime execution for H00-11 remains open. H00-12 production icon remains pending. |
+| F02-05 | R11 | Latest iOS UI, no Release fixtures, real-device UI and requirement audit. DEV-02R tracks exact iOS 18.0 H00-11 evidence separately. H00-12 production icon remains pending. |
 
 See [DEV-02 verification](DEV-02_VERIFICATION.md).

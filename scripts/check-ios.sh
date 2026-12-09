@@ -20,6 +20,8 @@ app="$scratch/device/Build/Products/Release-iphoneos/StarryObservation.app"
 python3 - "$app" <<'PY'
 from pathlib import Path
 import plistlib
+import re
+import subprocess
 import sys
 
 app = Path(sys.argv[1])
@@ -30,6 +32,7 @@ reasons = {item["NSPrivacyAccessedAPIType"]: item["NSPrivacyAccessedAPITypeReaso
 reference_names = {path.name for path in Path("design").rglob("*.png")}
 checks = (
     (info.get("CFBundleShortVersionString") == "1.0.0", "unexpected release version"),
+    (info.get("MinimumOSVersion") == "18.0", "unexpected app minimum iOS version"),
     (info.get("NSCameraUsageDescription") != "カメラが対応する撮影設定と出力サイズを確認します。",
      "diagnostic camera permission text present in release"),
     (privacy.get("NSPrivacyTracking") is False, "unexpected privacy tracking declaration"),
@@ -43,7 +46,11 @@ checks = (
 for valid, reason in checks:
     if not valid:
         raise SystemExit(reason)
-binary = (app / info["CFBundleExecutable"]).read_bytes()
+executable = app / info["CFBundleExecutable"]
+build = subprocess.check_output(["xcrun", "vtool", "-show-build", str(executable)], text=True)
+if set(re.findall(r"^\s*minos\s+(\S+)$", build, re.M)) != {"18.0"}:
+    raise SystemExit(f"Unexpected Release Mach-O minimum OS:\n{build}")
+binary = executable.read_bytes()
 for fixture in (b"--dev01-gallery", b"--dev01-banner", b"Banner layout fixture", b"Object fixture",
                 b"--dev02-routes", b"STARRY_NAVIGATION_TEST_KEY", b"Navigation test fixture"):
     if fixture in binary:
@@ -51,36 +58,45 @@ for fixture in (b"--dev01-gallery", b"--dev01-banner", b"Banner layout fixture",
 tables = [plistlib_file for plistlib_file in sorted(app.glob("*.lproj/Localizable.strings"))]
 keys = []
 for table in tables:
-    import subprocess
     keys.append(set(plistlib.loads(subprocess.check_output(["plutil", "-convert", "xml1", "-o", "-", str(table)]))))
 if not keys or any(table_keys != keys[0] for table_keys in keys[1:]):
     raise SystemExit("Inconsistent offline localization keys in release bundle.")
-print("PASS: unsigned release design bundle, locale parity and Debug fixture exclusion")
+print("PASS: unsigned Release iOS 18.0 minimum, locale parity and Debug fixture exclusion")
 PY
 
-simulator="${STARRY_SIMULATOR_ID:-}"
-if [ -z "$simulator" ]; then
-    xcrun simctl list devices available --json > "$scratch/devices.json"
-    simulator="$(python3 - "$scratch/devices.json" <<'PY'
+xcrun simctl list --json > "$scratch/simulators.json"
+simulator="$(python3 - "$scratch/simulators.json" "${STARRY_SIMULATOR_ID:-}" "${STARRY_IOS_RUNTIME_VERSION:-}" <<'PY'
 import json
-import re
 from pathlib import Path
 import sys
 
-runtimes = json.loads(Path(sys.argv[1]).read_text())["devices"]
-ios = {tuple(map(int, match.group(1).split("-"))): value for key, value in runtimes.items()
-       if (match := re.fullmatch(r"com\.apple\.CoreSimulator\.SimRuntime\.iOS-(\d+(?:-\d+)*)", key))}
-for version in sorted(ios, reverse=True):
-    candidates = [device for device in ios[version]
-                  if device.get("isAvailable") and device["name"].startswith("iPhone")]
+data = json.loads(Path(sys.argv[1]).read_text())
+requested_device, requested_version = sys.argv[2:]
+def runtime_priority(runtime):
+    version = runtime["version"]
+    standard = runtime["identifier"].endswith(".iOS-" + version.replace(".", "-"))
+    return tuple(map(int, version.split("."))), standard
+
+runtimes = [runtime for runtime in data["runtimes"]
+            if runtime.get("isAvailable") and ".SimRuntime.iOS-" in runtime["identifier"]
+            and runtime_priority(runtime)[0] >= (18, 0)]
+for runtime in sorted(runtimes, key=runtime_priority, reverse=True):
+    if requested_version and runtime["version"] != requested_version:
+        continue
+    candidates = [device for device in data["devices"].get(runtime["identifier"], [])
+                  if device.get("isAvailable") and (
+                      device["udid"] == requested_device if requested_device
+                      else ".SimDeviceType.iPhone-" in device.get("deviceTypeIdentifier", "")
+                  )]
     if candidates:
-        print(next((device for device in candidates if device["name"].endswith("e")), candidates[0])["udid"])
+        selected = next((device for device in candidates if device["name"].endswith("e")), candidates[0])
+        print(f'Simulator: {selected["name"]}, iOS {runtime["version"]} ({runtime["buildversion"]})', file=sys.stderr)
+        print(selected["udid"])
         break
 else:
-    raise SystemExit("No available iPhone simulator runtime.")
+    raise SystemExit(f'No available matching iPhone simulator (requested runtime: {requested_version or "any"}).')
 PY
 )"
-fi
 xcodebuild -project StarryObservation.xcodeproj -scheme StarryObservation \
     -destination "platform=iOS Simulator,id=$simulator" -derivedDataPath "$scratch/simulator" \
     -resultBundlePath "$scratch/ui.xcresult" -parallel-testing-enabled NO \

@@ -275,7 +275,7 @@ struct CameraProbeView: View {
                 Picker("Camera", selection: $lens) {
                     ForEach(lenses) { Text($0.name).tag($0.id) }
                 }
-                .onChange(of: lens) { _ in endSession() }
+                .onChange(of: lens) { endSession() }
                 Button("Inspect active photo configuration") {
                     Task { await inspect() }
                 }
@@ -319,7 +319,7 @@ struct CameraProbeView: View {
             isVisible = false
             endSession()
         }
-        .onChange(of: scenePhase) { phase in
+        .onChange(of: scenePhase) { _, phase in
             if phase != .active { endSession() }
         }
     }
