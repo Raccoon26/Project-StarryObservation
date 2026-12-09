@@ -32,7 +32,7 @@ struct NavigationViewport<Content: View>: View {
         ScrollViewReader { reader in
             ScrollView { content.frame(maxWidth: .infinity, alignment: .topLeading) }
                 .coordinateSpace(name: scrollSpace)
-                .accessibilityIdentifier("page.content")
+                .accessibilityIdentifier(navigation.state.screen == screen ? "page.content" : "page.inactiveContent")
                 .task(id: navigation.state.screen == screen) {
                     guard navigation.state.screen == screen else { return }
                     await Task.yield()

@@ -13,20 +13,20 @@ struct ObservationHome: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.lg) {
             hero.navigationAnchor("home.header")
-            ObservationCard(kind: .recommendation, title: language.text("home.tonight")) {
-                DesignStatePanel(status: .unavailable, title: language.text("home.noRecommendations"),
-                                 detail: language.text("home.noRecommendationsDetail"))
+            ObservationCard(kind: .recommendation, title: language.text(.homeTonight)) {
+                DesignStatePanel(status: .unavailable, title: language.text(.homeNoRecommendations),
+                                 detail: language.text(.homeNoRecommendationsDetail))
             }
             .navigationAnchor("home.recommendation")
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
-                DesignSectionHeader(title: language.text("home.explore"))
+                DesignSectionHeader(title: language.text(.homeExplore))
                 let columns = typeSize.isAccessibilitySize
                     ? [GridItem(.flexible())]
                     : [GridItem(.adaptive(minimum: 102), spacing: DesignTokens.Spacing.sm, alignment: .top)]
                 LazyVGrid(columns: columns, alignment: .leading, spacing: DesignTokens.Spacing.sm) {
-                    shortcut("home.find", symbol: "sparkle.magnifyingglass") { select(.sky) }
-                    shortcut("home.photograph", symbol: "camera") { select(.capture) }
-                    shortcut("home.plan", symbol: "calendar") { present(.planner) }
+                    shortcut(.homeFind, symbol: "sparkle.magnifyingglass") { select(.sky) }
+                    shortcut(.homePhotograph, symbol: "camera") { select(.capture) }
+                    shortcut(.homePlan, symbol: "calendar") { present(.planner) }
                 }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: DesignTokens.Spacing.sm) {
@@ -40,18 +40,18 @@ struct ObservationHome: View {
                 }
             }
             .navigationAnchor("home.shortcuts")
-            ObservationCard(kind: .record, title: language.text("home.recent")) {
-                DesignStatePanel(status: .empty, title: language.text("home.noRecords"))
+            ObservationCard(kind: .record, title: language.text(.homeRecent)) {
+                DesignStatePanel(status: .empty, title: language.text(.homeNoRecords))
             }
             .navigationAnchor("home.records")
             DesignCard {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
-                    DesignSectionHeader(title: language.text("home.tips"), symbol: "lightbulb")
-                    Text(language.text("home.tipSummary"))
+                    DesignSectionHeader(title: language.text(.homeTips), symbol: "lightbulb")
+                    Text(language.text(.homeTipSummary))
                         .designFont(.secondary)
                         .foregroundStyle(colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button(language.text("home.readTip")) { present(.tips) }
+                    Button(language.text(.homeReadTip)) { present(.tips) }
                         .buttonStyle(DesignActionStyle())
                         .accessibilityIdentifier("home.tips.action")
                 }
@@ -67,18 +67,18 @@ struct ObservationHome: View {
             HStack {
                 Spacer(minLength: 0)
                 Button(action: openSettings) {
-                    SettingsIcon(title: language.text("settings"))
+                    SettingsIcon(title: language.text(.settings))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text(language.text("settings")))
+                .accessibilityLabel(Text(language.text(.settings)))
                 .accessibilityIdentifier("home.settings")
             }
-            Text(language.text("product"))
+            Text(language.text(.product))
                 .designFont(.largeTitle)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("home.productHeading")
-            DesignStatusBadge(status: .info, title: language.text("home.offlineShell"))
+            DesignStatusBadge(status: .info, title: language.text(.homeOfflineShell))
         }
         .foregroundStyle(colors.text)
         .padding(DesignTokens.Spacing.md)
@@ -86,7 +86,7 @@ struct ObservationHome: View {
         .background { DesignSkyBackdrop() }
     }
 
-    private func shortcut(_ key: String, symbol: String, action: @escaping () -> Void) -> some View {
+    private func shortcut(_ key: MessageKey, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: DesignTokens.Spacing.sm) {
                 DesignIcon(symbol)
@@ -100,7 +100,7 @@ struct ObservationHome: View {
         Button {
             select(tab)
         } label: {
-            Label(language.text(tab.rawValue), systemImage: tab.symbol)
+            Label(language.text(tab.message), systemImage: tab.symbol)
         }
         .buttonStyle(DesignActionStyle())
     }
@@ -190,7 +190,7 @@ struct DesignInformationSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.lg) {
-                DesignPageHeader(title: title, backTitle: language.text("common.close"),
+                DesignPageHeader(title: title, backTitle: language.text(.commonClose),
                                  backIdentifier: "modal.close", back: close)
                 DesignCard {
                     DesignStatePanel(status: status, title: detail)
@@ -207,11 +207,12 @@ struct ObservationSettings: View {
     @Binding var theme: DesignTheme
     @Binding var gloves: Bool
 
+    let openLanguage: () -> Void
     let back: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
-            DesignPageHeader(title: language.text("settings"), backTitle: language.text("common.back"),
+            DesignPageHeader(title: language.text(.settings), backTitle: language.text(.commonBack),
                              back: back)
                 .padding(DesignTokens.Spacing.sm)
                 .background { DesignSkyBackdrop() }
@@ -219,8 +220,13 @@ struct ObservationSettings: View {
 
             DesignCard(emphasized: true) {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
-                    DesignSectionHeader(title: language.text("language"), symbol: "globe")
-                        .navigationAnchor("settings.language")
+                    Button(action: openLanguage) {
+                        DesignListRow(title: language.text(.language), detail: language.text(.languageBrowse),
+                                      symbol: "globe", accessory: "chevron.forward")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("language.open")
+                    .navigationAnchor("settings.language")
                     ForEach(AppLanguage.allCases) { option in
                         if option != AppLanguage.allCases.first { DesignDivider() }
                         DesignSettingsRow(title: option.autonym, symbol: "character.bubble",
@@ -234,10 +240,10 @@ struct ObservationSettings: View {
             }
             DesignCard {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
-                    DesignSectionHeader(title: language.text("settings.display"), symbol: "circle.lefthalf.filled")
+                    DesignSectionHeader(title: language.text(.settingsDisplay), symbol: "circle.lefthalf.filled")
                         .navigationAnchor("settings.display")
                     ForEach(DesignTheme.allCases) { option in
-                        DesignSettingsRow(title: language.text(option.titleKey), symbol: option == .standard ? "moon.stars" : "moon",
+                        DesignSettingsRow(title: language.text(option.titleMessage), symbol: option == .standard ? "moon.stars" : "moon",
                                           selected: theme == option) {
                             theme = option
                         }
@@ -245,7 +251,7 @@ struct ObservationSettings: View {
                         .navigationAnchor(option.titleKey)
                     }
                     DesignDivider()
-                    DesignToggleRow(title: language.text("settings.gloves"), isOn: $gloves)
+                    DesignToggleRow(title: language.text(.settingsGloves), isOn: $gloves)
                         .navigationAnchor("settings.gloves")
                 }
             }

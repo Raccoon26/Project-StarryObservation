@@ -37,3 +37,11 @@
 "navigation.work.stay" = "Stay here";
 "navigation.work.safeExit" = "Finish safely and leave";
 "navigation.work.failed" = "The work could not be finished safely. You are still on this screen.";
+
+"language.browse" = "Browse languages";
+"language.search" = "Search languages";
+"language.installed" = "Installed languages";
+"language.offline" = "Languages listed here work offline.";
+"language.noResults" = "No matching languages";
+"language.matches.other" = "%1$@ languages";
+"language.matches.one" = "%1$@ language";

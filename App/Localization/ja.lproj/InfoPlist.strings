@@ -1,1 +1,2 @@
 "CFBundleDisplayName" = "星空観測";
+"NSCameraUsageDescription" = "カメラは撮影時に使用します。";

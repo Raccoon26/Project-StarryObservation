@@ -91,7 +91,7 @@ struct DesignGallery: View {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
                 DesignSectionHeader(title: "Theme", symbol: "circle.lefthalf.filled")
                 DesignSegmentedControl(title: "Theme", options: DesignTheme.allCases,
-                                       label: { language.text($0.titleKey) }, selection: $mode)
+                                       label: { language.text($0.titleMessage) }, selection: $mode)
                 DesignToggleRow(title: "Glove mode", isOn: $gloves)
                 DesignToggleRow(title: "Right-to-left", isOn: $rtl)
                 DesignToggleRow(title: "Long translation", isOn: $longCopy)

@@ -37,3 +37,10 @@
 "navigation.work.stay" = "留在此頁面";
 "navigation.work.safeExit" = "安全結束並離開";
 "navigation.work.failed" = "無法安全結束工作。您仍在此頁面。";
+
+"language.browse" = "查看所有語言";
+"language.search" = "搜尋語言";
+"language.installed" = "已安裝的語言";
+"language.offline" = "此處列出的語言可離線使用。";
+"language.noResults" = "找不到相符的語言";
+"language.matches.other" = "%1$@ 種語言";

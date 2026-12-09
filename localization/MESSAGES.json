@@ -1,0 +1,54 @@
+{
+  "plain": {
+    "product": "product",
+    "home": "home",
+    "sky": "sky",
+    "capture": "capture",
+    "encyclopedia": "encyclopedia",
+    "records": "records",
+    "settings": "settings",
+    "language": "language",
+    "unavailable": "unavailable",
+    "commonBack": "common.back",
+    "commonClose": "common.close",
+    "settingsDisplay": "settings.display",
+    "settingsGloves": "settings.gloves",
+    "themeStandard": "theme.standard",
+    "themeNightRed": "theme.nightRed",
+    "themePowerSaving": "theme.powerSaving",
+    "homeOfflineShell": "home.offlineShell",
+    "homeTonight": "home.tonight",
+    "homeNoRecommendations": "home.noRecommendations",
+    "homeNoRecommendationsDetail": "home.noRecommendationsDetail",
+    "homeExplore": "home.explore",
+    "homeFind": "home.find",
+    "homePhotograph": "home.photograph",
+    "homePlan": "home.plan",
+    "homePlannerUnavailable": "home.plannerUnavailable",
+    "homeRecent": "home.recent",
+    "homeNoRecords": "home.noRecords",
+    "homeTips": "home.tips",
+    "homeTipSummary": "home.tipSummary",
+    "homeReadTip": "home.readTip",
+    "homeTipDetail": "home.tipDetail",
+    "navigationWorkTitle": "navigation.work.title",
+    "navigationWorkWait": "navigation.work.wait",
+    "navigationWorkConfirm": "navigation.work.confirm",
+    "navigationWorkStay": "navigation.work.stay",
+    "navigationWorkSafeExit": "navigation.work.safeExit",
+    "navigationWorkFailed": "navigation.work.failed",
+    "languageBrowse": "language.browse",
+    "languageSearch": "language.search",
+    "languageInstalled": "language.installed",
+    "languageOffline": "language.offline",
+    "languageNoResults": "language.noResults"
+  },
+  "plurals": {
+    "languageMatches": {
+      "key": "language.matches",
+      "arguments": [
+        "count"
+      ]
+    }
+  }
+}

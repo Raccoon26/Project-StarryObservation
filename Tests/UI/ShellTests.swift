@@ -35,6 +35,7 @@ final class ShellTests: XCTestCase {
             XCTAssertEqual(app.buttons["tab.sky"].label, sky, locale)
             XCTAssertEqual(app.staticTexts["home.productHeading"].label, "Starry Observation", locale)
             if locale == "ko" { attachScreenshot("Home-\(locale)-AXXXL") }
+            attachScreenshot("DEV03-Home-\(locale)-AXXXL")
             app.buttons["home.settings"].tap()
             XCTAssertEqual(app.staticTexts["page.heading"].label, settings, locale)
             attachScreenshot("Settings-\(locale)-AXXXL")
@@ -455,6 +456,104 @@ extension ShellTests {
         if !back.isHittable { page.swipeDown() }
         back.tap()
         XCTAssertTrue(app.staticTexts["fixture.banner"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testDEV03LanguageSearchSwitchAndRelaunchKeepNavigation() {
+        let app = newApp(persistent: true)
+        app.launchArguments = ["--dev02-routes", "--dev02-offline", "--dev01-banner"]
+        app.launch()
+        app.buttons["tab.sky"].tap()
+        app.buttons["dev02.route.skySearch"].tap()
+        expectPage("Sky search preview", in: app)
+        app.buttons["tab.home"].tap()
+        app.buttons["home.settings"].tap()
+        let page = app.scrollViews["page.content"]
+        let english = app.buttons["locale.en"]
+        reveal(english, in: page)
+        english.tap()
+        expectPage("Settings", in: app)
+        app.buttons["language.open"].tap()
+        expectPage("Display Language", in: app)
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        XCTAssertEqual(app.scrollViews.matching(identifier: "page.content").count, 1)
+        XCTAssertTrue(app.buttons["language.option.en"].isSelected)
+        attachScreenshot("DEV03-Language-Installed")
+
+        let search = app.textFields["language.search"]
+        search.tap()
+        search.typeText("korean\n")
+        let result = app.buttons["language.option.ko"]
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["language.count"].label, "1 language")
+        XCTAssertFalse(app.buttons["language.option.en"].exists)
+        result.tap()
+        expectPage("표시 언어", in: app)
+        XCTAssertTrue(result.isSelected)
+        app.buttons["tab.sky"].tap()
+        expectPage("Sky search preview", in: app)
+        app.buttons["tab.home"].tap()
+        expectPage("표시 언어", in: app)
+        app.terminate()
+        app.launch()
+        expectPage("표시 언어", in: app)
+        XCTAssertTrue(app.buttons["language.option.ko"].exists)
+        attachScreenshot("DEV03-Language-Relaunched")
+        app.buttons["page.back"].tap()
+        expectPage("설정", in: app)
+        attachScreenshot("DEV03-Settings-After-Switch")
+        let japanese = app.buttons["locale.ja"]
+        reveal(japanese, in: page)
+        japanese.tap()
+    }
+
+    @MainActor
+    func testDEV03ArabicDraftMirrorsControlsAndIsAbsentFromInstalledPicker() {
+        let app = newApp()
+        app.launchArguments = ["--dev03-language-preview", "ar"]
+        app.launch()
+        XCTAssertEqual(app.buttons["tab.sky"].label, "خريطة السماء")
+        XCTAssertGreaterThan(app.buttons["tab.home"].frame.midX, app.buttons["tab.records"].frame.midX)
+        attachScreenshot("DEV03-Arabic-Home-Debug")
+        app.buttons["home.settings"].tap()
+        expectPage("الإعدادات", in: app)
+        app.buttons["language.open"].tap()
+        expectPage("لغة العرض", in: app)
+        XCTAssertGreaterThan(app.buttons["page.back"].frame.midX, heading("لغة العرض", in: app).frame.midX)
+        let search = app.textFields["language.search"]
+        XCTAssertTrue(search.exists)
+        attachScreenshot("DEV03-Arabic-Picker-Debug")
+        search.tap()
+        search.typeText("arabic\n")
+        XCTAssertTrue(app.staticTexts["language.empty"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["language.option.ar"].exists)
+    }
+
+    @MainActor
+    func testDEV03LongAndMixedScriptDraftsAtLargeTextSize() {
+        let drafts = [("de", "Sternkarte"), ("hi", "आकाश मानचित्र"), ("bn", "আকাশের মানচিত্র"),
+                      ("th", "แผนที่ท้องฟ้า"), ("he", "מפת השמיים"), ("fa", "نقشهٔ آسمان")]
+        for (tag, sky) in drafts {
+            let app = newApp()
+            app.launchArguments = ["--dev03-language-preview", tag, "-UIPreferredContentSizeCategoryName",
+                                   "UICTContentSizeCategoryAccessibilityXXXL"]
+            app.launch()
+            XCTAssertEqual(app.buttons["tab.sky"].label, sky)
+            XCTAssertTrue(app.buttons["home.settings"].isHittable)
+            attachScreenshot("DEV03-Draft-\(tag)-AXXXL")
+            if tag == "de" {
+                app.buttons["home.settings"].tap()
+                expectPage("Einstellungen", in: app)
+                let open = app.buttons["language.open"]
+                let page = app.scrollViews["page.content"]
+                reveal(open, in: page)
+                XCTAssertTrue(open.label.contains("Alle verfügbaren Anzeigesprachen durchsuchen"))
+                open.tap()
+                expectPage("Anzeigesprache", in: app)
+                attachScreenshot("DEV03-Draft-Long-Picker-AXXXL")
+            }
+            app.terminate()
+        }
     }
 
     @MainActor

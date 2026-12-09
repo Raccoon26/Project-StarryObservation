@@ -52,3 +52,9 @@ Exercise launch, five tabs, independent paths, safe relaunch and anchor restorat
 ## DEV-02R minimum OS and regression
 
 Use `STARRY_IOS_RUNTIME_VERSION=18.0 STARRY_IOS_EVIDENCE=/tmp/starry-dev02r/floor sh scripts/check-ios.sh` on an installed iPhone simulator at the exact release floor. The selector fails when only a different runtime or a mismatched explicit device is available. Record the printed runtime build. The iOS suite covers Japanese fallback, five paths, push and back, safe relaunch and scroll restoration, corrupt state, locale, theme and gloves, simulated camera fallback, banner geometry and protected routes, Dynamic Type and safe-area layout. Record the latest simulator and compact tests separately. Verify `MinimumOSVersion` in the built Info.plist and `minos` in the Release Mach-O. See [DEV-02R verification](DEV-02R_VERIFICATION.md).
+
+## DEV-03 localization
+
+Run `python3 scripts/audit_localization.py`, `sh scripts/check-foundation.sh` and `STARRY_IOS_EVIDENCE=/tmp/starry-dev03/ios sh scripts/check-ios.sh`. Verify registry admission, resource parity and generated coverage, malformed and missing tables, cycle rejection, positional formatting, plural categories, and independent display context. Run the shell suite on current iOS and repeat on exact iOS 18.0 when available. Compact UI checks include the language selector and the original banner and RTL regressions. Use Debug-only draft launches for unapproved locales. Keep images and timing logs outside the repository and record actual locale, runtime and device. Read [DEV-03 evidence](DEV-03_VERIFICATION.md) for current results. Preserve DEV-02R evidence and DEV-15/QA-05 H00-11 assignments.
+
+Native-language review, scientific editorial review, complete VoiceOver and supported hardware/permissions, app listing translations, and DEV-39 purchases and SDK acceptance remain with their assigned stages.

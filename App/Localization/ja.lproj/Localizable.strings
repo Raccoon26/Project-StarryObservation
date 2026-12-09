@@ -37,3 +37,10 @@
 "navigation.work.stay" = "この画面に留まる";
 "navigation.work.safeExit" = "安全に終了して移動";
 "navigation.work.failed" = "作業を安全に終了できませんでした。この画面に留まります。";
+
+"language.browse" = "すべての言語を表示";
+"language.search" = "言語を検索";
+"language.installed" = "端末内で使える言語";
+"language.offline" = "ここで選んだ言語はオフラインでも使えます。";
+"language.noResults" = "該当する言語はありません";
+"language.matches.other" = "%1$@ 件";

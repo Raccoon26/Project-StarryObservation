@@ -10,6 +10,7 @@ else
     trap 'rm -rf "$scratch"' EXIT
 fi
 
+python3 scripts/audit_localization.py
 xcodebuild -version
 plutil -lint StarryObservation.xcodeproj/project.pbxproj App/PrivacyInfo.xcprivacy App/Localization/*.lproj/*.strings
 xcodebuild -project StarryObservation.xcodeproj -scheme StarryObservation \
@@ -40,8 +41,6 @@ checks = (
      "missing reason for private checkpoint metadata"),
     (not any(path.name in reference_names for path in app.rglob("*.png")),
      "design reference copied into release bundle"),
-    (all((app / f"{locale}.lproj/Localizable.strings").is_file()
-         for locale in ("ja", "ko", "en", "zh-Hans", "zh-Hant")), "missing offline locale resource"),
 )
 for valid, reason in checks:
     if not valid:
@@ -52,17 +51,13 @@ if set(re.findall(r"^\s*minos\s+(\S+)$", build, re.M)) != {"18.0"}:
     raise SystemExit(f"Unexpected Release Mach-O minimum OS:\n{build}")
 binary = executable.read_bytes()
 for fixture in (b"--dev01-gallery", b"--dev01-banner", b"Banner layout fixture", b"Object fixture",
-                b"--dev02-routes", b"STARRY_NAVIGATION_TEST_KEY", b"Navigation test fixture"):
+                b"--dev02-routes", b"STARRY_NAVIGATION_TEST_KEY", b"Navigation test fixture",
+                b"--dev03-language-preview", "Alle verfügbaren Anzeigesprachen durchsuchen".encode()):
     if fixture in binary:
         raise SystemExit(f"Debug design fixture present in release binary: {fixture!r}")
-tables = [plistlib_file for plistlib_file in sorted(app.glob("*.lproj/Localizable.strings"))]
-keys = []
-for table in tables:
-    keys.append(set(plistlib.loads(subprocess.check_output(["plutil", "-convert", "xml1", "-o", "-", str(table)]))))
-if not keys or any(table_keys != keys[0] for table_keys in keys[1:]):
-    raise SystemExit("Inconsistent offline localization keys in release bundle.")
-print("PASS: unsigned Release iOS 18.0 minimum, locale parity and Debug fixture exclusion")
+print("PASS: unsigned Release iOS 18.0 minimum and Debug fixture exclusion")
 PY
+python3 scripts/audit_localization.py --bundle "$app"
 
 xcrun simctl list --json > "$scratch/simulators.json"
 simulator="$(python3 - "$scratch/simulators.json" "${STARRY_SIMULATOR_ID:-}" "${STARRY_IOS_RUNTIME_VERSION:-}" <<'PY'
@@ -97,7 +92,12 @@ else:
     raise SystemExit(f'No available matching iPhone simulator (requested runtime: {requested_version or "any"}).')
 PY
 )"
+test_status=0
 xcodebuild -project StarryObservation.xcodeproj -scheme StarryObservation \
     -destination "platform=iOS Simulator,id=$simulator" -derivedDataPath "$scratch/simulator" \
     -resultBundlePath "$scratch/ui.xcresult" -parallel-testing-enabled NO \
-    CODE_SIGNING_ALLOWED=NO -quiet test
+    CODE_SIGNING_ALLOWED=NO -quiet test || test_status=$?
+if [ -f "$scratch/ui.xcresult/Info.plist" ]; then
+    xcrun xcresulttool get test-results summary --path "$scratch/ui.xcresult" || true
+fi
+exit "$test_status"

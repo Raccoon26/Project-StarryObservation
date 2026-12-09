@@ -1,4 +1,5 @@
 import SwiftUI
+import StarryCore
 
 struct DesignPalette {
     let background, surface, card, elevated: Color
@@ -29,7 +30,14 @@ enum DesignTheme: String, CaseIterable, Identifiable {
     case standard, nightRed, powerSaving
 
     var id: Self { self }
-    var titleKey: String { "theme.\(rawValue)" }
+    var titleKey: String { titleMessage.rawValue }
+    var titleMessage: MessageKey {
+        switch self {
+        case .standard: .themeStandard
+        case .nightRed: .themeNightRed
+        case .powerSaving: .themePowerSaving
+        }
+    }
 
     var palette: DesignPalette {
         switch self {
