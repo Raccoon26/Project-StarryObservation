@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   shell-floor:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
       STARRY_IOS_RUNTIME_VERSION: '18.0'
@@ -29,8 +29,30 @@ jobs:
             sudo env DEVELOPER_DIR="$DEVELOPER_DIR" xcodebuild -downloadPlatform iOS -buildVersion 18.0
           fi
           xcrun simctl list runtimes -j | python3 -c 'import json,sys; assert any(r["version"] == "18.0" and r["buildversion"] == "22A3351" and r.get("isAvailable") for r in json.load(sys.stdin)["runtimes"]), "Exact iOS 18.0 release runtime is unavailable"'
-      - name: Run the complete shell suite on iPhone 16
+      - name: Boot a clean iPhone 16 before XCTest
         run: |
           STARRY_SIMULATOR_ID=$(xcrun simctl create 'DEV-03 iPhone 16' com.apple.CoreSimulator.SimDeviceType.iPhone-16 com.apple.CoreSimulator.SimRuntime.iOS-18-0)
-          export STARRY_SIMULATOR_ID STARRY_IOS_EVIDENCE="$RUNNER_TEMP/dev03-floor"
-          sh scripts/check-ios.sh
+          printf 'STARRY_SIMULATOR_ID=%s\n' "$STARRY_SIMULATOR_ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$STARRY_SIMULATOR_ID"
+          xcrun simctl bootstatus "$STARRY_SIMULATOR_ID" -b
+      - name: Run the complete shell suite on iPhone 16
+        run: STARRY_IOS_EVIDENCE="$RUNNER_TEMP/dev03-floor" sh scripts/check-ios.sh
+      - name: Report app termination diagnostics when XCTest fails
+        if: failure() && env.STARRY_SIMULATOR_ID != ''
+        run: |
+          python3 - <<'PYTHON'
+          import json
+          from pathlib import Path
+          roots = [Path.home() / "Library/Logs/DiagnosticReports",
+                   Path.home() / "Library/Developer/CoreSimulator/Devices"]
+          for root in roots:
+              for path in sorted(root.rglob("StarryObservation*.ips"))[-8:]:
+                  try:
+                      _, body = path.read_text().split("\n", 1)
+                      report = json.loads(body)
+                      print(json.dumps({key: report.get(key) for key in
+                                        ("exception", "termination", "asi", "faultingThread")}, ensure_ascii=False))
+                  except (OSError, ValueError):
+                      continue
+          PYTHON
+          xcrun simctl spawn "$STARRY_SIMULATOR_ID" log show --last 20m --predicate 'process == "StarryObservation" AND (messageType == error OR messageType == fault)' | tail -35 || true
