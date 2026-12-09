@@ -120,7 +120,7 @@ private struct ObservationTabs: View {
             }
         }
         .background(theme.palette.background.ignoresSafeArea())
-        .accessibilityHidden(navigation.state.presentation != nil || navigation.dismissing)
+        .accessibilityHidden(navigation.state.screen != screen || navigation.state.presentation != nil || navigation.dismissing)
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
         .accessibilityAction(.escape) {

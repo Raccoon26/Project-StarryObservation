@@ -10,6 +10,13 @@ Base commit `cda26b622b90350f0cf1012584464c426868eb35` is the verified DEV-02R m
 
 Local evidence stays under `/tmp/starry-dev03`. The macOS and Linux jobs run the locale audit, portable Swift and existing design/gate checks. The iOS verifier asserts Release deployment metadata, installed resources and fixture exclusion before executing tests. Use only current-stage results when assessing DEV-03.
 
+### Local tests and visual evidence
+
+- Foundation passed 38 Swift tests, including the 27 inherited tests, and seven audit error cases. The design PNG/token/manifest and H00-01–12 checks passed. Regression includes the existing ad policy, camera shell, horizontal coordinates, synthetic accumulation and checkpoint recovery.
+- The initial iPhone 17e / iOS 27.2 run passed 18/18 with no failures, skips or reported runtime warnings. It covers all 15 original cases and three new tests for filtered search, actual selection and relaunch, Arabic mirroring and candidate exclusion, and large text across German, Hindi, Bengali, Thai, Hebrew and Persian fixtures.
+- Actual snapshots were compared with the DESIGN-05 language composition and the DEV-01 components. The screen uses the existing back control, top artwork, info panel, native scrolling rows and dock. Selection indicators, autonyms and current-language names follow the reference. The search input and only the five installed rows reflect runtime scope. AX XXXL uses wrapping, vertical scrolling and the existing horizontally scrollable dock, including long German compound words.
+- A signed Debug build using the existing identity and profile showed the English picker on iPhone 13 Pro Max / iOS 27.3. On relaunch, the same isolated navigation state restored the picker configured in Korean and Power Saving. The checked comparison excludes a physical capture that did not show the app. This visual test uses temporary launch arguments. XCTest independently verifies a user's saved language remains after relaunch. The physical visual review found a low-contrast system search prompt and the picker now applies the design text-secondary token.
+
 ## Offline and resource measurements
 
 A local optimized Core harness loaded the five compiled Release tables with network access denied by the macOS process sandbox. Initial table load took 2.85 ms. Each of four runs cycled through 50,000 locale selections and performed 150,000 exact lookups in 0.57–0.62 s. Resident bytes after each run were 6,782,976, 6,782,976, 5,767,168 and 5,783,552. This measures the localized read path and formatter-free message lookup, with no repeated Bundle construction. The app has one immutable table cache for the installed build. SwiftUI render profiling and whole-device network restrictions are separate from this measurement.

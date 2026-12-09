@@ -476,6 +476,7 @@ extension ShellTests {
         app.buttons["language.open"].tap()
         expectPage("Display Language", in: app)
         XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        XCTAssertEqual(app.scrollViews.matching(identifier: "page.content").count, 1)
         XCTAssertTrue(app.buttons["language.option.en"].isSelected)
         attachScreenshot("DEV03-Language-Installed")
 
