@@ -36,3 +36,7 @@ Home includes the hero and settings link, recommendations shell, sky/capture/pla
 Imagegen prompt:
 
 > Use case: stylized-concept. Asset type: decorative top-of-page backdrop texture for Starry Observation iPhone app, no user interface in the image. Wide landscape aspect ratio 3:2. Photorealistic wilderness twilight landscape at a very dark still lake, low alpine mountain ridgeline and silhouetted pine trees at the margins, navy-blue and indigo sky with tiny stars and a subtle violet cloudlike star haze. Deep blue shadows, restrained violet twilight at the horizon. Keep left and the entire top third especially deep navy with low contrast for overlaid white live typography. Mountain horizon low, lake beneath, natural and quiet with no people, no cards, no devices, no text, no logos, no watermark, no identifiable astronomical object or mapped constellation. This is a scenic decorative illustration and not a scientific photograph.
+
+## DEV-02 route integration
+
+The common dock now surrounds the active SwiftUI stack and keeps the DEV-01 sibling layout. The typed visible route determines whether the banner slot is eligible. Settings stays on the Home stack during language and display changes. The planner and tip use the central modal path. The same tab reselects the current screen; a labelled arrow and VoiceOver escape support returning. See [navigation architecture](NAVIGATION_ARCHITECTURE.md).

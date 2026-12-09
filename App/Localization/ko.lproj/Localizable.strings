@@ -30,3 +30,10 @@
 "home.tipSummary" = "어두운 곳에서 눈이 어둠에 적응할 시간을 주세요.";
 "home.readTip" = "팁 읽기";
 "home.tipDetail" = "안전하게 멈춰 설 수 있는 곳을 고르세요. 밝은 화면이나 조명에서 눈을 돌리고 어둠에 적응한 뒤 관측하세요.";
+
+"navigation.work.title" = "작업 중";
+"navigation.work.wait" = "작업이 끝날 때까지 이 화면에 머뭅니다.";
+"navigation.work.confirm" = "작업을 안전하게 종료하고 이동할까요?";
+"navigation.work.stay" = "현재 화면에 머물기";
+"navigation.work.safeExit" = "안전하게 종료 후 이동";
+"navigation.work.failed" = "작업을 안전하게 종료할 수 없어 현재 화면에 머뭅니다.";

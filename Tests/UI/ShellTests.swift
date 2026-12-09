@@ -3,7 +3,7 @@ import XCTest
 final class ShellTests: XCTestCase {
     @MainActor
     func testJapaneseDefaultAndFiveNativeTabs() {
-        let app = XCUIApplication()
+        let app = newApp()
         // An invalid stored value exercises the same fallback as a clean install.
         app.launchArguments = ["-AppleLanguages", "(en)", "-starry.locale", "invalid"]
         app.launch()
@@ -29,7 +29,7 @@ final class ShellTests: XCTestCase {
             ("zh-Hans", "星图", "设置"), ("zh-Hant", "星圖", "設定")
         ]
         for (locale, sky, settings) in titles {
-            let app = XCUIApplication()
+            let app = newApp()
             app.launchArguments = ["-starry.locale", locale, "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
             app.launch()
             XCTAssertEqual(app.buttons["tab.sky"].label, sky, locale)
@@ -44,7 +44,7 @@ final class ShellTests: XCTestCase {
 
     @MainActor
     func testLanguageSwitchAndPersistence() {
-        let app = XCUIApplication()
+        let app = newApp()
         app.launch()
         app.buttons["home.settings"].tap()
         app.buttons["locale.en"].tap()
@@ -59,7 +59,7 @@ final class ShellTests: XCTestCase {
 
     @MainActor
     func testSettingsDisplayPreferencesAndTouchTargets() {
-        let app = XCUIApplication()
+        let app = newApp()
         app.launchArguments = ["-starry.locale", "en"]
         app.launch()
         let settings = app.buttons["home.settings"]
@@ -95,7 +95,7 @@ final class ShellTests: XCTestCase {
     #if targetEnvironment(simulator)
     @MainActor
     func testCameraDiagnosticReportsNoPhysicalCameraInSimulator() {
-        let app = XCUIApplication()
+        let app = newApp()
         app.launchArguments = ["--camera-probe-report"]
         app.launch()
         XCTAssertTrue(app.navigationBars["Camera probe"].exists)
@@ -106,7 +106,7 @@ final class ShellTests: XCTestCase {
 
     @MainActor
     func testBannerSeparationAndFinalTipIsReachable() {
-        let app = XCUIApplication()
+        let app = newApp()
         app.launchArguments = ["-starry.locale", "ja", "--dev01-banner", "--dev01-tall-banner"]
         app.launch()
         let banner = app.staticTexts["fixture.banner"]
@@ -129,7 +129,7 @@ final class ShellTests: XCTestCase {
 
     @MainActor
     func testAdFreeNoFillAndProtectedRoutesCollapseBanner() {
-        let app = XCUIApplication()
+        let app = newApp()
         app.launchArguments = ["-starry.locale", "ja", "--dev01-banner", "--dev01-ad-free"]
         app.launch()
         XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
@@ -161,7 +161,7 @@ final class ShellTests: XCTestCase {
 
     @MainActor
     func testGalleryThemesAndAccessibleControls() {
-        let app = XCUIApplication()
+        let app = newApp()
         app.launchArguments = ["-starry.locale", "en", "--dev01-gallery", "--dev01-red", "--dev01-banner",
                                "--dev01-long", "--dev01-gloves",
                                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
@@ -188,7 +188,7 @@ final class ShellTests: XCTestCase {
 
     @MainActor
     func testGalleryFeedbackAndDisabledStates() {
-        let app = XCUIApplication()
+        let app = newApp()
         app.launchArguments = ["-starry.locale", "en", "--dev01-gallery"]
         app.launch()
         let content = app.scrollViews["page.content"]
@@ -209,6 +209,17 @@ final class ShellTests: XCTestCase {
     }
 
     @MainActor
+    private func newApp(persistent: Bool = false) -> XCUIApplication {
+        let app = XCUIApplication()
+        if persistent {
+            app.launchEnvironment["STARRY_NAVIGATION_TEST_KEY"] = UUID().uuidString
+        } else {
+            app.launchEnvironment["STARRY_NAVIGATION_EPHEMERAL"] = "1"
+        }
+        return app
+    }
+
+    @MainActor
     private func reveal(_ element: XCUIElement, in scrollView: XCUIElement) {
         for _ in 0..<8 {
             if element.exists && element.isHittable && element.frame.maxY <= scrollView.frame.maxY { break }
@@ -222,5 +233,238 @@ final class ShellTests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+}
+
+extension ShellTests {
+    @MainActor
+    func testNavigationFiveIndependentStacksAndSameTabPolicy() {
+        let app = newApp()
+        app.launchArguments = ["-starry.locale", "en", "--dev02-routes"]
+        app.launch()
+        let destinations = [
+            ("home", "recommendations", "Recommendation preview", ""),
+            ("sky", "skySearch", "Sky search preview", "Sky Map"),
+            ("capture", "captureSettings", "Capture settings preview", "Capture"),
+            ("encyclopedia", "catalogObject", "Catalog object preview", "Catalog"),
+            ("records", "recordDetail", "Record detail preview", "Records")
+        ]
+        attachScreenshot("DEV02-Home")
+        app.buttons["Find stars"].tap()
+        expectPage("Sky Map", in: app)
+        app.buttons["tab.home"].tap()
+        app.buttons["Capture stars"].tap()
+        expectPage("Capture", in: app)
+        app.buttons["tab.home"].tap()
+        app.buttons["Plan a session"].tap()
+        expectPage("Plan a session", in: app)
+        app.buttons["modal.close"].tap()
+        for (tab, route, title, _) in destinations {
+            app.buttons["tab.\(tab)"].tap()
+            let button = app.buttons["dev02.route.\(route)"]
+            reveal(button, in: app.scrollViews["page.content"])
+            button.tap()
+            expectPage(title, in: app)
+            XCTAssertTrue(app.buttons["tab.\(tab)"].isSelected)
+            attachScreenshot("DEV02-Route-\(tab)")
+        }
+        for (tab, _, title, root) in destinations.reversed() {
+            let item = app.buttons["tab.\(tab)"]
+            item.tap()
+            expectPage(title, in: app)
+            item.tap()
+            expectPage(title, in: app)
+            app.buttons["page.back"].tap()
+            if tab == "home" {
+                XCTAssertTrue(app.staticTexts["home.productHeading"].waitForExistence(timeout: 8))
+            } else {
+                expectPage(root, in: app)
+            }
+            let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"),
+                                                 object: heading(title, in: app))
+            XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 8), .completed, title)
+        }
+        XCTAssertTrue(app.staticTexts["home.productHeading"].exists)
+    }
+
+    @MainActor
+    func testNavigationCrossTabContextFullScreenAndInputRetention() {
+        let app = newApp()
+        app.launchArguments = ["-starry.locale", "en", "--dev02-routes", "--dev01-banner"]
+        app.launch()
+        app.buttons["tab.sky"].tap()
+        app.buttons["dev02.route.skySearch"].tap()
+        let search = app.textFields["Fixture search"]
+        search.tap()
+        search.typeText("M31")
+        app.buttons["dev02.filter"].tap()
+        XCTAssertTrue(app.buttons["dev02.filter"].isSelected)
+        app.buttons["tab.records"].tap()
+        XCTAssertTrue(app.staticTexts["fixture.banner"].waitForExistence(timeout: 5))
+        app.buttons["dev02.route.recordDetail"].tap()
+        expectPage("Record detail preview", in: app)
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        app.buttons["dev02.route.imagePreview"].tap()
+        expectPage("Full-screen preview", in: app)
+        XCTAssertFalse(app.buttons["tab.home"].exists)
+        attachScreenshot("DEV02-Fullscreen")
+        app.buttons["modal.close"].tap()
+        expectPage("Record detail preview", in: app)
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        app.buttons["page.back"].tap()
+        XCTAssertTrue(app.staticTexts["fixture.banner"].waitForExistence(timeout: 5))
+        app.buttons["tab.sky"].tap()
+        expectPage("Sky search preview", in: app)
+        XCTAssertEqual(search.value as? String, "M31")
+        XCTAssertTrue(app.buttons["dev02.filter"].isSelected)
+        app.buttons["tab.encyclopedia"].tap()
+        app.buttons["dev02.route.catalogObject"].tap()
+        app.buttons["dev02.route.guidance"].tap()
+        expectPage("Direction guidance preview", in: app)
+        app.buttons["tab.encyclopedia"].tap()
+        expectPage("Catalog object preview", in: app)
+        app.buttons["dev02.route.relatedObjects"].tap()
+        expectPage("Related objects preview", in: app)
+        app.buttons["dev02.root"].tap()
+        expectPage("Catalog", in: app)
+    }
+
+    @MainActor
+    func testNavigationRelaunchRestoresSettingsScrollAndLocaleState() {
+        let app = newApp(persistent: true)
+        app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        let settings = app.buttons["home.settings"]
+        settings.tap()
+        app.buttons["locale.ko"].tap()
+        expectPage("설정", in: app)
+        attachScreenshot("DEV02-Settings-Korean-AXXXL")
+        app.buttons["locale.en"].tap()
+        expectPage("Settings", in: app)
+        let page = app.scrollViews["page.content"]
+        let power = app.buttons["theme.powerSaving"]
+        reveal(power, in: page)
+        power.tap()
+        XCTAssertTrue(power.isSelected)
+        attachScreenshot("DEV02-Settings-Power")
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        XCTAssertTrue(power.isHittable)
+        XCTAssertTrue(power.isSelected)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["tab.home"].isSelected)
+        XCTAssertTrue(power.waitForExistence(timeout: 5))
+        XCTAssertTrue(power.isSelected)
+        XCTAssertTrue(power.isHittable)
+        attachScreenshot("DEV02-Settings-Relaunch")
+        let standard = app.buttons["theme.standard"]
+        if !standard.isHittable { page.swipeDown() }
+        reveal(standard, in: page)
+        standard.tap()
+        for _ in 0..<5 where !app.buttons["locale.ja"].isHittable { page.swipeDown() }
+        app.buttons["locale.ja"].tap()
+        expectPage("設定", in: app)
+    }
+
+    @MainActor
+    func testNavigationRejectsInvalidAndPreviewOnlyRelaunchState() {
+        let app = newApp(persistent: true)
+        app.launchArguments = ["-starry.locale", "en", "--dev02-routes"]
+        app.launch()
+        app.buttons["tab.capture"].tap()
+        app.buttons["dev02.route.captureSettings"].tap()
+        expectPage("Capture settings preview", in: app)
+        app.terminate()
+        app.launchArguments = ["-starry.locale", "en"]
+        app.launch()
+        expectPage("Capture", in: app)
+        XCTAssertTrue(app.buttons["tab.capture"].isSelected)
+        XCTAssertFalse(app.buttons["page.back"].exists)
+        XCTAssertFalse(app.buttons["dev02.route.captureSettings"].exists)
+        app.terminate()
+        app.launchEnvironment["STARRY_NAVIGATION_TEST_SEED"] = "damaged"
+        app.launch()
+        XCTAssertTrue(app.staticTexts["home.productHeading"].exists)
+        XCTAssertTrue(app.buttons["tab.home"].isSelected)
+    }
+
+    @MainActor
+    func testNavigationProtectsActiveAndUnsavedWork() {
+        let app = newApp()
+        app.launchArguments = ["-starry.locale", "en", "--dev02-routes", "--dev01-banner"]
+        app.launch()
+        app.buttons["tab.capture"].tap()
+        app.buttons["dev02.route.captureSettings"].tap()
+        expectPage("Capture settings preview", in: app)
+        app.buttons["dev02.activeWork"].tap()
+        app.buttons["tab.encyclopedia"].tap()
+        let notice = app.alerts["Work in progress"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        notice.buttons["Close"].tap()
+        expectPage("Capture settings preview", in: app)
+        app.buttons["dev02.endWork"].tap()
+        app.buttons["dev02.unsavedWork"].tap()
+        app.buttons["page.back"].tap()
+        XCTAssertTrue(notice.waitForExistence(timeout: 5))
+        notice.buttons["Stay here"].tap()
+        expectPage("Capture settings preview", in: app)
+        app.buttons["tab.records"].tap()
+        XCTAssertTrue(notice.waitForExistence(timeout: 5))
+        notice.buttons["Finish safely and leave"].tap()
+        expectPage("Records", in: app)
+        XCTAssertTrue(app.staticTexts["fixture.banner"].waitForExistence(timeout: 5))
+        app.buttons["tab.capture"].tap()
+        expectPage("Capture settings preview", in: app)
+    }
+
+    @MainActor
+    func testNavigationRTLBackAndNightBannerSuppression() {
+        let app = newApp()
+        app.launchArguments = ["-starry.locale", "en", "--dev02-routes", "--dev02-rtl", "--dev01-banner"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["fixture.banner"].waitForExistence(timeout: 5))
+        app.buttons["home.settings"].tap()
+        expectPage("Settings", in: app)
+        let back = app.buttons["page.back"]
+        XCTAssertEqual(back.label, "Back")
+        XCTAssertGreaterThan(back.frame.midX, heading("Settings", in: app).frame.midX)
+        let page = app.scrollViews["page.content"]
+        let night = app.buttons["theme.nightRed"]
+        reveal(night, in: page)
+        night.tap()
+        XCTAssertTrue(night.isSelected)
+        attachScreenshot("DEV02-Settings-Night-RTL")
+        app.buttons["tab.records"].tap()
+        expectPage("Records", in: app)
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        app.buttons["tab.home"].tap()
+        expectPage("Settings", in: app)
+        let power = app.buttons["theme.powerSaving"]
+        reveal(power, in: page)
+        power.tap()
+        app.buttons["tab.records"].tap()
+        expectPage("Records", in: app)
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        app.buttons["tab.home"].tap()
+        let standard = app.buttons["theme.standard"]
+        if !standard.isHittable { page.swipeDown() }
+        reveal(standard, in: page)
+        standard.tap()
+        if !back.isHittable { page.swipeDown() }
+        back.tap()
+        XCTAssertTrue(app.staticTexts["fixture.banner"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func heading(_ title: String, in app: XCUIApplication) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "identifier == %@ AND label == %@", "page.heading", title)).firstMatch
+    }
+
+    @MainActor
+    private func expectPage(_ title: String, in app: XCUIApplication,
+                            file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(heading(title, in: app).waitForExistence(timeout: 8), title, file: file, line: line)
     }
 }

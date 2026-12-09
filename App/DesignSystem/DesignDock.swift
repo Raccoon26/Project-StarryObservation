@@ -1,11 +1,7 @@
 import SwiftUI
 import StarryCore
 
-enum RootTab: String, CaseIterable, Identifiable {
-    case home, sky, capture, encyclopedia, records
-
-    var id: Self { self }
-
+extension RootTab {
     var symbol: String {
         switch self {
         case .home: "house"
@@ -19,7 +15,6 @@ enum RootTab: String, CaseIterable, Identifiable {
 
 struct DesignTabBar: View {
     @Binding var selection: RootTab
-    var onSelect: (() -> Void)? = nil
     @Environment(\.designLanguage) private var language
     @Environment(\.designColors) private var colors
     @Environment(\.designHitTarget) private var hitTarget
@@ -35,7 +30,8 @@ struct DesignTabBar: View {
                             ForEach(RootTab.allCases) { tab in item(tab, flexible: false).id(tab) }
                         }
                     }
-                    .onChange(of: selection) { scroll.scrollTo($0) }
+                    .onAppear { scroll.scrollTo(selection) }
+                    .onChange(of: selection) { _, tab in scroll.scrollTo(tab) }
                 }
             } else {
                 HStack(spacing: 0) {
@@ -58,7 +54,6 @@ struct DesignTabBar: View {
         let title = language.text(tab.rawValue)
         return Button {
             selection = tab
-            onSelect?()
         } label: {
             VStack(spacing: DesignTokens.Spacing.xs) {
                 DesignIcon(tab.symbol, size: DesignTokens.Controls.tabIcon)
@@ -102,6 +97,20 @@ struct DesignDockedPage<Content: View, Dock: View>: View {
     @ViewBuilder var content: Content
     @ViewBuilder var dock: Dock
 
+    var body: some View {
+        DesignDockLayout(route: route, banner: banner) {
+            ScrollView { content }
+                .accessibilityIdentifier("page.content")
+        } dock: { dock }
+    }
+}
+
+struct DesignDockLayout<Viewport: View, Dock: View>: View {
+    var route: AdRoute
+    var banner: DesignBannerSlot?
+    @ViewBuilder var viewport: Viewport
+    @ViewBuilder var dock: Dock
+
     @State private var dockHeight: CGFloat = 0
     @ScaledMetric(relativeTo: .body) private var bodySize = DesignTokens.Typography.body
     @Environment(\.designTheme) private var theme
@@ -110,14 +119,16 @@ struct DesignDockedPage<Content: View, Dock: View>: View {
     var body: some View {
         GeometryReader { geometry in
             VStack(spacing: 0) {
-                ScrollView { content }
+                viewport
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .accessibilityIdentifier("page.content")
-                if let banner, canShow(banner, available: geometry.size) {
-                    banner.content
-                        .frame(width: banner.size.width, height: banner.size.height)
-                        .padding(.vertical, DesignTokens.Monetization.minimumNoninteractiveSeparationPt)
+                Group {
+                    if let banner, canShow(banner, available: geometry.size) {
+                        banner.content
+                            .frame(width: banner.size.width, height: banner.size.height)
+                            .padding(.vertical, DesignTokens.Monetization.minimumNoninteractiveSeparationPt)
+                    }
                 }
+                .transaction { $0.animation = nil }
                 dock
                     .background {
                         GeometryReader { dockGeometry in

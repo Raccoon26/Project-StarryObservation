@@ -11,7 +11,7 @@
 | DESIGN-06 | Monetization/Rev.1 no overlap | References uploaded; implementation/visual QA pending |
 | DEV-00 | Foundation and feasibility | Native shell, feasibility prototypes, available-device evidence, documented follow-on gates, local/CI regression and PR review (DEV-00R) |
 | DEV-01 | Design tokens and native components | Token/UI comparison |
-| DEV-02 | Navigation and state | Five tabs and restoration |
+| DEV-02 | Navigation and state | Five tabs, safe restoration and H00-11 iOS 18.0 shell verification (DEV-02R) |
 | DEV-03 | Localization infrastructure | Offline switch, RTL and fallback |
 | DEV-04 | Local DB and files | Migration and private paths |
 | DEV-05 | Astronomy computation | Independent ephemeris comparison |
@@ -77,6 +77,6 @@ DEV-00R reconciles the DEV-00 gate under the existing foundation branch and PR. 
 - DEV-15/16 and QA-03 own **H00-01**. DEV-17 and QA-03 own **H00-02**. DEV-18/20 own **H00-03**.
 - DEV-21 owns **H00-04**, DEV-22 **H00-05**, DEV-23 **H00-06**, DEV-24 **H00-07**, and DEV-20/24/25 **H00-08**.
 - DEV-38 owns **H00-09**. QA-04 owns **H00-10**.
-- DEV-02/15 and QA-05 own **H00-11**. DEV-01, QA-01 and RELEASE-01 own **H00-12**.
+- DEV-02/15 and QA-05 own **H00-11**. DEV-02R verifies the shell on iOS 18.0, DEV-15 verifies camera capabilities on compatible physical hardware at the floor, and QA-05 verifies the integrated product and release configuration. DEV-01, QA-01 and RELEASE-01 own **H00-12**.
 
 A gate owned by multiple stages needs evidence appropriate to each stage. The QA and release owners validate the integrated product and approval status. These assignments preserve the original 62 stages and final quality criteria.

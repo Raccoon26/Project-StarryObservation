@@ -30,3 +30,10 @@
 "home.tipSummary" = "暗い場所で、目が暗さに慣れるのを待ちましょう。";
 "home.readTip" = "ヒントを読む";
 "home.tipDetail" = "安全に立ち止まれる場所を選び、明るい画面や照明から目を離して、暗さに慣れてから観測しましょう。";
+
+"navigation.work.title" = "作業中";
+"navigation.work.wait" = "作業が終わるまでこの画面に留まります。";
+"navigation.work.confirm" = "作業を安全に終了してから移動しますか？";
+"navigation.work.stay" = "この画面に留まる";
+"navigation.work.safeExit" = "安全に終了して移動";
+"navigation.work.failed" = "作業を安全に終了できませんでした。この画面に留まります。";

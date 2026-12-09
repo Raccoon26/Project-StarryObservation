@@ -1,14 +1,10 @@
 import SwiftUI
-
-enum ObservationHomeSheet: String, Identifiable {
-    case planner, tips
-    var id: Self { self }
-}
+import StarryCore
 
 struct ObservationHome: View {
-    @Binding var selection: RootTab
+    let select: (RootTab) -> Void
     let language: AppLanguage
-    @Binding var sheet: ObservationHomeSheet?
+    let present: (RouteKind) -> Void
     let openSettings: () -> Void
 
     @Environment(\.designColors) private var colors
@@ -16,20 +12,21 @@ struct ObservationHome: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.lg) {
-            hero
+            hero.navigationAnchor("home.header")
             ObservationCard(kind: .recommendation, title: language.text("home.tonight")) {
                 DesignStatePanel(status: .unavailable, title: language.text("home.noRecommendations"),
                                  detail: language.text("home.noRecommendationsDetail"))
             }
+            .navigationAnchor("home.recommendation")
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
                 DesignSectionHeader(title: language.text("home.explore"))
                 let columns = typeSize.isAccessibilitySize
                     ? [GridItem(.flexible())]
                     : [GridItem(.adaptive(minimum: 102), spacing: DesignTokens.Spacing.sm, alignment: .top)]
                 LazyVGrid(columns: columns, alignment: .leading, spacing: DesignTokens.Spacing.sm) {
-                    shortcut("home.find", symbol: "sparkle.magnifyingglass") { selection = .sky }
-                    shortcut("home.photograph", symbol: "camera") { selection = .capture }
-                    shortcut("home.plan", symbol: "calendar") { sheet = .planner }
+                    shortcut("home.find", symbol: "sparkle.magnifyingglass") { select(.sky) }
+                    shortcut("home.photograph", symbol: "camera") { select(.capture) }
+                    shortcut("home.plan", symbol: "calendar") { present(.planner) }
                 }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: DesignTokens.Spacing.sm) {
@@ -42,9 +39,11 @@ struct ObservationHome: View {
                     }
                 }
             }
+            .navigationAnchor("home.shortcuts")
             ObservationCard(kind: .record, title: language.text("home.recent")) {
                 DesignStatePanel(status: .empty, title: language.text("home.noRecords"))
             }
+            .navigationAnchor("home.records")
             DesignCard {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
                     DesignSectionHeader(title: language.text("home.tips"), symbol: "lightbulb")
@@ -52,24 +51,15 @@ struct ObservationHome: View {
                         .designFont(.secondary)
                         .foregroundStyle(colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button(language.text("home.readTip")) { sheet = .tips }
+                    Button(language.text("home.readTip")) { present(.tips) }
                         .buttonStyle(DesignActionStyle())
                         .accessibilityIdentifier("home.tips.action")
                 }
             }
+            .navigationAnchor("home.tips")
         }
         .padding(.horizontal, DesignTokens.Spacing.screenInset)
         .padding(.bottom, DesignTokens.Spacing.md)
-        .sheet(item: $sheet) { item in
-            switch item {
-            case .planner:
-                DesignInformationSheet(title: language.text("home.plan"), status: .unavailable,
-                                       detail: language.text("home.plannerUnavailable"))
-            case .tips:
-                DesignInformationSheet(title: language.text("home.tips"), status: .info,
-                                       detail: language.text("home.tipDetail"))
-            }
-        }
     }
 
     private var hero: some View {
@@ -108,7 +98,7 @@ struct ObservationHome: View {
 
     private func secondaryRoute(_ tab: RootTab) -> some View {
         Button {
-            selection = tab
+            select(tab)
         } label: {
             Label(language.text(tab.rawValue), systemImage: tab.symbol)
         }
@@ -167,6 +157,7 @@ struct DesignSkyBackdrop: View {
 struct DesignPageHeader: View {
     let title: String
     var backTitle: String? = nil
+    var backIdentifier = "page.back"
     var back: (() -> Void)? = nil
 
     @Environment(\.designColors) private var colors
@@ -175,6 +166,7 @@ struct DesignPageHeader: View {
         HStack(spacing: DesignTokens.Spacing.sm) {
             if let back, let backTitle {
                 DesignIconButton(title: backTitle, symbol: "chevron.backward", action: back)
+                    .accessibilityIdentifier(backIdentifier)
             }
             Text(title)
                 .designFont(.largeTitle)
@@ -187,18 +179,19 @@ struct DesignPageHeader: View {
     }
 }
 
-private struct DesignInformationSheet: View {
+struct DesignInformationSheet: View {
     let title: String
     let status: DesignStatus
     let detail: String
-    @Environment(\.dismiss) private var dismiss
+    let close: () -> Void
     @Environment(\.designLanguage) private var language
     @Environment(\.designColors) private var colors
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.lg) {
-                DesignPageHeader(title: title, backTitle: language.text("common.close"), back: { dismiss() })
+                DesignPageHeader(title: title, backTitle: language.text("common.close"),
+                                 backIdentifier: "modal.close", back: close)
                 DesignCard {
                     DesignStatePanel(status: status, title: detail)
                 }
@@ -210,60 +203,53 @@ private struct DesignInformationSheet: View {
 }
 
 struct ObservationSettings: View {
-    @Binding var selection: RootTab
     @Binding var language: AppLanguage
     @Binding var theme: DesignTheme
     @Binding var gloves: Bool
 
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.designColors) private var colors
+    let back: () -> Void
 
     var body: some View {
-        DesignDockedPage {
-            VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
-                DesignPageHeader(title: language.text("settings"), backTitle: language.text("common.back"),
-                                 back: { dismiss() })
-                    .padding(DesignTokens.Spacing.sm)
-                    .background { DesignSkyBackdrop() }
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
+            DesignPageHeader(title: language.text("settings"), backTitle: language.text("common.back"),
+                             back: back)
+                .padding(DesignTokens.Spacing.sm)
+                .background { DesignSkyBackdrop() }
+                .navigationAnchor("settings.header")
 
-                DesignCard(emphasized: true) {
-                    VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
-                        DesignSectionHeader(title: language.text("language"), symbol: "globe")
-                        ForEach(AppLanguage.allCases) { option in
-                            if option != AppLanguage.allCases.first { DesignDivider() }
-                            DesignSettingsRow(title: option.autonym, symbol: "character.bubble",
-                                              selected: option == language) {
-                                language = option
-                            }
-                            .accessibilityIdentifier("locale.\(option.rawValue)")
+            DesignCard(emphasized: true) {
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+                    DesignSectionHeader(title: language.text("language"), symbol: "globe")
+                        .navigationAnchor("settings.language")
+                    ForEach(AppLanguage.allCases) { option in
+                        if option != AppLanguage.allCases.first { DesignDivider() }
+                        DesignSettingsRow(title: option.autonym, symbol: "character.bubble",
+                                          selected: option == language) {
+                            language = option
                         }
-                    }
-                }
-                DesignCard {
-                    VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
-                        DesignSectionHeader(title: language.text("settings.display"), symbol: "circle.lefthalf.filled")
-                        ForEach(DesignTheme.allCases) { option in
-                            DesignSettingsRow(title: language.text(option.titleKey), symbol: option == .standard ? "moon.stars" : "moon",
-                                              selected: theme == option) {
-                                theme = option
-                            }
-                            .accessibilityIdentifier(option.titleKey)
-                        }
-                        DesignDivider()
-                        DesignToggleRow(title: language.text("settings.gloves"), isOn: $gloves)
+                        .accessibilityIdentifier("locale.\(option.rawValue)")
+                        .navigationAnchor("locale.\(option.rawValue)")
                     }
                 }
             }
-            .padding(DesignTokens.Spacing.screenInset)
-        } dock: {
-            DesignTabBar(selection: $selection, onSelect: { dismiss() })
+            DesignCard {
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+                    DesignSectionHeader(title: language.text("settings.display"), symbol: "circle.lefthalf.filled")
+                        .navigationAnchor("settings.display")
+                    ForEach(DesignTheme.allCases) { option in
+                        DesignSettingsRow(title: language.text(option.titleKey), symbol: option == .standard ? "moon.stars" : "moon",
+                                          selected: theme == option) {
+                            theme = option
+                        }
+                        .accessibilityIdentifier(option.titleKey)
+                        .navigationAnchor(option.titleKey)
+                    }
+                    DesignDivider()
+                    DesignToggleRow(title: language.text("settings.gloves"), isOn: $gloves)
+                        .navigationAnchor("settings.gloves")
+                }
+            }
         }
-        .background(colors.background.ignoresSafeArea())
-        .toolbar(.hidden, for: .navigationBar)
-        // Override ancestor values immediately when the user changes a setting from this screen.
-        .environment(\.designLanguage, language)
-        .environment(\.designTheme, theme)
-        .environment(\.gloveMode, gloves)
-        .environment(\.locale, Locale(identifier: language.rawValue))
+        .padding(DesignTokens.Spacing.screenInset)
     }
 }

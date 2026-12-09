@@ -1,5 +1,5 @@
 # Architecture
-Status: native SwiftUI foundation adopted in DEV-00R. The iOS 16 deployment setting is provisional until the floor-runtime gate is verified. Keep platform-neutral astronomy, data and image-processing interfaces and fixtures for future Android portability. Develop the native app independently of Flutter-App-Foundation and keep its Dart/Flutter code outside this project. The core remains offline and serverless. Prefer Apple frameworks and audited dependencies.
+Status: native SwiftUI foundation adopted in DEV-00R. DEV-02R sets the iPhone app and its UI tests to the user-approved iOS 18.0 minimum. H00-11 tracks actual floor-runtime verification. Keep platform-neutral astronomy, data and image-processing interfaces and fixtures for future Android portability. Develop the native app independently of Flutter-App-Foundation and keep its Dart/Flutter code outside this project. The core remains offline and serverless. Prefer Apple frameworks and audited dependencies.
 
 | Layer | Responsibilities | Candidate technology |
 |---|---|---|
@@ -25,7 +25,7 @@ Proposed directories App/, Core/, Features/, Resources/, Tests/, scripts/, desig
 
 ## DEV-00 implementation boundary
 
-The checked-in `StarryObservation.xcodeproj` builds an iPhone-first SwiftUI shell with an iOS 16 provisional deployment target. `Package.swift` exposes one local `StarryCore` target, organized by responsibility. A single target keeps dependency edges small at this stage. Introduce additional targets when the feature requires a separately compiled platform dependency, bundle or reusable build boundary. The app owns UIKit/SwiftUI/AVFoundation/StoreKit/PhotoKit integrations. Portable model, math and pipeline code use Swift values and Foundation where appropriate.
+The checked-in `StarryObservation.xcodeproj` builds an iPhone-first SwiftUI shell. App and UI test deployment settings inherit iOS 18.0 from the project in Debug and Release. `Package.swift` exposes one local `StarryCore` target, organized by responsibility. It retains its independent iOS 16 and macOS 13 declarations because its platform-neutral interfaces have no new app-level API dependency. This declaration is separate from the app's supported OS and its validation. The app owns UIKit, SwiftUI, AVFoundation, StoreKit and PhotoKit integrations. Portable model, math and pipeline code use Swift values and Foundation where appropriate.
 
 | Area | Location and dependency |
 |---|---|
@@ -47,3 +47,7 @@ Android reuse means algorithm specs/fixtures, camera-independent contracts and t
 ## DEV-01 presentation boundary
 
 `App/DesignSystem` contains theme roles, scalable typography, shared controls and the docked layout. The generated Swift constants come from the approved design JSON. Home and settings use the same tokens and components, and the capture diagnostic entry point remains separate. The app's native navigation is a shell for DEV-02's independently managed navigation state. Core is unchanged. The banner container consumes its policy, a measured size and an explicitly matched active route. Only Debug fixtures instantiate the slot in DEV-01.
+
+## DEV-02 navigation boundary
+
+A Foundation-only route model and reducer in `Core/Navigation` own five independent paths, context IDs, presentation policy, safe exit acknowledgements and versioned checkpoint validation. `App/Navigation` handles the selected SwiftUI stack, route render lifecycle, viewport anchors and app-private persistence. Service lifecycle and protected real capture recovery remain with the owning features. See [navigation architecture](NAVIGATION_ARCHITECTURE.md) and [minimum-runtime evidence](DEV-02R_VERIFICATION.md#h00-11-runtime-verification).
