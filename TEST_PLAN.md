@@ -41,3 +41,9 @@ For DEV-00R itself run `sh scripts/check-foundation.sh` and `STARRY_IOS_EVIDENCE
 ## DEV-01 design regression
 
 Run `python3 scripts/generate_design_tokens.py --check`, `sh scripts/check-foundation.sh`, and `STARRY_IOS_EVIDENCE=/tmp/starry-dev01/ios sh scripts/check-ios.sh`. The simulator tests cover the five native tabs and selected traits, shell localization and preference persistence, supported camera diagnostic behavior, constrained banner layout and empty slot, last-content activation, themed and large-text gallery controls, mirrored navigation, and disabled/loading/error states. Verify release resource parity and exclusion of Debug fixture strings. Inspect actual screenshots separately and publish comparisons in [DEV-01 verification](DEV-01_VERIFICATION.md). Spoken VoiceOver, extended reachability and the real SDK request and fill lifecycle retain their downstream gates.
+
+## DEV-02 navigation regression
+
+Run `sh scripts/check-foundation.sh` and `STARRY_IOS_EVIDENCE=/tmp/starry-dev02/ios sh scripts/check-ios.sh`. The portable suite checks independent paths, typed identifiers, tab reselection, depth, modal conflicts, contextual placement, stale exit acknowledgement, work protection, bounded input, and malformed or incompatible navigation checkpoints. The iOS suite replays the nine DEV-01 cases and adds five-path traversal, full-screen presentation, active-route banner suppression, safe relaunch, compact layout, RTL back and localized display state. Use `--dev02-routes` for navigation previews. Keep test results and sanitized screenshots outside the repository.
+
+Exercise launch, five tabs, independent paths, safe relaunch and anchor restoration, language fallback, camera diagnostic and unsupported-feature handling on the chosen minimum iOS runtime for H00-11. Record compiler and device/runtime separately. See [DEV-02 verification](DEV-02_VERIFICATION.md).

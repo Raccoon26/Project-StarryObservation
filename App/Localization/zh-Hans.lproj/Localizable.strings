@@ -30,3 +30,10 @@
 "home.tipSummary" = "在暗处给眼睛一点时间适应黑暗。";
 "home.readTip" = "阅读提示";
 "home.tipDetail" = "选择可安全站立的位置。避开明亮的屏幕和灯光，等眼睛适应黑暗后再观测。";
+
+"navigation.work.title" = "工作进行中";
+"navigation.work.wait" = "请留在此页面，直到工作完成。";
+"navigation.work.confirm" = "要先安全结束此项工作再离开吗？";
+"navigation.work.stay" = "留在此页面";
+"navigation.work.safeExit" = "安全结束并离开";
+"navigation.work.failed" = "无法安全结束工作。您仍在此页面。";

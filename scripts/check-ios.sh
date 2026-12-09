@@ -44,7 +44,8 @@ for valid, reason in checks:
     if not valid:
         raise SystemExit(reason)
 binary = (app / info["CFBundleExecutable"]).read_bytes()
-for fixture in (b"--dev01-gallery", b"--dev01-banner", b"Banner layout fixture", b"Object fixture"):
+for fixture in (b"--dev01-gallery", b"--dev01-banner", b"Banner layout fixture", b"Object fixture",
+                b"--dev02-routes", b"STARRY_NAVIGATION_TEST_KEY", b"Navigation test fixture"):
     if fixture in binary:
         raise SystemExit(f"Debug design fixture present in release binary: {fixture!r}")
 tables = [plistlib_file for plistlib_file in sorted(app.glob("*.lproj/Localizable.strings"))]

@@ -47,3 +47,7 @@ Android reuse means algorithm specs/fixtures, camera-independent contracts and t
 ## DEV-01 presentation boundary
 
 `App/DesignSystem` contains theme roles, scalable typography, shared controls and the docked layout. The generated Swift constants come from the approved design JSON. Home and settings use the same tokens and components, and the capture diagnostic entry point remains separate. The app's native navigation is a shell for DEV-02's independently managed navigation state. Core is unchanged. The banner container consumes its policy, a measured size and an explicitly matched active route. Only Debug fixtures instantiate the slot in DEV-01.
+
+## DEV-02 navigation boundary
+
+A Foundation-only route model and reducer in `Core/Navigation` own five independent paths, context IDs, presentation policy, safe exit acknowledgements and versioned checkpoint validation. `App/Navigation` handles the selected SwiftUI stack, route render lifecycle, viewport anchors and app-private persistence. Service lifecycle and protected real capture recovery remain with the owning features. See [navigation architecture](NAVIGATION_ARCHITECTURE.md) and [minimum-runtime evidence](DEV-02_VERIFICATION.md#h00-11-minimum-ios-runtime).

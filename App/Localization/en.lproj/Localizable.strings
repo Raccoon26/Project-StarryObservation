@@ -30,3 +30,10 @@
 "home.tipSummary" = "Give your eyes time to adjust to the dark.";
 "home.readTip" = "Read tip";
 "home.tipDetail" = "Choose a safe place to stand. Look away from bright screens and lights, and let your eyes adjust before observing.";
+
+"navigation.work.title" = "Work in progress";
+"navigation.work.wait" = "Stay on this screen until the work is complete.";
+"navigation.work.confirm" = "Safely finish this work before leaving?";
+"navigation.work.stay" = "Stay here";
+"navigation.work.safeExit" = "Finish safely and leave";
+"navigation.work.failed" = "The work could not be finished safely. You are still on this screen.";

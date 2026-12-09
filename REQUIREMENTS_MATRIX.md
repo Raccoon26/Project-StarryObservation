@@ -67,3 +67,15 @@ The user approved DEV-00R as the foundation and feasibility completion review. E
 | F01-06 | R11 | Design/asset audit, no Release fixture or reference images, simulator and CI. H00-11 minimum runtime and H00-12 production icon approval remain mandatory. |
 
 [DEV-01 verification](DEV-01_VERIFICATION.md) records screenshots, executions, limitations and PR acceptance. The existing product requirement statuses and all twelve DEV-00R gates remain open where unverified.
+
+## DEV-02 navigation traceability
+
+| Acceptance | Requirements | DEV-02 evidence and downstream boundary |
+|---|---|---|
+| F02-01 | R01, R09 | Separate paths for five tabs, typed state, localized labels, same-tab policy, semantic scroll, RTL and accessible back. DEV-03/37 retain their complete language and accessibility gates. |
+| F02-02 | R02, R03, R04, R08 | Typed owner and stable object, plan, record and result references. Sample transitions prove the interface. Functional map, catalog, planner, records and editor remain with their roadmap owners. |
+| F02-03 | R05, R06, R07 | Protected navigation waits for session-owner acknowledgement. Capture and storage regressions retain DEV-00 results. H00-01–H00-10 remain open. |
+| F02-04 | R09, R10 | Scope of safe restoration and cancellation. Banner policy uses the visible route, modal and work state. DEV-39 owns the SDK and purchase tests. |
+| F02-05 | R11 | Latest iOS UI, no Release fixtures, real-device UI and requirement audit. Minimum-runtime execution for H00-11 remains open. H00-12 production icon remains pending. |
+
+See [DEV-02 verification](DEV-02_VERIFICATION.md).

@@ -27,74 +27,234 @@ private struct ObservationTabs: View {
     @AppStorage("starry.locale") private var language = AppLanguage.japanese
     @AppStorage("starry.design.theme") private var theme = DesignTheme.standard
     @AppStorage("starry.design.gloves") private var gloves = false
-    @State private var selection = RootTab.home
-    @State private var homeSheet: ObservationHomeSheet?
-    @State private var settingsPresented = false
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.layoutDirection) private var systemDirection
+    @StateObject private var navigation = NavigationCoordinator()
 
     var body: some View {
-        NavigationStack {
-            DesignDockedPage(route: adRoute, banner: banner) {
-                if selection == .home {
-                    ObservationHome(selection: $selection, language: language, sheet: $homeSheet) {
-                        settingsPresented = true
+        let tab = navigation.state.selected
+        DesignDockLayout(route: navigation.adRoute, banner: banner) {
+            NavigationStack(path: path(for: tab)) {
+                page(NavigationScreen(tab: tab))
+                    .navigationDestination(for: ObservationRoute.self) { route in
+                        page(NavigationScreen(tab: tab, route: route))
                     }
-                } else {
-                    VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
-                        DesignPageHeader(title: language.text(selection.rawValue))
-                        DesignCard {
-                            DesignStatePanel(status: .unavailable, title: language.text("unavailable"))
-                                .accessibilityIdentifier("shell.status")
-                        }
-                        #if DEBUG
-                        if selection == .capture && ProcessInfo.processInfo.arguments.contains("--camera-probe") {
-                            NavigationLink("Camera capability probe") {
-                                CameraProbeView().toolbar(.visible, for: .navigationBar)
-                            }
-                            .buttonStyle(DesignActionStyle())
-                        }
-                        #endif
-                    }
-                    .padding(DesignTokens.Spacing.screenInset)
-                }
-            } dock: {
-                DesignTabBar(selection: $selection)
+                    .toolbar(.hidden, for: .navigationBar)
             }
-            .background(theme.palette.background.ignoresSafeArea())
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(isPresented: $settingsPresented) {
-                ObservationSettings(selection: $selection, language: $language, theme: $theme, gloves: $gloves)
+            .id(tab)
+            .accessibilityHidden(navigation.state.presentation != nil || navigation.dismissing)
+        } dock: {
+            if navigation.state.showsDock {
+                DesignTabBar(selection: Binding(get: { navigation.state.selected },
+                                                set: { navigation.request(.select($0)) }))
             }
         }
+        .sheet(item: presentation(.sheet), onDismiss: navigation.presentationDidDismiss) { modal in
+            presentationPage(modal)
+        }
+        .fullScreenCover(item: presentation(.fullScreen), onDismiss: navigation.presentationDidDismiss) { modal in
+            presentationPage(modal)
+        }
+        .modifier(WorkNotice(navigation: navigation, language: language, covering: false))
+        .onChange(of: scenePhase) { phase in if phase != .active { navigation.flush() } }
         .foregroundStyle(theme.palette.text)
+        .background(theme.palette.background.ignoresSafeArea())
         .tint(theme.palette.selectedObject)
         .preferredColorScheme(.dark)
         .environment(\.designTheme, theme)
         .environment(\.gloveMode, gloves)
         .environment(\.designLanguage, language)
         .environment(\.locale, Locale(identifier: language.rawValue))
+        .environment(\.layoutDirection, layoutDirection)
     }
 
-    private var adRoute: AdRoute {
-        guard homeSheet == nil, !settingsPresented else { return .protected }
-        switch selection {
-        case .home: return .home
-        case .encyclopedia: return .encyclopediaList
-        case .records: return .recordsList
-        case .sky, .capture: return .protected
+    private func path(for tab: RootTab) -> Binding<[ObservationRoute]> {
+        Binding(get: { navigation.state.path(for: tab) },
+                set: { remaining in
+            let original = navigation.state.path(for: tab)
+            Task { @MainActor in
+                if original == navigation.state.path(for: tab) {
+                    navigation.request(.nativePop(tab: tab, remaining: remaining))
+                }
+            }
+        })
+    }
+
+    private func presentation(_ form: PresentationForm) -> Binding<NavigationPresentation?> {
+        Binding(get: {
+            let active = navigation.state.presentation
+            return active?.form == form ? active : nil
+        }, set: { candidate in
+            if candidate == nil && navigation.state.presentation?.form == form { navigation.request(.dismiss) }
+        })
+    }
+
+    private func page(_ screen: NavigationScreen) -> some View {
+        NavigationViewport(navigation: navigation, screen: screen) {
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
+                screenContent(screen)
+                #if DEBUG
+                if navigation.previews {
+                    NavigationFixtures(navigation: navigation, screen: screen).padding(.horizontal, DesignTokens.Spacing.screenInset)
+                }
+                #endif
+            }
         }
+        .background(theme.palette.background.ignoresSafeArea())
+        .accessibilityHidden(navigation.state.presentation != nil || navigation.dismissing)
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.hidden, for: .navigationBar)
+        .accessibilityAction(.escape) {
+            if screen.route != nil { navigation.request(.pop, originatingAt: screen) }
+        }
+    }
+
+    @ViewBuilder
+    private func screenContent(_ screen: NavigationScreen) -> some View {
+        if screen.route?.kind == .settings {
+            ObservationSettings(language: $language, theme: $theme, gloves: $gloves) {
+                navigation.request(.pop, originatingAt: screen)
+            }
+        } else if screen.tab == .home && screen.route == nil {
+            ObservationHome(select: { navigation.request(.select($0), originatingAt: screen) },
+                            language: language, present: { kind in
+                if let route = ObservationRoute(kind) { navigation.request(.present(route), originatingAt: screen) }
+            }, openSettings: {
+                if let route = ObservationRoute(.settings) { navigation.request(.push(route), originatingAt: screen) }
+            })
+        } else {
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
+                if let route = screen.route {
+                    DesignPageHeader(title: title(route.kind), backTitle: language.text("common.back")) {
+                        navigation.request(.pop, originatingAt: screen)
+                    }
+                } else {
+                    DesignPageHeader(title: language.text(screen.tab.rawValue))
+                }
+                DesignCard {
+                    DesignStatePanel(status: .unavailable, title: language.text("unavailable"))
+                        .accessibilityIdentifier("shell.status")
+                }
+                #if DEBUG
+                if screen.tab == .capture && screen.route == nil && ProcessInfo.processInfo.arguments.contains("--camera-probe") {
+                    Button("Camera capability probe") {
+                        if let route = ObservationRoute(.cameraControls) {
+                            navigation.request(.present(route), originatingAt: screen)
+                        }
+                    }
+                    .buttonStyle(DesignActionStyle())
+                }
+                #endif
+            }
+            .padding(DesignTokens.Spacing.screenInset)
+        }
+    }
+
+    @ViewBuilder
+    private func presentationPage(_ modal: NavigationPresentation) -> some View {
+        #if DEBUG
+        if modal.route.kind == .cameraControls && ProcessInfo.processInfo.arguments.contains("--camera-probe") {
+            NavigationStack {
+                CameraProbeView().toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(language.text("common.close")) { navigation.request(.dismiss) }
+                    }
+                }
+            }
+            .interactiveDismissDisabled()
+        } else {
+            informationPresentation(modal)
+        }
+        #else
+        informationPresentation(modal)
+        #endif
+    }
+
+    private func informationPresentation(_ modal: NavigationPresentation) -> some View {
+        let kind = modal.route.kind
+        let sheetTitle = switch kind {
+        case .planner: language.text("home.plan")
+        case .tips: language.text("home.tips")
+        default: title(kind)
+        }
+        let detail = switch kind {
+        case .planner: language.text("home.plannerUnavailable")
+        case .tips: language.text("home.tipDetail")
+        default: language.text("unavailable")
+        }
+        return DesignInformationSheet(title: sheetTitle, status: kind == .tips ? .info : .unavailable, detail: detail,
+                                      close: { navigation.request(.dismiss) })
+            .interactiveDismissDisabled()
+            .accessibilityAction(.escape) { navigation.request(.dismiss) }
+            .modifier(WorkNotice(navigation: navigation, language: language, covering: true))
+    }
+
+    private func title(_ kind: RouteKind) -> String {
+        #if DEBUG
+        if navigation.previews { return NavigationFixtures.title(kind) }
+        #endif
+        return language.text("unavailable")
+    }
+
+    private var layoutDirection: LayoutDirection {
+        #if DEBUG
+        if navigation.previews && ProcessInfo.processInfo.arguments.contains("--dev02-rtl") { return .rightToLeft }
+        #endif
+        return systemDirection
     }
 
     private var banner: DesignBannerSlot? {
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
-        if args.contains("--dev01-banner"), adRoute != .protected {
+        let route = navigation.adRoute
+        if args.contains("--dev01-banner"), route != .protected {
             var slot = DesignFixtures.banner(language: language, tall: args.contains("--dev01-tall-banner"),
-                                             owner: args.contains("--dev01-ad-free"), route: adRoute,
+                                             owner: args.contains("--dev01-ad-free"), route: route,
                                              oversized: args.contains("--dev01-oversized-banner"))
             slot.hasFill = !args.contains("--dev01-no-fill")
+            slot.policy.isOnline = !args.contains("--dev02-offline")
+            slot.policy.hasConsent = !args.contains("--dev02-unconsented")
+            slot.policy.isEducationOrEvent = args.contains("--dev02-education")
+            if args.contains("--dev02-unverified") { slot.policy.entitlement = .unresolved }
             return slot
         }
         #endif
         return nil
+    }
+}
+
+private struct WorkNotice: ViewModifier {
+    @ObservedObject var navigation: NavigationCoordinator
+    let language: AppLanguage
+    let covering: Bool
+
+    func body(content: Content) -> some View {
+        content.alert(language.text("navigation.work.title"), isPresented: Binding(
+            get: { navigation.notice != nil && (navigation.state.presentation != nil) == covering },
+            set: { if !$0 { navigation.notice = nil } }
+        ), presenting: navigation.notice) { notice in
+            if notice == .confirm {
+                Button(language.text("navigation.work.stay"), role: .cancel, action: navigation.cancelExit)
+                Button(language.text("navigation.work.safeExit"), action: confirm)
+            } else {
+                Button(language.text("common.close"), role: .cancel) { navigation.notice = nil }
+            }
+        } message: { notice in
+            switch notice {
+            case .working: Text(language.text("navigation.work.wait"))
+            case .confirm: Text(language.text("navigation.work.confirm"))
+            case .exitFailed: Text(language.text("navigation.work.failed"))
+            }
+        }
+    }
+
+    private func confirm() {
+        #if DEBUG
+        if navigation.previews {
+            navigation.confirmExit { request in navigation.finishExit(requestID: request.id, succeeded: true) }
+            return
+        }
+        #endif
+        navigation.confirmExit(requestSafeExit: nil)
     }
 }
