@@ -231,7 +231,17 @@ private struct WorkNotice: ViewModifier {
     func body(content: Content) -> some View {
         content.alert(language.text("navigation.work.title"), isPresented: Binding(
             get: { navigation.notice != nil && (navigation.state.presentation != nil) == covering },
-            set: { if !$0 { navigation.notice = nil } }
+            set: { shown in
+                guard !shown, let notice = navigation.notice else { return }
+                let pendingExit = navigation.state.pendingExit
+                // SwiftUI can reset the presentation binding during a view update.
+                Task { @MainActor in
+                    await Task.yield()
+                    guard navigation.notice == notice, navigation.state.pendingExit == pendingExit else { return }
+                    if notice == .confirm { navigation.cancelExit() }
+                    else { navigation.notice = nil }
+                }
+            }
         ), presenting: navigation.notice) { notice in
             if notice == .confirm {
                 Button(language.text("navigation.work.stay"), role: .cancel, action: navigation.cancelExit)
