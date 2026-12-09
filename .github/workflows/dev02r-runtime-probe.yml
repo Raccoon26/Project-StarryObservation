@@ -12,13 +12,19 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Obtain the exact simulator using the SDK-matched Xcode
+      - name: Retry the exact simulator with newer Xcode tools
         shell: bash
         run: |
-          xcode16=/Applications/Xcode_16.0.app/Contents/Developer
-          test -d "$xcode16"
-          DEVELOPER_DIR="$xcode16" xcodebuild -version
-          sudo env DEVELOPER_DIR="$xcode16" xcodebuild -downloadPlatform iOS
+          for version in 16.4 26.3; do
+            developer_dir="/Applications/Xcode_$version.app/Contents/Developer"
+            if [ -d "$developer_dir" ]; then
+              DEVELOPER_DIR="$developer_dir" xcodebuild -version
+              if sudo env DEVELOPER_DIR="$developer_dir" xcodebuild -downloadPlatform iOS -buildVersion 18.0; then
+                exit 0
+              fi
+            fi
+          done
+          exit 1
       - name: Verify simulator release and run the existing UI suite
         shell: bash
         run: |
