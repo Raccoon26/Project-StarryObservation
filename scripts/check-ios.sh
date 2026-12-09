@@ -92,7 +92,12 @@ else:
     raise SystemExit(f'No available matching iPhone simulator (requested runtime: {requested_version or "any"}).')
 PY
 )"
+test_status=0
 xcodebuild -project StarryObservation.xcodeproj -scheme StarryObservation \
     -destination "platform=iOS Simulator,id=$simulator" -derivedDataPath "$scratch/simulator" \
     -resultBundlePath "$scratch/ui.xcresult" -parallel-testing-enabled NO \
-    CODE_SIGNING_ALLOWED=NO -quiet test
+    CODE_SIGNING_ALLOWED=NO -quiet test || test_status=$?
+if [ -f "$scratch/ui.xcresult/Info.plist" ]; then
+    xcrun xcresulttool get test-results summary --path "$scratch/ui.xcresult" || true
+fi
+exit "$test_status"
