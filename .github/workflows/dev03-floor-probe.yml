@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   shell-floor:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
       STARRY_IOS_RUNTIME_VERSION: '18.0'
@@ -34,4 +34,3 @@ jobs:
           STARRY_SIMULATOR_ID=$(xcrun simctl create 'DEV-03 iPhone 16' com.apple.CoreSimulator.SimDeviceType.iPhone-16 com.apple.CoreSimulator.SimRuntime.iOS-18-0)
           export STARRY_SIMULATOR_ID STARRY_IOS_EVIDENCE="$RUNNER_TEMP/dev03-floor"
           sh scripts/check-ios.sh
-          xcrun xcresulttool get test-results summary --path "$STARRY_IOS_EVIDENCE/ui.xcresult"

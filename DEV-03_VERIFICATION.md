@@ -14,6 +14,8 @@ Local evidence stays under `/tmp/starry-dev03`. The macOS and Linux jobs run the
 
 Local Xcode 27.2 built unsigned Release with bundle and Mach-O deployment floor 18.0. The host has no iOS 18.0 runtime. The first official hosted download reported a simulator connection error. After starting the simulator service as the runner user, the retry installed the exact iOS 18.0 build `22A3351` and passed the Release checks. The UI suite on that earlier navigation revision failed with exit 65, and Xcode's quiet mode omitted the failed test summary. The verifier now prints any available result summary before returning the UI test status. [Initial acquisition attempt](https://github.com/Raccoon26/Project-StarryObservation/actions/runs/48346594251) · [Earlier runtime execution](https://github.com/Raccoon26/Project-StarryObservation/actions/runs/48348231432)
 
+The next two ARM floor jobs were cancelled while waiting for a hosted runner. The stage uses the standard Intel macOS 15 image as an alternate for the official universal runtime. [ARM runner queue 1](https://github.com/Raccoon26/Project-StarryObservation/actions/runs/48349747110) · [ARM runner queue 2](https://github.com/Raccoon26/Project-StarryObservation/actions/runs/48353102142)
+
 ### Local tests and visual evidence
 
 - Foundation passed 38 Swift tests, including the 27 inherited tests, and seven audit error cases. The design PNG/token/manifest and H00-01–12 checks passed. Regression includes the existing ad policy, camera shell, horizontal coordinates, synthetic accumulation and checkpoint recovery.
