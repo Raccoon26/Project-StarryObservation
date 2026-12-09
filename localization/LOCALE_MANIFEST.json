@@ -1,0 +1,771 @@
+{
+  "schemaVersion": 1,
+  "default": "ja",
+  "aliases": {
+    "no": "nb",
+    "iw": "he",
+    "in": "id"
+  },
+  "locales": [
+    {
+      "id": "ja",
+      "autonym": "日本語",
+      "script": "Jpan",
+      "direction": "ltr",
+      "regions": [
+        "JP"
+      ],
+      "selection": "existingShell",
+      "resource": "installed",
+      "review": "REVIEW_PENDING",
+      "origin": "existing shell and DEV-03 authored copy",
+      "aliases": [
+        "japanese",
+        "nihongo"
+      ],
+      "cardinal": "other",
+      "fallback": [],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "ko",
+      "autonym": "한국어",
+      "script": "Kore",
+      "direction": "ltr",
+      "regions": [
+        "KR"
+      ],
+      "selection": "existingShell",
+      "resource": "installed",
+      "review": "REVIEW_PENDING",
+      "origin": "existing shell and DEV-03 authored copy",
+      "aliases": [
+        "korean",
+        "hanguk"
+      ],
+      "cardinal": "other",
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "en",
+      "autonym": "English",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "US",
+        "GB",
+        "AU",
+        "CA"
+      ],
+      "selection": "existingShell",
+      "resource": "installed",
+      "review": "REVIEW_PENDING",
+      "origin": "existing shell and DEV-03 authored copy",
+      "aliases": [
+        "english"
+      ],
+      "cardinal": "one",
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "zh-Hans",
+      "autonym": "简体中文",
+      "script": "Hans",
+      "direction": "ltr",
+      "regions": [
+        "CN",
+        "SG",
+        "MY"
+      ],
+      "selection": "existingShell",
+      "resource": "installed",
+      "review": "REVIEW_PENDING",
+      "origin": "existing shell and DEV-03 authored copy",
+      "aliases": [
+        "simplified",
+        "chinese",
+        "mandarin",
+        "中文",
+        "简体"
+      ],
+      "cardinal": "other",
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "zh-Hant",
+      "autonym": "繁體中文",
+      "script": "Hant",
+      "direction": "ltr",
+      "regions": [
+        "TW",
+        "HK",
+        "MO"
+      ],
+      "selection": "existingShell",
+      "resource": "installed",
+      "review": "REVIEW_PENDING",
+      "origin": "existing shell and DEV-03 authored copy",
+      "aliases": [
+        "traditional",
+        "chinese",
+        "mandarin",
+        "中文",
+        "繁體"
+      ],
+      "cardinal": "other",
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "es",
+      "autonym": "Español",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "ES",
+        "MX",
+        "AR",
+        "CO"
+      ],
+      "selection": "candidate",
+      "resource": "debugDraft",
+      "review": "DRAFT",
+      "origin": "AI-assisted draft",
+      "aliases": [
+        "spanish"
+      ],
+      "cardinal": "one",
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "fr",
+      "autonym": "Français",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "FR",
+        "CA"
+      ],
+      "selection": "candidate",
+      "resource": "debugDraft",
+      "review": "DRAFT",
+      "origin": "AI-assisted draft",
+      "aliases": [
+        "french"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "de",
+      "autonym": "Deutsch",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "DE",
+        "AT",
+        "CH"
+      ],
+      "selection": "candidate",
+      "resource": "debugDraft",
+      "review": "DRAFT",
+      "origin": "AI-assisted draft",
+      "aliases": [
+        "german"
+      ],
+      "cardinal": "one",
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "it",
+      "autonym": "Italiano",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "IT"
+      ],
+      "selection": "candidate",
+      "resource": "none",
+      "review": "MISSING",
+      "origin": "none",
+      "aliases": [
+        "italian"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "pt",
+      "autonym": "Português",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "PT",
+        "BR"
+      ],
+      "selection": "candidate",
+      "resource": "debugDraft",
+      "review": "DRAFT",
+      "origin": "AI-assisted draft",
+      "aliases": [
+        "portuguese"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "ru",
+      "autonym": "Русский",
+      "script": "Cyrl",
+      "direction": "ltr",
+      "regions": [
+        "RU"
+      ],
+      "selection": "candidate",
+      "resource": "debugDraft",
+      "review": "DRAFT",
+      "origin": "AI-assisted draft",
+      "aliases": [
+        "russian"
+      ],
+      "cardinal": "russian",
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "ar",
+      "autonym": "العربية",
+      "script": "Arab",
+      "direction": "rtl",
+      "regions": [
+        "SA",
+        "EG",
+        "AE"
+      ],
+      "selection": "candidate",
+      "resource": "debugDraft",
+      "review": "DRAFT",
+      "origin": "AI-assisted draft",
+      "aliases": [
+        "arabic"
+      ],
+      "cardinal": "arabic",
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "hi",
+      "autonym": "हिन्दी",
+      "script": "Deva",
+      "direction": "ltr",
+      "regions": [
+        "IN"
+      ],
+      "selection": "candidate",
+      "resource": "debugDraft",
+      "review": "DRAFT",
+      "origin": "AI-assisted draft",
+      "aliases": [
+        "hindi",
+        "हिंदी"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "id",
+      "autonym": "Bahasa Indonesia",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "ID"
+      ],
+      "selection": "candidate",
+      "resource": "none",
+      "review": "MISSING",
+      "origin": "none",
+      "aliases": [
+        "indonesian"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "vi",
+      "autonym": "Tiếng Việt",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "VN"
+      ],
+      "selection": "candidate",
+      "resource": "none",
+      "review": "MISSING",
+      "origin": "none",
+      "aliases": [
+        "vietnamese"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "th",
+      "autonym": "ไทย",
+      "script": "Thai",
+      "direction": "ltr",
+      "regions": [
+        "TH"
+      ],
+      "selection": "candidate",
+      "resource": "debugDraft",
+      "review": "DRAFT",
+      "origin": "AI-assisted draft",
+      "aliases": [
+        "thai"
+      ],
+      "cardinal": "other",
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "tr",
+      "autonym": "Türkçe",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "TR"
+      ],
+      "selection": "candidate",
+      "resource": "none",
+      "review": "MISSING",
+      "origin": "none",
+      "aliases": [
+        "turkish"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "nl",
+      "autonym": "Nederlands",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "NL",
+        "BE"
+      ],
+      "selection": "candidate",
+      "resource": "none",
+      "review": "MISSING",
+      "origin": "none",
+      "aliases": [
+        "dutch"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "pl",
+      "autonym": "Polski",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "PL"
+      ],
+      "selection": "candidate",
+      "resource": "none",
+      "review": "MISSING",
+      "origin": "none",
+      "aliases": [
+        "polish"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "sv",
+      "autonym": "Svenska",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "SE",
+        "FI"
+      ],
+      "selection": "candidate",
+      "resource": "none",
+      "review": "MISSING",
+      "origin": "none",
+      "aliases": [
+        "swedish"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "da",
+      "autonym": "Dansk",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "DK"
+      ],
+      "selection": "candidate",
+      "resource": "none",
+      "review": "MISSING",
+      "origin": "none",
+      "aliases": [
+        "danish"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "nb",
+      "autonym": "Norsk bokmål",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "NO"
+      ],
+      "selection": "candidate",
+      "resource": "none",
+      "review": "MISSING",
+      "origin": "none",
+      "aliases": [
+        "norwegian",
+        "bokmal"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "fi",
+      "autonym": "Suomi",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "FI"
+      ],
+      "selection": "candidate",
+      "resource": "none",
+      "review": "MISSING",
+      "origin": "none",
+      "aliases": [
+        "finnish"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "cs",
+      "autonym": "Čeština",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "CZ"
+      ],
+      "selection": "candidate",
+      "resource": "none",
+      "review": "MISSING",
+      "origin": "none",
+      "aliases": [
+        "czech"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "uk",
+      "autonym": "Українська",
+      "script": "Cyrl",
+      "direction": "ltr",
+      "regions": [
+        "UA"
+      ],
+      "selection": "candidate",
+      "resource": "none",
+      "review": "MISSING",
+      "origin": "none",
+      "aliases": [
+        "ukrainian"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "ro",
+      "autonym": "Română",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "RO"
+      ],
+      "selection": "candidate",
+      "resource": "none",
+      "review": "MISSING",
+      "origin": "none",
+      "aliases": [
+        "romanian"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "el",
+      "autonym": "Ελληνικά",
+      "script": "Grek",
+      "direction": "ltr",
+      "regions": [
+        "GR",
+        "CY"
+      ],
+      "selection": "candidate",
+      "resource": "none",
+      "review": "MISSING",
+      "origin": "none",
+      "aliases": [
+        "greek"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "he",
+      "autonym": "עברית",
+      "script": "Hebr",
+      "direction": "rtl",
+      "regions": [
+        "IL"
+      ],
+      "selection": "candidate",
+      "resource": "debugDraft",
+      "review": "DRAFT",
+      "origin": "AI-assisted draft",
+      "aliases": [
+        "hebrew"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "ms",
+      "autonym": "Bahasa Melayu",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "MY",
+        "BN"
+      ],
+      "selection": "candidate",
+      "resource": "none",
+      "review": "MISSING",
+      "origin": "none",
+      "aliases": [
+        "malay"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "fil",
+      "autonym": "Filipino",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "PH"
+      ],
+      "selection": "candidate",
+      "resource": "none",
+      "review": "MISSING",
+      "origin": "none",
+      "aliases": [
+        "filipino"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "hu",
+      "autonym": "Magyar",
+      "script": "Latn",
+      "direction": "ltr",
+      "regions": [
+        "HU"
+      ],
+      "selection": "candidate",
+      "resource": "none",
+      "review": "MISSING",
+      "origin": "none",
+      "aliases": [
+        "hungarian"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "bn",
+      "autonym": "বাংলা",
+      "script": "Beng",
+      "direction": "ltr",
+      "regions": [
+        "BD",
+        "IN"
+      ],
+      "selection": "candidate",
+      "resource": "debugDraft",
+      "review": "DRAFT",
+      "origin": "AI-assisted draft",
+      "aliases": [
+        "bengali",
+        "bangla"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    },
+    {
+      "id": "fa",
+      "autonym": "فارسی",
+      "script": "Arab",
+      "direction": "rtl",
+      "regions": [
+        "IR",
+        "AF"
+      ],
+      "selection": "candidate",
+      "resource": "debugDraft",
+      "review": "DRAFT",
+      "origin": "AI-assisted draft",
+      "aliases": [
+        "persian",
+        "farsi"
+      ],
+      "cardinal": null,
+      "fallback": [
+        "ja"
+      ],
+      "science": "MISSING",
+      "releaseReady": false
+    }
+  ]
+}

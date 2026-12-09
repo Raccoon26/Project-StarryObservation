@@ -50,7 +50,7 @@ public enum RouteKind: String, CaseIterable, Sendable {
     }
 
     /// These destinations have a production view that can be reached without a side effect.
-    public var availableInShell: Bool { self == .settings || self == .planner || self == .tips }
+    public var availableInShell: Bool { self == .settings || self == .language || self == .planner || self == .tips }
 
     var settingsChild: Bool {
         switch self {
@@ -91,7 +91,7 @@ public struct ObservationRoute: Hashable, Sendable {
     }
 
     /// Launch restoration is opt-in per route. Modal or reference-bearing routes are excluded.
-    var canRestore: Bool { kind == .settings && reference == nil }
+    var canRestore: Bool { (kind == .settings || kind == .language) && reference == nil }
 
     func mayPresent(from tab: RootTab) -> Bool {
         switch (kind, tab) {
@@ -146,7 +146,7 @@ public struct NavigationScreen: Hashable, Sendable {
 
     var restorationKey: String? {
         if route == nil { return tab.rawValue }
-        if route?.canRestore == true && route?.kind.tab == tab { return "home.settings" }
+        if route?.canRestore == true && route?.kind.tab == tab { return "home." + (route?.kind.rawValue ?? "settings") }
         return nil
     }
 }

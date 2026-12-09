@@ -79,3 +79,12 @@ The user approved DEV-00R as the foundation and feasibility completion review. E
 | F02-05 | R11 | Latest iOS UI, no Release fixtures, real-device UI and requirement audit. DEV-02R tracks exact iOS 18.0 H00-11 evidence separately. H00-12 production icon remains pending. |
 
 See [DEV-02 verification](DEV-02_VERIFICATION.md).
+
+## DEV-03 localization traceability
+
+| Evidence | Requirements | Stage coverage and downstream owners |
+|---|---|---|
+| F03-01 | R01, R09 | Native searchable language settings, independent navigation and restoration, RTL and Dynamic Type with actual shell test fixtures. DEV-37 and QA-01 retain product accessibility and VoiceOver checks. |
+| F03-02 | R02–R04, R07–R09 | Display-only quantities and time/coordinate formatting, stable object IDs and alias interface. DEV-04/08 and DATA-01–08 retain persistence, licensed data, indexes and scientific proof. |
+| F03-03 | R05, R06, R10 | Existing camera, work protection and fail-closed banner policy are covered by regression. DEV-15 through DEV-25, DEV-38/39 and QA-03–05 retain hardware, capture, and StoreKit/ads gates. |
+| F03-04 | R09, R11 | Manifest, five installed shell tables and draft coverage, signed-off-language admission rules and CI audit. DATA-06/07 and QA-02/05 retain full linguistic/scientific review. RELEASE-01–03 retain listing and archive verification. |

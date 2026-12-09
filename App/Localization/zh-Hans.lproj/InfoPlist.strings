@@ -1,1 +1,2 @@
 "CFBundleDisplayName" = "Starry Observation";
+"NSCameraUsageDescription" = "拍摄时会使用相机。";

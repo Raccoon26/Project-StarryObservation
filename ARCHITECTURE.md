@@ -30,7 +30,7 @@ The checked-in `StarryObservation.xcodeproj` builds an iPhone-first SwiftUI shel
 | Area | Location and dependency |
 |---|---|
 | App, DesignSystem | `App/StarryObservationApp.swift` supplies five native tabs, a Home settings entry and token-derived colors. Reusable tokens/components and state restoration are DEV-01/02. App → Core. |
-| Localization | `App/Localization` is an offline, table-backed five-locale shell with Japanese development region and fallback. DEV-03 owns production translation coverage, RTL and scientific aliases. |
+| Localization | `App/Localization` loads installed tables once. StarryCore owns the locale registry, deterministic fallback, safe count messages, display formatting and stable alias interface. [DEV-03 localization architecture](LOCALIZATION_ARCHITECTURE.md) links catalog and scientific review work. |
 | Astronomy | `Core/Astronomy` holds geometry independent of camera/sensors. DEV-05 adds a versioned ephemeris interface and test fixtures. |
 | Catalog, Observation | DEV-04/08/12–14/34–36. SQLite schemas, stable IDs and local notifications remain independent of UI. Production catalog imports depend on DATA-01–08. |
 | SkyMap, Sensors, AR | DEV-06/07/09–11. Shared math/sky domain inputs flow into a native renderer and replaceable device pose/preview adapter. AR does not mutate computed or observed evidence. |

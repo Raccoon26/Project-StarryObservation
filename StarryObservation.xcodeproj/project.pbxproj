@@ -6,6 +6,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DC3000000000000000000004 = { isa = PBXBuildFile; fileRef = DC3000000000000000000003; };
+		DC3000000000000000000002 = { isa = PBXBuildFile; fileRef = DC3000000000000000000001; };
 		4778F41E189867C666A77D2D /* build_main */ = { isa = PBXBuildFile; fileRef = B28B7AF69320201D1CF206EB; };
 		68BA99E9E6AFCEE34783BD65 /* build_probe */ = { isa = PBXBuildFile; fileRef = A949C530710F9FCA76B45776; };
 		D9B15C0C16BEC3E66D1B2315 /* build_language */ = { isa = PBXBuildFile; fileRef = E11523C5FF23FC1600ACA2D8; };
@@ -32,6 +34,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		DC3000000000000000000003 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationPreviews.generated.swift; sourceTree = "<group>"; };
+		DC3000000000000000000001 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguagePicker.swift; sourceTree = "<group>"; };
 		2D08BDE6080EC861C126DC7D /* Localizableja */ = { isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "ja.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		51E803214F364CC3890362B0 /* Localizableen */ = { isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "en.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		877C053040DE48DC62790483 /* Localizableko */ = { isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ko"; path = "ko.lproj/Localizable.strings"; sourceTree = "<group>"; };
@@ -67,7 +71,7 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		82792A940AEB9DBA2EEAA46C /* localization */ = { isa = PBXGroup; children = (E11523C5FF23FC1600ACA2D8, BF65B53244D21C29569888EF, 03E1CEFFE632A155D2676AF5); path = "Localization"; sourceTree = "<group>"; };
+		82792A940AEB9DBA2EEAA46C /* localization */ = { isa = PBXGroup; children = (E11523C5FF23FC1600ACA2D8, BF65B53244D21C29569888EF, 03E1CEFFE632A155D2676AF5, DC3000000000000000000001, DC3000000000000000000003); path = "Localization"; sourceTree = "<group>"; };
 		69F8D45498D7E20DA99BB780 /* appGroup */ = { isa = PBXGroup; children = (B28B7AF69320201D1CF206EB, A949C530710F9FCA76B45776, 82792A940AEB9DBA2EEAA46C, 96ED5C5789B174A01557791C, 7F29E64B5C3F49AF34739743, 574489987A2D166588C2A7ED, A75D17A956659BD721B70A94, 1DDA6EB68ECBD3CE4D747F2E, 58129CCF11466CCA26C52528, ECD8355C1B2DA0F964D07D09, 9404A8CBBCA29E5AF5E500EE, 2510B85CCEB65531EDF9E711, 472455FEAD26C5E1A6B902A0, 7F1A186BE82082DD59C2CBC5, AF0BE2078E38278E7B75A8F6); path = "App"; sourceTree = "<group>"; };
 		BFC937463906E5DB7A02A37C /* testGroup */ = { isa = PBXGroup; children = (21A4721043EF7FE8B14BE5D9); path = "Tests/UI"; sourceTree = "<group>"; };
 		FBDC4F23F93125BBEEAE800C /* products */ = { isa = PBXGroup; children = (8BCD5BC4CDFDF0918087C782, F219C0274590DA45E4BEF1EA); path = "Products"; sourceTree = "<group>"; };
@@ -88,7 +92,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		971ED9D05B25DB6C4D7680D4 /* appSources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (4778F41E189867C666A77D2D, 68BA99E9E6AFCEE34783BD65, D9B15C0C16BEC3E66D1B2315, D0AB14B4AD5808F84D036392, 3673F8B0C897696EFEFF8361, 6B60F67E1BE2B445D9348BC0, 2A0B34E008294C4C73538C58, 5767391843C4045ABBF72CAC, 0E079D03079FEC4E2D7B6BE1, 81C8CCE3CD8D13360173A724, 7CA03BDDBF542AFA07A68EDA, 7C26C10B671E789C772A998D, 74C685117FFC3534A39FD631); runOnlyForDeploymentPostprocessing = 0; };
+		971ED9D05B25DB6C4D7680D4 /* appSources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (4778F41E189867C666A77D2D, DC3000000000000000000004, DC3000000000000000000002, 68BA99E9E6AFCEE34783BD65, D9B15C0C16BEC3E66D1B2315, D0AB14B4AD5808F84D036392, 3673F8B0C897696EFEFF8361, 6B60F67E1BE2B445D9348BC0, 2A0B34E008294C4C73538C58, 5767391843C4045ABBF72CAC, 0E079D03079FEC4E2D7B6BE1, 81C8CCE3CD8D13360173A724, 7CA03BDDBF542AFA07A68EDA, 7C26C10B671E789C772A998D, 74C685117FFC3534A39FD631); runOnlyForDeploymentPostprocessing = 0; };
 		6E431EB0650617AA1756B320 /* testSources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (939EC0387E9FE80CA8AA2B30); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
@@ -105,9 +109,9 @@
 		843302E998F615868C358F42 /* projectConfigsDebug */ = { isa = XCBuildConfiguration; name = Debug; buildSettings = { CLANG_ENABLE_MODULES = YES; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 18.0; SWIFT_VERSION = 6.0; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; ENABLE_TESTABILITY = YES; ONLY_ACTIVE_ARCH = YES; }; };
 		683DC4C02CF3A4C3C5BE100F /* projectConfigsRelease */ = { isa = XCBuildConfiguration; name = Release; buildSettings = { CLANG_ENABLE_MODULES = YES; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 18.0; SWIFT_VERSION = 6.0; SWIFT_COMPILATION_MODE = wholemodule; }; };
 		3B07193CDADCA8674B446016 /* appConfigsDebug */ = { isa = XCBuildConfiguration; name = Debug; buildSettings = { GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "星空観測"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; MARKETING_VERSION = 1.0.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.raccoon26.StarryObservation; TARGETED_DEVICE_FAMILY = 1; INFOPLIST_KEY_NSCameraUsageDescription = "カメラが対応する撮影設定と出力サイズを確認します。"; }; };
-		525073D3B5708EE60CC8A78B /* appConfigsRelease */ = { isa = XCBuildConfiguration; name = Release; buildSettings = { GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "星空観測"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; MARKETING_VERSION = 1.0.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.raccoon26.StarryObservation; TARGETED_DEVICE_FAMILY = 1;  }; };
-		FCD3802426EF8DED5E26565E /* testConfigsDebug */ = { isa = XCBuildConfiguration; name = Debug; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.raccoon26.StarryObservation.ShellUITests; TEST_TARGET_NAME = StarryObservation; TARGETED_DEVICE_FAMILY = 1;  }; };
-		FA2317E9320C3A9864CDA0C5 /* testConfigsRelease */ = { isa = XCBuildConfiguration; name = Release; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.raccoon26.StarryObservation.ShellUITests; TEST_TARGET_NAME = StarryObservation; TARGETED_DEVICE_FAMILY = 1;  }; };
+		525073D3B5708EE60CC8A78B /* appConfigsRelease */ = { isa = XCBuildConfiguration; name = Release; buildSettings = { GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "星空観測"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; MARKETING_VERSION = 1.0.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.raccoon26.StarryObservation; TARGETED_DEVICE_FAMILY = 1; INFOPLIST_KEY_NSCameraUsageDescription = "カメラは撮影時に使用します。"; }; };
+		FCD3802426EF8DED5E26565E /* testConfigsDebug */ = { isa = XCBuildConfiguration; name = Debug; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.raccoon26.StarryObservation.ShellUITests; TEST_TARGET_NAME = StarryObservation; TARGETED_DEVICE_FAMILY = 1; INFOPLIST_KEY_NSCameraUsageDescription = "カメラは撮影時に使用します。"; }; };
+		FA2317E9320C3A9864CDA0C5 /* testConfigsRelease */ = { isa = XCBuildConfiguration; name = Release; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.raccoon26.StarryObservation.ShellUITests; TEST_TARGET_NAME = StarryObservation; TARGETED_DEVICE_FAMILY = 1; INFOPLIST_KEY_NSCameraUsageDescription = "カメラは撮影時に使用します。"; }; };
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */

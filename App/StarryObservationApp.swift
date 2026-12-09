@@ -24,12 +24,31 @@ struct StarryObservationApp: App {
 }
 
 private struct ObservationTabs: View {
-    @AppStorage("starry.locale") private var language = AppLanguage.japanese
+    @AppStorage("starry.locale") private var storedLanguage = AppLanguage.japanese
+    #if DEBUG
+    @State private var previewLanguage = AppLanguage.launchPreview
+    #endif
     @AppStorage("starry.design.theme") private var theme = DesignTheme.standard
     @AppStorage("starry.design.gloves") private var gloves = false
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.layoutDirection) private var systemDirection
     @StateObject private var navigation = NavigationCoordinator()
+
+    private var language: AppLanguage {
+        #if DEBUG
+        if let previewLanguage { return previewLanguage }
+        #endif
+        return storedLanguage
+    }
+
+    private var languageSelection: Binding<AppLanguage> {
+        Binding(get: { language }, set: { selected in
+            guard let installed = AppLanguage(rawValue: selected.rawValue) else { return }
+            #if DEBUG
+            previewLanguage = nil
+            #endif
+            storedLanguage = installed
+        })
+    }
 
     var body: some View {
         let tab = navigation.state.selected
@@ -112,7 +131,13 @@ private struct ObservationTabs: View {
     @ViewBuilder
     private func screenContent(_ screen: NavigationScreen) -> some View {
         if screen.route?.kind == .settings {
-            ObservationSettings(language: $language, theme: $theme, gloves: $gloves) {
+            ObservationSettings(language: languageSelection, theme: $theme, gloves: $gloves, openLanguage: {
+                if let route = ObservationRoute(.language) { navigation.request(.push(route), originatingAt: screen) }
+            }) {
+                navigation.request(.pop, originatingAt: screen)
+            }
+        } else if screen.route?.kind == .language {
+            LanguagePicker(language: languageSelection) {
                 navigation.request(.pop, originatingAt: screen)
             }
         } else if screen.tab == .home && screen.route == nil {
@@ -125,14 +150,14 @@ private struct ObservationTabs: View {
         } else {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
                 if let route = screen.route {
-                    DesignPageHeader(title: title(route.kind), backTitle: language.text("common.back")) {
+                    DesignPageHeader(title: title(route.kind), backTitle: language.text(.commonBack)) {
                         navigation.request(.pop, originatingAt: screen)
                     }
                 } else {
-                    DesignPageHeader(title: language.text(screen.tab.rawValue))
+                    DesignPageHeader(title: language.text(screen.tab.message))
                 }
                 DesignCard {
-                    DesignStatePanel(status: .unavailable, title: language.text("unavailable"))
+                    DesignStatePanel(status: .unavailable, title: language.text(.unavailable))
                         .accessibilityIdentifier("shell.status")
                 }
                 #if DEBUG
@@ -157,7 +182,7 @@ private struct ObservationTabs: View {
             NavigationStack {
                 CameraProbeView().toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(language.text("common.close")) { navigation.request(.dismiss) }
+                        Button(language.text(.commonClose)) { navigation.request(.dismiss) }
                     }
                 }
             }
@@ -173,14 +198,14 @@ private struct ObservationTabs: View {
     private func informationPresentation(_ modal: NavigationPresentation) -> some View {
         let kind = modal.route.kind
         let sheetTitle = switch kind {
-        case .planner: language.text("home.plan")
-        case .tips: language.text("home.tips")
+        case .planner: language.text(.homePlan)
+        case .tips: language.text(.homeTips)
         default: title(kind)
         }
         let detail = switch kind {
-        case .planner: language.text("home.plannerUnavailable")
-        case .tips: language.text("home.tipDetail")
-        default: language.text("unavailable")
+        case .planner: language.text(.homePlannerUnavailable)
+        case .tips: language.text(.homeTipDetail)
+        default: language.text(.unavailable)
         }
         return DesignInformationSheet(title: sheetTitle, status: kind == .tips ? .info : .unavailable, detail: detail,
                                       close: { navigation.request(.dismiss) })
@@ -193,14 +218,14 @@ private struct ObservationTabs: View {
         #if DEBUG
         if navigation.previews { return NavigationFixtures.title(kind) }
         #endif
-        return language.text("unavailable")
+        return language.text(.unavailable)
     }
 
     private var layoutDirection: LayoutDirection {
         #if DEBUG
         if navigation.previews && ProcessInfo.processInfo.arguments.contains("--dev02-rtl") { return .rightToLeft }
         #endif
-        return systemDirection
+        return language.direction == .rtl ? .rightToLeft : .leftToRight
     }
 
     private var banner: DesignBannerSlot? {
@@ -229,7 +254,7 @@ private struct WorkNotice: ViewModifier {
     let covering: Bool
 
     func body(content: Content) -> some View {
-        content.alert(language.text("navigation.work.title"), isPresented: Binding(
+        content.alert(language.text(.navigationWorkTitle), isPresented: Binding(
             get: { navigation.notice != nil && (navigation.state.presentation != nil) == covering },
             set: { shown in
                 guard !shown, let notice = navigation.notice else { return }
@@ -244,16 +269,16 @@ private struct WorkNotice: ViewModifier {
             }
         ), presenting: navigation.notice) { notice in
             if notice == .confirm {
-                Button(language.text("navigation.work.stay"), role: .cancel, action: navigation.cancelExit)
-                Button(language.text("navigation.work.safeExit"), action: confirm)
+                Button(language.text(.navigationWorkStay), role: .cancel, action: navigation.cancelExit)
+                Button(language.text(.navigationWorkSafeExit), action: confirm)
             } else {
-                Button(language.text("common.close"), role: .cancel) { navigation.notice = nil }
+                Button(language.text(.commonClose), role: .cancel) { navigation.notice = nil }
             }
         } message: { notice in
             switch notice {
-            case .working: Text(language.text("navigation.work.wait"))
-            case .confirm: Text(language.text("navigation.work.confirm"))
-            case .exitFailed: Text(language.text("navigation.work.failed"))
+            case .working: Text(language.text(.navigationWorkWait))
+            case .confirm: Text(language.text(.navigationWorkConfirm))
+            case .exitFailed: Text(language.text(.navigationWorkFailed))
             }
         }
     }

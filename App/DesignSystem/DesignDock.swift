@@ -51,7 +51,7 @@ struct DesignTabBar: View {
 
     private func item(_ tab: RootTab, flexible: Bool) -> some View {
         let selected = tab == selection
-        let title = language.text(tab.rawValue)
+        let title = language.text(tab.message)
         return Button {
             selection = tab
         } label: {
