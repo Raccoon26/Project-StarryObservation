@@ -16,6 +16,8 @@ Local Xcode 27.2 built unsigned Release with bundle and Mach-O deployment floor 
 
 The next two ARM floor jobs were cancelled while waiting for a hosted runner. The standard Intel macOS 15 image installed the universal runtime and passed 15 of 18 UI cases. Bengali preview and two inherited design gallery tests hit an application launch error. A new ARM run on a clean booted simulator collects termination diagnostics if needed. [Intel execution](https://github.com/Raccoon26/Project-StarryObservation/actions/runs/48356420740/job/148490762435) [ARM runner queue 1](https://github.com/Raccoon26/Project-StarryObservation/actions/runs/48349747110) · [ARM runner queue 2](https://github.com/Raccoon26/Project-StarryObservation/actions/runs/48353102142)
 
+The newly booted arm64 iPhone 16 on the standard GitHub `macos-15` image passed all 18 UI tests with zero failures and skips. It used Xcode 26.3 on macOS 15.8.3 with the official iOS 18.0 universal runtime build `22A3351`. The exact run tested the same app, Core, resources and XCTest code submitted for merge. The temporary runtime download workflow was removed after the run. No simulator image, cache or screenshots were uploaded as artifacts. [Exact DEV-03 ARM iOS 18.0 results](https://github.com/Raccoon26/Project-StarryObservation/actions/runs/48365328411/job/148522638891)
+
 ### Local tests and visual evidence
 
 - Foundation passed 38 Swift tests, including the 27 inherited tests, and seven audit error cases. The design PNG/token/manifest and H00-01–12 checks passed. Regression includes the existing ad policy, camera shell, horizontal coordinates, synthetic accumulation and checkpoint recovery.
@@ -32,4 +34,4 @@ The actual unsigned Release contained ten localized plist resources, totaling 9,
 
 ## Requirements audit
 
-R01–R11, the 62-stage roadmap and H00-01–12 remain in effect. The iOS policy is unchanged. DEV-15 and QA-05 retain their H00-11 hardware and release work. Stage completion is contingent on actual verification and GitHub checks. DEV-04 remains NOT_STARTED.
+R01–R11, the 62-stage roadmap and H00-01–12 remain in effect. The iOS policy is unchanged. DEV-15 and QA-05 retain their H00-11 hardware and release work. Stage evidence has passed on the tested local, exact-floor and compact environments. Formal completion and DEV-04 entry require the final Foundation checks, review and branch rules, and verified merge of [PR #4](https://github.com/Raccoon26/Project-StarryObservation/pull/4). DEV-04 remains NOT_STARTED.
