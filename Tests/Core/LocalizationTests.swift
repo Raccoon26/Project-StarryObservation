@@ -145,6 +145,14 @@ final class LocalizationTests: XCTestCase {
         XCTAssertNil(usa.declination(degrees: 91))
         let id = try XCTUnwrap(NavigationID("NGC:224"))
         XCTAssertEqual(ObservationDisplay.catalogLabel(id), "\u{2066}NGC:224\u{2069}")
+        let calculate = {
+            HorizontalCoordinates.geometric(rightAscension: 0.31, declination: -0.12,
+                                            latitude: 0.63, localSiderealTime: 1.47)
+        }
+        let coordinates = try XCTUnwrap(calculate())
+        let arabic = ObservationDisplay(locale: Locale(identifier: "ar"), timeZone: utc)
+        XCTAssertNotNil(arabic.quantity(coordinates.altitude * 180 / .pi, unit: .degrees))
+        XCTAssertEqual(calculate(), coordinates)
     }
 
     func testSettingsLanguageChildIsRestorableAndKeepsIndependentPaths() throws {

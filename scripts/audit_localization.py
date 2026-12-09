@@ -105,7 +105,10 @@ def validate_manifest(manifest):
         if entry["selection"] == "existingShell":
             require(is_installed and entry["review"] in {"REVIEW_PENDING", "REVIEWED"}, f"{name}: invalid existing release status")
         if entry["selection"] == "approved":
-            require(is_installed and entry["review"] == "REVIEWED", f"{name}: unreviewed locale may not be enabled")
+            require(is_installed and entry["review"] == "REVIEWED" and entry.get("reviewEvidence", "").strip(),
+                    f"{name}: unreviewed locale may not be enabled")
+        if entry["science"] == "REVIEWED":
+            require(entry.get("scienceEvidence", "").strip(), f"{name}: scientific review evidence is missing")
         require(is_installed == (entry["selection"] != "candidate"), f"{name}: published resource/selection mismatch")
         require(not entry["releaseReady"] or (is_installed and entry["review"] == entry["science"] == "REVIEWED"),
                 f"{name}: release readiness lacks linguistic/scientific review")
@@ -225,10 +228,13 @@ def audit(args):
     drafts = load(DATA/"SHELL_DRAFTS.json")
     require(set(installed) == {p.stem for p in RUNTIME.glob("*.lproj")}, "installed locales and source .lproj folders differ")
     require(set(drafts) == {e["id"] for e in manifest["locales"] if e["resource"]=="debugDraft"}, "draft registry differs from files")
-    app_source = "\n".join(p.read_text() for p in APP.rglob("*.swift") if p != PREVIEWS)
     if not args.write:
+        app_source = "\n".join(read_text(p) for p in APP.rglob("*.swift") if p != PREVIEWS)
+        referenced = set(re.findall(r"\b(?:text|count|shortcut)\(\s*\.(\w+)", app_source))
+        for typed_mapping in (RUNTIME / "AppLanguage.swift", APP / "DesignSystem/DesignTheme.swift"):
+            referenced.update(re.findall(r"case\s+\.\w+:\s*\.(\w+)", read_text(typed_mapping)))
         for key in [*plain, *plurals]:
-            require(re.search(rf"\.{re.escape(key)}\b", app_source), f"{key}: unused message key")
+            require(key in referenced, f"{key}: unused message key")
     for e in manifest["locales"]:
         tag=e["id"]
         expected=expected_keys(plain, plurals, e["cardinal"])

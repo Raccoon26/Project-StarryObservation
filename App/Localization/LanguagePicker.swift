@@ -27,7 +27,8 @@ struct LanguagePicker: View {
                         DesignIcon("magnifyingglass")
                             .foregroundStyle(colors.textSecondary)
                             .accessibilityHidden(true)
-                        TextField(language.text(.languageSearch), text: $query)
+                        TextField("", text: $query,
+                                  prompt: Text(language.text(.languageSearch)).foregroundStyle(colors.textSecondary))
                             .designFont(.body)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
