@@ -29,7 +29,8 @@ func fileSystemError(_ code: Int32 = errno) -> StorageError {
 }
 
 /// The base is an OS-provided, app-private container, or an exclusively owned test directory.
-final class SafeDirectory {
+/// The immutable descriptor anchors independent POSIX calls. The storage actor owns mutations.
+final class SafeDirectory: Sendable {
     let url: URL
     private let descriptor: Int32
 

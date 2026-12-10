@@ -136,19 +136,19 @@ extension UserStorage {
         let dirs = storageDirectories
         var classes: [ManagedFileClass: StorageUsage.Bytes] = [:]
         for category in ManagedFileClass.allCases {
-            classes[category] = try countFiles(in: dirs.dir(category))
+            classes[category] = try Self.countFiles(in: dirs.dir(category))
         }
-        let checkpoints = try countFiles(in: dirs.captures, sessionDirectories: true)
+        let checkpoints = try Self.countFiles(in: dirs.captures, sessionDirectories: true)
         var recovery = classes[.recovery] ?? .init()
         try recovery.addTotals(checkpoints)
         classes[.recovery] = recovery
-        var databaseSize = try countFiles(in: dirs.database)
-        try databaseSize.addTotals(countFiles(in: dirs.backups))
+        var databaseSize = try Self.countFiles(in: dirs.database)
+        try databaseSize.addTotals(Self.countFiles(in: dirs.backups))
         return StorageUsage(availableBytes: try dirs.support.availableBytes(),
                             cacheVolumeAvailableBytes: try dirs.dir(.cache).availableBytes(),
                             workspaceVolumeAvailableBytes: try dirs.dir(.workspace).availableBytes(),
                             classes: classes, userDatabase: databaseSize,
-                            catalogCopies: try countFiles(in: dirs.catalog), quarantine: try countFiles(in: dirs.quarantine))
+                            catalogCopies: try Self.countFiles(in: dirs.catalog), quarantine: try Self.countFiles(in: dirs.quarantine))
     }
 
     private func store(id: StorageID, classification: ManagedFileClass, format: ManagedFileFormat,
@@ -279,12 +279,12 @@ extension UserStorage {
         try database.execute("DELETE FROM file_record WHERE id=? AND state='deleteRequested'", [.text(record.id.value)])
     }
 
-    private func countFiles(in dir: SafeDirectory, sessionDirectories: Bool = false) throws -> StorageUsage.Bytes {
+    private static func countFiles(in dir: SafeDirectory, sessionDirectories: Bool = false) throws -> StorageUsage.Bytes {
         var totals = StorageUsage.Bytes()
         try dir.scan { name in
             try checkStorageCancellation()
             if sessionDirectories, StorageID(name) != nil {
-                if let child = try? dir.folder(name) { try totals.addTotals(countFiles(in: child)) }
+                if let child = try? dir.folder(name) { try totals.addTotals(Self.countFiles(in: child)) }
             } else {
                 do {
                     if let size = try dir.size(name) { try totals.add(size) }
