@@ -39,6 +39,8 @@ checks = (
     (privacy.get("NSPrivacyTracking") is False, "unexpected privacy tracking declaration"),
     ("C617.1" in reasons.get("NSPrivacyAccessedAPICategoryFileTimestamp", []),
      "missing reason for private checkpoint metadata"),
+    ("E174.1" in reasons.get("NSPrivacyAccessedAPICategoryDiskSpace", []),
+     "missing reason for on-device write capacity check"),
     (not any(path.name in reference_names for path in app.rglob("*.png")),
      "design reference copied into release bundle"),
 )
@@ -52,9 +54,12 @@ if set(re.findall(r"^\s*minos\s+(\S+)$", build, re.M)) != {"18.0"}:
 binary = executable.read_bytes()
 for fixture in (b"--dev01-gallery", b"--dev01-banner", b"Banner layout fixture", b"Object fixture",
                 b"--dev02-routes", b"STARRY_NAVIGATION_TEST_KEY", b"Navigation test fixture",
-                b"--dev03-language-preview", "Alle verfügbaren Anzeigesprachen durchsuchen".encode()):
+                b"--dev03-language-preview", "Alle verfügbaren Anzeigesprachen durchsuchen".encode(),
+                b"--dev04-storage-smoke", b"DEV04-Fixture-", b"DEV04 synthetic observation"):
     if fixture in binary:
         raise SystemExit(f"Debug design fixture present in release binary: {fixture!r}")
+if any(path.suffix.lower() in {".sqlite", ".sqlite3", ".db", ".stack"} for path in app.rglob("*")):
+    raise SystemExit("Unexpected test/catalog database or checkpoint in Release")
 print("PASS: unsigned Release iOS 18.0 minimum and Debug fixture exclusion")
 PY
 python3 scripts/audit_localization.py --bundle "$app"
@@ -99,5 +104,19 @@ xcodebuild -project StarryObservation.xcodeproj -scheme StarryObservation \
     CODE_SIGNING_ALLOWED=NO -quiet test || test_status=$?
 if [ -f "$scratch/ui.xcresult/Info.plist" ]; then
     xcrun xcresulttool get test-results summary --path "$scratch/ui.xcresult" || true
+    if xcrun xcresulttool export attachments --test-id 'ShellTests/testDEV04PrivateStoragePersistsAndReopens()' \
+        --path "$scratch/ui.xcresult" --output-path "$scratch/storage-evidence" >/dev/null 2>&1; then
+        python3 - "$scratch/storage-evidence" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+for f in Path(sys.argv[1]).glob("*"):
+    if f.is_file() and f.stat().st_size <= 256:
+        value = f.read_bytes().strip()
+        if re.fullmatch(rb"DEV04 storage (seed|read) PASS sqlite=[0-9.]+ fts5=(true|false)", value):
+            print(value.decode())
+PY
+    fi
 fi
 exit "$test_status"

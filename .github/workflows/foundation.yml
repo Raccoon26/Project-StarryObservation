@@ -23,20 +23,28 @@ jobs:
         run: |
           python3 scripts/audit_design.py
           python3 scripts/audit_gates.py
+          python3 scripts/check_storage_interruption.py
           python3 scripts/audit_localization.py
           python3 -B -m unittest discover -s Tests/LocalizationAudit
           python3 scripts/generate_design_tokens.py --check
       - name: Test portable Swift
         run: |
           docker run --rm --volume "$PWD:/source:ro" --workdir /source swift:6.4.3-noble \
-            sh scripts/check-foundation.sh --swift-only
+            sh -ec '
+              if [ ! -f /usr/include/sqlite3.h ]; then
+                apt-get update -qq
+                apt-get install -y --no-install-recommends libsqlite3-dev
+              fi
+              sh scripts/check-foundation.sh --swift-only
+            '
 
   ios:
     name: macOS Swift and iOS simulator
-    runs-on: xcode-27
+    runs-on: macos-15
     timeout-minutes: 35
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      STARRY_IOS_RUNTIME_VERSION: "26.2"
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Validate design, gate references, and portable Swift
