@@ -7,7 +7,12 @@ struct StarryObservationApp: App {
         WindowGroup {
             #if DEBUG
             let arguments = ProcessInfo.processInfo.arguments
-            if arguments.contains("--camera-probe-report") {
+            if let fixtureIndex = arguments.firstIndex(of: "--dev04-storage-smoke"),
+               arguments.count > fixtureIndex + 2,
+               let id = StorageID(arguments[fixtureIndex + 1]),
+               let phase = StorageSmokePhase(rawValue: arguments[fixtureIndex + 2]) {
+                StorageSmokeView(id: id, phase: phase)
+            } else if arguments.contains("--camera-probe-report") {
                 NavigationStack {
                     CameraProbeView(runDeviceReport: true, testPhotos: arguments.contains("--camera-probe-test-photos"))
                 }
@@ -293,3 +298,68 @@ private struct WorkNotice: ViewModifier {
         navigation.confirmExit(requestSafeExit: nil)
     }
 }
+
+#if DEBUG
+private enum StorageSmokePhase: String { case seed, read }
+
+private struct StorageSmokeView: View {
+    let id: StorageID
+    let phase: StorageSmokePhase
+    @State private var report = "Checking storage"
+
+    var body: some View {
+        Text(report)
+            .accessibilityIdentifier("dev04.storage.report")
+            .task {
+                let result: String
+                do {
+                    result = try await Task.detached { try await run() }.value
+                } catch let failure as StorageError {
+                    result = "DEV04 storage error \(failure)"
+                } catch {
+                    result = "DEV04 storage error"
+                }
+                report = result
+                print(result)
+            }
+    }
+
+    private nonisolated func run() async throws -> String {
+        let manager = FileManager.default
+        let support = try manager.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                      appropriateFor: nil, create: true)
+        let root = support.appendingPathComponent("DEV04-Fixture-" + id.value, isDirectory: true)
+        if phase == .seed {
+            try manager.createDirectory(at: root, withIntermediateDirectories: false)
+        }
+        let store = try UserStorage(locations: StorageLocations(support: root, caches: root, temporary: root))
+        let observation = try StoredObservation(id: id, objectID: nil, objectLabel: nil,
+                                               observedAt: Date(timeIntervalSince1970: 0),
+                                               timeZone: TimeZone(secondsFromGMT: 0)!, notes: "DEV04 synthetic observation")
+        let payload = Data("DEV04 local fixture".utf8)
+        if phase == .seed {
+            try await store.saveObservation(observation)
+            _ = try await store.store(payload, id: id, classification: .preserved, format: .metadata)
+        }
+        let report = try await store.reconcile()
+        let schema = try await store.schemaVersion()
+        let saved = try await store.observation(id)
+        let bytes = try await store.verifiedBytes(id, maximumBytes: payload.count)
+        try await store.validate()
+        await store.close()
+        let privateRoot = root.appendingPathComponent("StarryObservation", isDirectory: true)
+        let recovery = privateRoot.appendingPathComponent("Recovery", isDirectory: true)
+        let preserved = privateRoot.appendingPathComponent("Preserved", isDirectory: true)
+        let keys: Set<URLResourceKey> = [.isExcludedFromBackupKey]
+        let recoveryIsLocal = try recovery.resourceValues(forKeys: keys).isExcludedFromBackup == true
+        let preservedIsBackedUp = try preserved.resourceValues(forKeys: keys).isExcludedFromBackup == false
+        let protection = try manager.attributesOfItem(atPath: recovery.path)[.protectionKey] as? String
+        guard report.quarantined == 0, report.missing == 0, saved == observation, bytes == payload,
+              schema == 3, recoveryIsLocal, preservedIsBackedUp,
+              protection == FileProtectionType.completeUntilFirstUserAuthentication.rawValue else { throw StorageError.corrupt }
+        if phase == .read { try manager.removeItem(at: root) }
+        let capabilities = try SQLiteCapabilities.probe()
+        return "DEV04 storage \(phase.rawValue) PASS sqlite=\(capabilities.version) fts5=\(capabilities.fts5)"
+    }
+}
+#endif

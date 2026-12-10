@@ -52,9 +52,12 @@ if set(re.findall(r"^\s*minos\s+(\S+)$", build, re.M)) != {"18.0"}:
 binary = executable.read_bytes()
 for fixture in (b"--dev01-gallery", b"--dev01-banner", b"Banner layout fixture", b"Object fixture",
                 b"--dev02-routes", b"STARRY_NAVIGATION_TEST_KEY", b"Navigation test fixture",
-                b"--dev03-language-preview", "Alle verfügbaren Anzeigesprachen durchsuchen".encode()):
+                b"--dev03-language-preview", "Alle verfügbaren Anzeigesprachen durchsuchen".encode(),
+                b"--dev04-storage-smoke", b"DEV04-Fixture-", b"DEV04 synthetic observation"):
     if fixture in binary:
         raise SystemExit(f"Debug design fixture present in release binary: {fixture!r}")
+if any(path.suffix.lower() in {".sqlite", ".sqlite3", ".db", ".stack"} for path in app.rglob("*")):
+    raise SystemExit("Unexpected test/catalog database or checkpoint in Release")
 print("PASS: unsigned Release iOS 18.0 minimum and Debug fixture exclusion")
 PY
 python3 scripts/audit_localization.py --bundle "$app"

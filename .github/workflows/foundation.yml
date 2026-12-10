@@ -23,13 +23,20 @@ jobs:
         run: |
           python3 scripts/audit_design.py
           python3 scripts/audit_gates.py
+          python3 scripts/check_storage_interruption.py
           python3 scripts/audit_localization.py
           python3 -B -m unittest discover -s Tests/LocalizationAudit
           python3 scripts/generate_design_tokens.py --check
       - name: Test portable Swift
         run: |
           docker run --rm --volume "$PWD:/source:ro" --workdir /source swift:6.4.3-noble \
-            sh scripts/check-foundation.sh --swift-only
+            sh -ec '
+              if [ ! -f /usr/include/sqlite3.h ]; then
+                apt-get update -qq
+                apt-get install -y --no-install-recommends libsqlite3-dev
+              fi
+              sh scripts/check-foundation.sh --swift-only
+            '
 
   ios:
     name: macOS Swift and iOS simulator

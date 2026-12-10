@@ -91,6 +91,11 @@ public struct CheckpointStore: Sendable {
         return try read(newest.url, loadPixels: true).stack
     }
 
+    func latestSlot() throws -> CaptureCheckpointReference.Generation? {
+        guard let newest = try validGenerations().first else { return nil }
+        return newest.url == slots[0] ? .a : .b
+    }
+
     private func validGenerations() throws -> [(url: URL, count: UInt64)] {
         let existing = try slots.filter { try fileKind(at: $0) != nil }
         let valid = try existing.compactMap { url -> (url: URL, count: UInt64)? in

@@ -2,6 +2,26 @@ import XCTest
 
 final class ShellTests: XCTestCase {
     @MainActor
+    func testDEV04PrivateStoragePersistsAndReopens() {
+        let app = newApp()
+        let id = UUID().uuidString.lowercased()
+        for phase in ["seed", "read"] {
+            app.launchArguments = ["--dev04-storage-smoke", id, phase]
+            app.launch()
+            let report = app.staticTexts["dev04.storage.report"]
+            XCTAssertTrue(report.waitForExistence(timeout: 10))
+            let expected = NSPredicate(format: "label BEGINSWITH %@", "DEV04 storage \(phase) PASS sqlite=")
+            let matched = XCTNSPredicateExpectation(predicate: expected, object: report)
+            XCTAssertEqual(XCTWaiter.wait(for: [matched], timeout: 15), .completed, report.label)
+            let evidence = XCTAttachment(string: report.label)
+            evidence.name = "DEV04 storage \(phase)"
+            evidence.lifetime = .keepAlways
+            add(evidence)
+            app.terminate()
+        }
+    }
+
+    @MainActor
     func testJapaneseDefaultAndFiveNativeTabs() {
         let app = newApp()
         // An invalid stored value exercises the same fallback as a clean install.
