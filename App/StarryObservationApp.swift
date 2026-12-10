@@ -355,10 +355,15 @@ private struct StorageSmokeView: View {
         let preservedIsBackedUp = try preserved.resourceValues(forKeys: keys).isExcludedFromBackup == false
         let published = preserved.appendingPathComponent(id.value + ".payload")
         let fileIsBackedUp = try published.resourceValues(forKeys: keys).isExcludedFromBackup == false
+        guard report.quarantined == 0, report.missing == 0, saved == observation, bytes == payload, schema == 3
+              else { return "DEV04 storage failed readback" }
+        guard recoveryIsLocal, preservedIsBackedUp, fileIsBackedUp
+              else { return "DEV04 storage failed backup policy" }
+        #if !targetEnvironment(simulator)
         let protection = try manager.attributesOfItem(atPath: recovery.path)[.protectionKey] as? String
-        guard report.quarantined == 0, report.missing == 0, saved == observation, bytes == payload,
-              schema == 3, recoveryIsLocal, preservedIsBackedUp, fileIsBackedUp,
-              protection == FileProtectionType.completeUntilFirstUserAuthentication.rawValue else { throw StorageError.corrupt }
+        guard protection == FileProtectionType.completeUntilFirstUserAuthentication.rawValue
+              else { return "DEV04 storage failed hardware file protection attribute" }
+        #endif
         if phase == .read { try manager.removeItem(at: root) }
         let capabilities = try SQLiteCapabilities.probe()
         return "DEV04 storage \(phase.rawValue) PASS sqlite=\(capabilities.version) fts5=\(capabilities.fts5)"
