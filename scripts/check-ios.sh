@@ -102,5 +102,19 @@ xcodebuild -project StarryObservation.xcodeproj -scheme StarryObservation \
     CODE_SIGNING_ALLOWED=NO -quiet test || test_status=$?
 if [ -f "$scratch/ui.xcresult/Info.plist" ]; then
     xcrun xcresulttool get test-results summary --path "$scratch/ui.xcresult" || true
+    if xcrun xcresulttool export attachments --test-id 'ShellTests/testDEV04PrivateStoragePersistsAndReopens()' \
+        --path "$scratch/ui.xcresult" --output-path "$scratch/storage-evidence" >/dev/null 2>&1; then
+        python3 - "$scratch/storage-evidence" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+for f in Path(sys.argv[1]).glob("*"):
+    if f.is_file() and f.stat().st_size <= 256:
+        value = f.read_bytes().strip()
+        if re.fullmatch(rb"DEV04 storage (seed|read) PASS sqlite=[0-9.]+ fts5=(true|false)", value):
+            print(value.decode())
+PY
+    fi
 fi
 exit "$test_status"

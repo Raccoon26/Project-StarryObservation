@@ -563,3 +563,34 @@ struct StorageFileTests {
         await reopened.close()
     }
 }
+
+extension StorageFileTests {
+    @Test func referencesAndObservationDeletionPreserveFileOwnership() async throws {
+        let fixture = try StorageFixture()
+        defer { fixture.remove() }
+        let store = try UserStorage(locations: fixture.locations)
+        let recordID = StorageID("observation")!
+        let attachment = StorageID("attachment")!
+        let cache = StorageID("cache-file")!
+        let observation = try StoredObservation(id: recordID, objectID: nil, objectLabel: nil, observedAt: .now,
+                                               timeZone: TimeZone(secondsFromGMT: 0)!, notes: "")
+        try await store.saveObservation(observation)
+        _ = try await store.store(Data([33]), id: attachment, classification: .preserved, format: .metadata)
+        _ = try await store.store(Data([44]), id: cache, classification: .cache, format: .thumbnail)
+        try await store.attachPreservedFile(attachment, to: recordID)
+        try await store.attachPreservedFile(attachment, to: recordID)
+        await #expect(throws: StorageError.invalidInput) { try await store.attachPreservedFile(cache, to: recordID) }
+        try await store.deleteObservation(recordID)
+        #expect(try await store.verifiedBytes(attachment, maximumBytes: 1) == Data([33]))
+        await store.close()
+
+        // A damaged/legacy reference to a cache must block unlink before it reaches the filesystem.
+        let injected = try SQLiteConnection(path: fixture.database.path, mode: .readWrite)
+        try injected.execute("INSERT INTO result VALUES ('result',NULL,'cache-file',NULL,0,1,1,'private')")
+        injected.close()
+        let reopened = try UserStorage(locations: fixture.locations)
+        await #expect(throws: StorageError.constraint) { try await reopened.evictCache(cache) }
+        #expect(try await reopened.verifiedBytes(cache, maximumBytes: 1) == Data([44]))
+        await reopened.close()
+    }
+}

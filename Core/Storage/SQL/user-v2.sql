@@ -12,7 +12,7 @@ CREATE TABLE capture_session (
     state TEXT NOT NULL CHECK(state IN ('active','recoverable','saved','needsAttention')),
     CHECK((output_width IS NULL) = (output_height IS NULL)),
     CHECK((checkpoint_utc IS NULL) = (generation IS NULL)),
-    CHECK(generation IS NULL OR frame_count > 0)
+    CHECK((generation IS NULL AND frame_count = 0) OR (generation IS NOT NULL AND frame_count > 0))
 );
 CREATE TABLE file_record (
     id TEXT PRIMARY KEY NOT NULL, storage_class TEXT NOT NULL CHECK(storage_class IN

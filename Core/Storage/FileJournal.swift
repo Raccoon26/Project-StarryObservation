@@ -81,9 +81,18 @@ extension UserStorage {
         try sanitizedFileIO { try handle.close() }
     }
 
+    public func attachPreservedFile(_ id: StorageID, to observation: StorageID) throws {
+        guard let record = try file(id), record.classification == .preserved,
+              record.state == .committed else { throw StorageError.invalidInput }
+        try verifyFile(id)
+        try database.execute("INSERT INTO observation_attachment VALUES (?,?) ON CONFLICT DO NOTHING",
+                             [.text(observation.value), .text(id.value)])
+    }
+
     public func evictCache(_ id: StorageID) throws {
         guard let record = try file(id), record.classification.allowsCacheEviction,
               [.committed, .missing, .deleteRequested].contains(record.state) else { throw StorageError.invalidInput }
+        guard try !isReferenced(id) else { throw StorageError.constraint }
         // Verify that the entry is still the owned file before recording authorization to unlink.
         if record.state != .deleteRequested {
             let dir = storageDirectories.dir(.cache)
@@ -174,6 +183,7 @@ extension UserStorage {
             try fault(.beforeStage)
             let fileHandle = try dir.createFile(staged)
             defer { try? fileHandle.close() }
+            try payloadPolicy(staged, in: dir, excluded: true)
             try write(fileHandle)
             try fileHandle.synchronize()
             try fileHandle.close()
@@ -182,7 +192,7 @@ extension UserStorage {
             try fault(.afterStage)
             try dir.publish(staged, as: name)
             try fault(.afterPublish)
-            try transition(id, to: .committed)
+            try finishPublication(record, name: name, in: dir)
             guard let committed = try file(id) else { throw StorageError.recoveryRequired }
             return committed
         }
@@ -197,7 +207,8 @@ extension UserStorage {
         }
         do {
             if record.state == .deleteRequested {
-                guard record.classification.allowsCacheEviction else { throw StorageError.unsafeEntry }
+                guard record.classification.allowsCacheEviction,
+                      try !isReferenced(id) else { throw StorageError.unsafeEntry }
                 try finishCacheEviction(record)
                 report.removedCaches += 1
                 return
@@ -211,8 +222,7 @@ extension UserStorage {
                 guard size.logical == record.logicalBytes else { throw StorageError.corrupt }
                 if record.state != .committed {
                     guard try valid(name, in: dir, record: record) else { throw StorageError.corrupt }
-                    try dir.synchronize()
-                    try transition(id, to: .committed)
+                    try finishPublication(record, name: name, in: dir)
                     report.committed += 1
                 }
                 return
@@ -221,7 +231,7 @@ extension UserStorage {
                 guard try valid(staged, in: dir, record: record) else { throw StorageError.corrupt }
                 try transition(id, to: .recoverable)
                 try dir.publish(staged, as: name)
-                try transition(id, to: .committed)
+                try finishPublication(record, name: name, in: dir)
                 report.recoverable += 1
                 return
             }
@@ -232,6 +242,27 @@ extension UserStorage {
             try transition(id, to: .quarantined)
             report.quarantined += 1
         }
+    }
+
+    private func isReferenced(_ id: StorageID) throws -> Bool {
+        let references = try database.query("""
+            SELECT EXISTS (SELECT 1 FROM observation_attachment WHERE file_id=?1)
+                   OR EXISTS (SELECT 1 FROM result WHERE master_file_id=?1)
+                   OR EXISTS (SELECT 1 FROM result WHERE original_file_id=?1)
+                   OR EXISTS (SELECT 1 FROM recovery_job WHERE checkpoint_file_id=?1)
+            """, [.text(id.value)], map: { try $0[0].requiredInt() })
+        return references.first == 1
+    }
+
+    private func payloadPolicy(_ name: String, in dir: SafeDirectory, excluded: Bool) throws {
+        guard try dir.regularEntry(name) != nil else { throw StorageError.missing }
+        try StorageDirectories.applyPolicy(dir.url.appendingPathComponent(name), excluded: excluded)
+    }
+
+    private func finishPublication(_ record: ManagedFile, name: String, in dir: SafeDirectory) throws {
+        try payloadPolicy(name, in: dir, excluded: !record.classification.includedInBackup)
+        try dir.synchronize()
+        try transition(record.id, to: .committed)
     }
 
     private func finishCacheEviction(_ record: ManagedFile) throws {

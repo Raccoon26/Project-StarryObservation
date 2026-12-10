@@ -4,12 +4,12 @@ Baseline; all implementation evidence pending. R IDs map to PROJECT_SPEC section
 | ID | Requirement group | Stages | Required evidence | Status |
 |---|---|---|---|---|
 | R01 | Design/navigation/accessibility | DEV-01/02/37, QA-01 | five tabs, screenshots, hit targets, no raster UI | PENDING |
-| R02 | Offline sky/sensor/AR/search | DEV-05–11, DATA-02/03/05, QA-02 | airplane mode, reference ephemeris, real AR, manual fallback | PENDING |
-| R03 | Catalog/education/equipment | DEV-12/14, DATA-01–07, QA-02 | licensed actual counts, aliases, sources, FOV, solar safety | PENDING |
-| R04 | Plans/records/backup | DEV-13/34/35/36, QA-05 | local alerts, archive validation, records and rollback | PENDING |
+| R02 | Offline sky/sensor/AR/search | DEV-04/05–11, DATA-02/03/05, QA-02 | airplane mode, reference ephemeris, real AR, manual fallback | PENDING |
+| R03 | Catalog/education/equipment | DEV-04/12/14, DATA-01–07, QA-02 | licensed actual counts, aliases, sources, FOV, solar safety | PENDING |
+| R04 | Plans/records/backup | DEV-04/13/34/35/36, QA-05 | local alerts, archive validation, records and rollback | PENDING |
 | R05 | Native camera/silent/preflight | DEV-15–19, QA-03 | real native dimensions, supported modes, no OS bypass | PENDING |
-| R06 | Unlimited/foreground/lifecycle | DEV-20/24/25/38, QA-04 | no arbitrary cap, safe stop and recovery, actual device | PENDING |
-| R07 | Bounded precision/storage/export | DEV-21–24/32/33/35, QA-03/04 | bounded scratch, no Photos intermediates, atomic checkpoints, true dimensions | PENDING |
+| R06 | Unlimited/foreground/lifecycle | DEV-04/20/24/25/38, QA-04 | no arbitrary cap, safe stop and recovery, actual device | PENDING |
+| R07 | Bounded precision/storage/export | DEV-04/21–24/32/33/35, QA-03/04 | bounded scratch, no Photos intermediates, atomic checkpoints, true dimensions | PENDING |
 | R08 | Modes/processing/solver | DEV-26–33, DATA-08, QA-03/04 | real/synthetic tests, provenance, distinguish expected/detected | PENDING |
 | R09 | 33+ locales/accessible/red | DEV-03/37, DATA-06/07, QA-01/05 | verified language coverage, offline/RTL/accessibility | PENDING |
 | R10 | Free/banner/¥500/restore/privacy | DEV-39, QA-05, RELEASE-02 | no overlap, no ads in protected routes/owned/unknown, verified IAP | PENDING |
@@ -88,3 +88,15 @@ See [DEV-02 verification](DEV-02_VERIFICATION.md).
 | F03-02 | R02–R04, R07–R09 | Display-only quantities and time/coordinate formatting, stable object IDs and alias interface. DEV-04/08 and DATA-01–08 retain persistence, licensed data, indexes and scientific proof. |
 | F03-03 | R05, R06, R10 | Existing camera, work protection and fail-closed banner policy are covered by regression. DEV-15 through DEV-25, DEV-38/39 and QA-03–05 retain hardware, capture, and StoreKit/ads gates. |
 | F03-04 | R09, R11 | Manifest, five installed shell tables and draft coverage, signed-off-language admission rules and CI audit. DATA-06/07 and QA-02/05 retain full linguistic/scientific review. RELEASE-01–03 retain listing and archive verification. |
+
+## DEV-04 storage traceability
+
+| Acceptance ID | Requirements | Evidence and continued ownership |
+|---|---|---|
+| F04-01 | R02, R03, R09 | Read-only catalog schema, verified crosswalks, bounded B-tree pages, locale separation and fallback. DEV-05–12, DATA-01–07 and QA-02 retain engine, licensed data, search and review. |
+| F04-02 | R04, R10, R11 | Separate private user DB, safe position/notes binding, exclusive ownership, migrations and verified snapshots. DEV-13/34–36 and QA-05 retain record/planner/backup UI and integrated acceptance. |
+| F04-03 | R05, R06, R07, R08 | Explicit dimensions, file policies, checksum and reconciled publication, measured usage and v1 A/B session recovery. DEV-15–33/35 and QA-03/04 retain actual camera modes, RGB/GPU, disk-full safe stop, capture recovery, lifecycle and final export. |
+| F04-04 | R01, R09, R10 | Five tabs, design, navigation, RTL, localization and advertisements remain under the prior app and regression contracts. DEV-37/39 and QA-01/05 retain product accessibility and commerce acceptance. |
+| F04-05 | R11 | System SQLite, isolated synthetic data, CI checks and exact-minimum-runtime work tracked in DEV-04 verification. DEV-15 and QA-05 retain H00-11 hardware and integrated release acceptance. H00-01–12 and all 62 stages keep their gates. |
+
+[DEV-04 evidence and limitations](DEV-04_VERIFICATION.md)

@@ -86,6 +86,15 @@ extension UserStorage {
         }.first
     }
 
+    public func setCaptureOutput(_ dimensions: ImageDimensions, for id: StorageID, fingerprint: String) throws {
+        guard let session = try captureSession(id), session.settingsFingerprint == fingerprint,
+              session.state == .active, session.output == nil || session.output == dimensions else {
+            throw StorageError.invalidInput
+        }
+        try database.execute("UPDATE capture_session SET output_width=?,output_height=? WHERE id=?",
+                             [.integer(Int64(dimensions.width)), .integer(Int64(dimensions.height)), .text(id.value)])
+    }
+
     public func recordedCheckpoint(_ id: StorageID) throws -> CaptureCheckpointReference? {
         try database.query("SELECT generation,frame_count,checkpoint_utc FROM capture_session WHERE id=?",
                            [.text(id.value)]) { row -> CaptureCheckpointReference? in
@@ -112,17 +121,18 @@ extension UserStorage {
                 throw StorageError.invalidInput
             }
             let (store, folder) = try checkpointStore(session, create: true)
+            let generation: CaptureCheckpointReference.Generation
             do {
-                try store.save(stack)
+                generation = try store.saveGeneration(stack)
             } catch CheckpointError.staleGeneration {
                 // A prior call may have published and been interrupted before the metadata update.
-                guard let existing = try store.restore(), existing.acceptedFrames == stack.acceptedFrames,
-                      existing.sums == stack.sums else { throw StorageError.recoveryRequired }
+                guard let existing = try store.restoreGeneration(), existing.stack.acceptedFrames == stack.acceptedFrames,
+                      existing.stack.sums == stack.sums else { throw StorageError.recoveryRequired }
+                generation = existing.slot
             } catch is CheckpointError {
                 throw StorageError.recoveryRequired
             }
             try folder.synchronize()
-            guard let generation = try store.latestSlot() else { throw StorageError.recoveryRequired }
             try fault(.afterPublish)
             try database.transaction {
                 try database.execute("""
@@ -145,8 +155,8 @@ extension UserStorage {
         return try sanitizedFileIO {
             do {
                 let (store, _) = try checkpointStore(session, create: false)
-                guard let stack = try store.restore(), let generation = try store.latestSlot() else { return nil }
-                return RecoveredCapture(stack: stack, generation: generation,
+                guard let checkpoint = try store.restoreGeneration() else { return nil }
+                return RecoveredCapture(stack: checkpoint.stack, generation: checkpoint.slot,
                                         recordedCheckpoint: try recordedCheckpoint(id))
             } catch StorageError.missing {
                 guard try recordedCheckpoint(id) == nil else { throw StorageError.recoveryRequired }

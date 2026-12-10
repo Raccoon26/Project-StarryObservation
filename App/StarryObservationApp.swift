@@ -353,9 +353,11 @@ private struct StorageSmokeView: View {
         let keys: Set<URLResourceKey> = [.isExcludedFromBackupKey]
         let recoveryIsLocal = try recovery.resourceValues(forKeys: keys).isExcludedFromBackup == true
         let preservedIsBackedUp = try preserved.resourceValues(forKeys: keys).isExcludedFromBackup == false
+        let published = preserved.appendingPathComponent(id.value + ".payload")
+        let fileIsBackedUp = try published.resourceValues(forKeys: keys).isExcludedFromBackup == false
         let protection = try manager.attributesOfItem(atPath: recovery.path)[.protectionKey] as? String
         guard report.quarantined == 0, report.missing == 0, saved == observation, bytes == payload,
-              schema == 3, recoveryIsLocal, preservedIsBackedUp,
+              schema == 3, recoveryIsLocal, preservedIsBackedUp, fileIsBackedUp,
               protection == FileProtectionType.completeUntilFirstUserAuthentication.rawValue else { throw StorageError.corrupt }
         if phase == .read { try manager.removeItem(at: root) }
         let capabilities = try SQLiteCapabilities.probe()

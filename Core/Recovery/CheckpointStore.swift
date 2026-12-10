@@ -36,6 +36,10 @@ public struct CheckpointStore: Sendable {
     }
 
     public func save(_ stack: LinearStack) throws {
+        _ = try saveGeneration(stack)
+    }
+
+    func saveGeneration(_ stack: LinearStack) throws -> CaptureCheckpointReference.Generation {
         guard stack.dimensions == dimensions else { throw CheckpointError.invalidDimensions }
         guard stack.acceptedFrames > 0 else { throw CheckpointError.emptyStack }
         let newest = try validGenerations().first
@@ -84,16 +88,17 @@ public struct CheckpointStore: Sendable {
             let code = errno
             throw NSError(domain: NSPOSIXErrorDomain, code: Int(code))
         }
+        return target == choices[0] ? .a : .b
     }
 
     public func restore() throws -> LinearStack? {
-        guard let newest = try validGenerations().first else { return nil }
-        return try read(newest.url, loadPixels: true).stack
+        try restoreGeneration()?.stack
     }
 
-    func latestSlot() throws -> CaptureCheckpointReference.Generation? {
+    func restoreGeneration() throws -> (stack: LinearStack, slot: CaptureCheckpointReference.Generation)? {
         guard let newest = try validGenerations().first else { return nil }
-        return newest.url == slots[0] ? .a : .b
+        guard let stack = try read(newest.url, loadPixels: true).stack else { throw CheckpointError.noValidGeneration }
+        return (stack, newest.url == slots[0] ? .a : .b)
     }
 
     private func validGenerations() throws -> [(url: URL, count: UInt64)] {
