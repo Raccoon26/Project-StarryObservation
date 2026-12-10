@@ -144,7 +144,7 @@ public actor CatalogDatabase {
     }
 
     public func identity(_ identifier: CatalogDesignation) throws -> CatalogIdentity {
-        try db.query(Self.identityQuery, [.text(identifier.namespace), .text(identifier.normalized)]) { row in
+        try db.query(Self.identityQuery, [.text(identifier.namespace), .text(identifier.normalized)]) { row -> CatalogIdentity in
             if row[0].string == "ambiguous" { return .ambiguous }
             guard row[0].string == "resolved", let id = row[1].string.flatMap(NavigationID.init),
                   row[2].string == "verified" else { throw StorageError.corrupt }
