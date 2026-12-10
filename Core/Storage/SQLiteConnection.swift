@@ -109,6 +109,8 @@ final class SQLiteConnection {
         handle = db
         do {
             try check(sqlite3_busy_timeout(db, busyMilliseconds))
+            // The database stores metadata. Large payloads use managed files.
+            sqlite3_limit(db, SQLITE_LIMIT_LENGTH, 4 * 1024 * 1024)
             installProgressHandler(db)
             try executeScript("PRAGMA foreign_keys=ON; PRAGMA trusted_schema=OFF;")
             guard try scalarInt("PRAGMA foreign_keys") == 1 else { throw StorageError.unavailable }
@@ -199,7 +201,7 @@ final class SQLiteConnection {
     func verify(full: Bool = false) throws {
         let sql = full ? "PRAGMA integrity_check(1)" : "PRAGMA quick_check(1)"
         guard try query(sql, map: { $0[0].string }) == ["ok"],
-              try query("PRAGMA foreign_key_check", map: { _ in true }).isEmpty else {
+              try query("SELECT 1 FROM pragma_foreign_key_check LIMIT 1", map: { _ in true }).isEmpty else {
             throw StorageError.corrupt
         }
     }

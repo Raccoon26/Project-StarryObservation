@@ -39,6 +39,8 @@ checks = (
     (privacy.get("NSPrivacyTracking") is False, "unexpected privacy tracking declaration"),
     ("C617.1" in reasons.get("NSPrivacyAccessedAPICategoryFileTimestamp", []),
      "missing reason for private checkpoint metadata"),
+    ("E174.1" in reasons.get("NSPrivacyAccessedAPICategoryDiskSpace", []),
+     "missing reason for on-device write capacity check"),
     (not any(path.name in reference_names for path in app.rglob("*.png")),
      "design reference copied into release bundle"),
 )

@@ -181,6 +181,7 @@ extension UserStorage {
                                       .text(ManagedFile.State.pending.rawValue)])
             }
             try fault(.beforeStage)
+            guard try dir.availableBytes() >= expected.size else { throw StorageError.full }
             let fileHandle = try dir.createFile(staged)
             defer { try? fileHandle.close() }
             try payloadPolicy(staged, in: dir, excluded: true)
