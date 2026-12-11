@@ -143,6 +143,41 @@ public actor CatalogDatabase {
                      [.text(id.value)], map: Self.objectRow).first
     }
 
+    public func astrometry(_ id: NavigationID) throws -> CatalogAstrometry? {
+        let conventions = try db.query("""
+            SELECT DISTINCT method FROM field_provenance
+            WHERE object_id=? AND field='proper_motion_ra_mas_year' AND method IS NOT NULL
+            """, [.text(id.value)], map: { try $0[0].requiredText() })
+        return try db.query("""
+            SELECT o.kind,a.frame,a.epoch,a.ra_degrees,a.dec_degrees,a.proper_motion_ra_mas_year,
+                   a.proper_motion_dec_mas_year,a.parallax_mas,a.distance,a.distance_unit,
+                   a.distance_uncertainty,s.id,s.version
+            FROM object o JOIN astrometry a ON a.object_id=o.id JOIN source s ON s.id=o.source_id WHERE o.id=?
+            """, [.text(id.value)]) { row -> CatalogAstrometry in
+            guard let kind = row[0].string.flatMap(CatalogObjectKind.init(rawValue:)) else { throw StorageError.corrupt }
+            return CatalogAstrometry(id: id, kind: kind, frame: row[1].string, epoch: row[2].string,
+                rightAscensionDegrees: row[3].number, declinationDegrees: row[4].number,
+                motionRAMasPerYear: row[5].number, motionDecMasPerYear: row[6].number,
+                motionRAConvention: conventions.count == 1 ? conventions[0] : nil, parallaxMas: row[7].number,
+                distance: row[8].number, distanceUnit: row[9].string, distanceUncertainty: row[10].number,
+                sourceID: try row[11].requiredText(), sourceVersion: try row[12].requiredText())
+        }.first
+    }
+
+    public func movingModels(_ id: NavigationID) throws -> [CatalogMovingModel] {
+        try db.query("""
+            SELECT m.model,m.model_reference,m.frame,m.epoch,m.time_scale,m.valid_from_utc,m.valid_until_utc,s.id,s.version
+            FROM moving_model m JOIN source s ON s.id=m.source_id WHERE m.object_id=?
+            ORDER BY m.model,s.id
+            """, [.text(id.value)]) { row -> CatalogMovingModel in
+            CatalogMovingModel(id: id, model: try row[0].requiredText(), reference: try row[1].requiredText(),
+                frame: row[2].string, epoch: row[3].string, timeScale: row[4].string,
+                validFromUTC: row[5].number.map(Date.init(timeIntervalSince1970:)),
+                validUntilUTC: row[6].number.map(Date.init(timeIntervalSince1970:)),
+                sourceID: try row[7].requiredText(), sourceVersion: try row[8].requiredText())
+        }
+    }
+
     public func identity(_ identifier: CatalogDesignation) throws -> CatalogIdentity {
         try db.query(Self.identityQuery, [.text(identifier.namespace), .text(identifier.normalized)]) { row -> CatalogIdentity in
             if row[0].string == "ambiguous" { return .ambiguous }

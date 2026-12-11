@@ -1,5 +1,8 @@
 import SwiftUI
 import StarryCore
+#if DEBUG
+import Darwin
+#endif
 
 @main
 struct StarryObservationApp: App {
@@ -7,7 +10,9 @@ struct StarryObservationApp: App {
         WindowGroup {
             #if DEBUG
             let arguments = ProcessInfo.processInfo.arguments
-            if let fixtureIndex = arguments.firstIndex(of: "--dev04-storage-smoke"),
+            if arguments.contains("--dev05-astronomy-diagnostic") {
+                AstronomyDiagnosticView()
+            } else if let fixtureIndex = arguments.firstIndex(of: "--dev04-storage-smoke"),
                arguments.count > fixtureIndex + 2,
                let id = StorageID(arguments[fixtureIndex + 1]),
                let phase = StorageSmokePhase(rawValue: arguments[fixtureIndex + 2]) {
@@ -367,6 +372,92 @@ private struct StorageSmokeView: View {
         if phase == .read { try manager.removeItem(at: root) }
         let capabilities = try SQLiteCapabilities.probe()
         return "DEV04 storage \(phase.rawValue) PASS sqlite=\(capabilities.version) fts5=\(capabilities.fts5)"
+    }
+}
+#endif
+
+#if DEBUG
+private struct AstronomyDiagnosticView: View {
+    @State private var summary = "Calculating DEV05 reference"
+    @State private var details: [String] = []
+    @State private var detail = "Moon"
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Astronomy diagnostic").font(.headline)
+                Text(summary).accessibilityIdentifier("dev05.astronomy.report")
+                Button(detail == "Moon" ? "Show Sun" : "Show Moon") {
+                    detail = detail == "Moon" ? "Sun" : "Moon"
+                }
+                .accessibilityIdentifier("dev05.astronomy.switch")
+                ForEach(details.filter { !$0.hasPrefix(detail == "Moon" ? "Sun " : "Moon ") }, id: \.self) {
+                    Text($0).font(.body.monospacedDigit())
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+        }
+        .task {
+            do {
+                let result = try await Task.detached(priority: .userInitiated) { try Self.exercise() }.value
+                summary = result.summary
+                details = result.details
+                print(result.summary)
+            } catch {
+                summary = "DEV05 astronomy FAIL"
+                print(summary)
+            }
+        }
+    }
+
+    private nonisolated static func exercise() throws -> (summary: String, details: [String]) {
+        let time = try AstronomyTime.utc(year: 2026, month: 12, day: 12)
+        let observer = try ObserverLocation(latitudeDegrees: 35.6895, longitudeDegrees: 139.6917,
+                                            ellipsoidalHeightMeters: 40, source: .fixture)
+        let bodies = try OfflineAstronomy.solarSystem(at: time, observer: observer, refraction: .standardAtmosphere)
+        let sun = bodies.first { $0.body == .sun }
+        let moon = bodies.first { $0.body == .moon }
+        let sunReference = try HorizonDirection(altitudeDegrees: 20.787193365, azimuthDegrees: 142.046872802)
+        let moonReference = try HorizonDirection(altitudeDegrees: -2.808490509, azimuthDegrees: 118.686832646)
+        guard bodies.count == 10, let sun, let moon,
+              let sunError = sun.airlessHorizon?.separationDegrees(from: sunReference), sunError * 3600 <= 60,
+              let moonError = moon.airlessHorizon?.separationDegrees(from: moonReference), moonError * 3600 <= 60
+        else { throw AstronomyError.invalidCoordinates }
+        let clock = ContinuousClock()
+        let track = try StellarObservation(time: time, observer: observer)
+        let star = try StellarAstrometry(id: NavigationID("synthetic:benchmark")!, icrs: moon.equatorOfDate,
+                                         epochJulianYearTT: 2000, provenance: "Debug synthetic workload")
+        let start = clock.now
+        var count = 0
+        for _ in 0..<5 {
+            try track.forEachPosition(in: repeatElement(star, count: 133_000)) { _ in count += 1 }
+        }
+        let timing = start.duration(to: clock.now).components
+        let milliseconds = Double(timing.seconds) * 1000 + Double(timing.attoseconds) / 1e15
+        guard count == 665_000 else { throw AstronomyError.invalidCoordinates }
+        var usage = rusage()
+        getrusage(RUSAGE_SELF, &usage)
+        let summary = "DEV05 astronomy PASS bodies=10 streamed=\(count) ms=\(Int(milliseconds)) peakRSS=\(usage.ru_maxrss)"
+        let sunset = try OfflineAstronomy.event(.riseSet(.setting), for: .sun, from: time,
+                                                until: time.instant.addingTimeInterval(86_400), observer: observer)
+        let sunsetUTC: String
+        if case .found(let instant) = sunset { sunsetUTC = ObservationDisplay.utc(instant) } else { sunsetUTC = "unavailable" }
+        func displayAngle(_ degrees: Double?) -> String {
+            degrees.map { String(format: "%.5f°", $0) } ?? "undefined"
+        }
+        let details = [
+            "Tokyo reference, \(ObservationDisplay.utc(time.instant))",
+            "Sun RA \(sun.equatorOfDate.rightAscensionDegrees)° Dec \(sun.equatorOfDate.declinationDegrees)°",
+            "Sun az \(displayAngle(sun.airlessHorizon?.azimuthDegrees)) altitude \(displayAngle(sun.airlessHorizon?.altitudeDegrees))",
+            "Sun standard apparent altitude \(sun.refractedAltitudeDegrees.map { String($0) } ?? "unavailable")",
+            "Moon RA \(moon.equatorOfDate.rightAscensionDegrees)° Dec \(moon.equatorOfDate.declinationDegrees)°",
+            "Moon az \(displayAngle(moon.airlessHorizon?.azimuthDegrees)) altitude \(displayAngle(moon.airlessHorizon?.altitudeDegrees))",
+            "Moon standard apparent altitude \(moon.refractedAltitudeDegrees.map { String($0) } ?? "unavailable")",
+            "Next standard sunset \(sunsetUTC)",
+            AstronomyAccuracyMetadata.modelVersion
+        ]
+        return (summary, details)
     }
 }
 #endif

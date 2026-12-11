@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 if [ "${1:-}" != "--swift-only" ]; then
     python3 scripts/audit_design.py
     python3 scripts/audit_gates.py
+    python3 scripts/audit_astronomy.py
     python3 scripts/check_storage_interruption.py
     python3 scripts/audit_localization.py
     python3 -B -m unittest discover -s Tests/LocalizationAudit

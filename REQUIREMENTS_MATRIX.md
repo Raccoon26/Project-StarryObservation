@@ -100,3 +100,12 @@ See [DEV-02 verification](DEV-02_VERIFICATION.md).
 | F04-05 | R11 | System SQLite, isolated synthetic data, CI checks and exact-minimum-runtime work tracked in DEV-04 verification. DEV-15 and QA-05 retain H00-11 hardware and integrated release acceptance. H00-01–12 and all 62 stages keep their gates. |
 
 [DEV-04 evidence and limitations](DEV-04_VERIFICATION.md)
+
+## DEV-05 astronomy traceability
+
+| Acceptance ID | Requirements | Evidence and continued ownership |
+|---|---|---|
+| F05-01 | R02, R03, R04 | Offline solar-system and stellar coordinates, explicit time scales and bounded events. Independent JPL/USNO/ERFA tests and model scope in DEV-05 evidence. DEV-06/07/09–11/13 and QA-02 retain their integrations. |
+| F05-02 | R03, R09, R11 | Catalog v1 sciences and different display locales stay independent. DATA-01–08 retain licensed imports, operational orbit freshness and scientific text review. |
+| F05-03 | R01, R05–R08, R10 | Sun geometry keeps safety and detection concepts separate. The original navigation, capture, recovery and monetization regressions remain. Production UI, sensor direction, camera, RGB, AR and solver gates remain assigned. |
+| F05-04 | R11 | Pinned MIT C sources, test-only public reference numbers, Linux/macOS/current and exact iOS verification. H00-01–12 keep their responsible product owners. |
