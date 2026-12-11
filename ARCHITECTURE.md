@@ -5,7 +5,7 @@ Status: native SwiftUI foundation adopted in DEV-00R. DEV-02R sets the iPhone ap
 |---|---|---|
 | App/UI | routes, state, accessibility, localization, design system | SwiftUI, system controls |
 | Domain | catalog models, planning, observation, capture sessions, capabilities, entitlement policy | Swift value types, protocols, structured concurrency |
-| Astronomy | time scales, frames, ephemeris, alt/az, rise/set, FOV | audited Astronomy Engine C or equivalent; reference comparison |
+| Astronomy | time scales, frames, ephemeris, alt/az, rise/set, FOV | pinned Astronomy Engine C, portable Swift transforms and independent references |
 | Sensor/AR | location, orientation, calibration, manual fallback, projection | CoreLocation, CoreMotion, AVFoundation |
 | Catalog | Read-only versioned catalog, per-locale aliases, verified designations | System SQLite and portable B-tree indexes |
 | Imaging | capabilities, capture, bounded pipeline, stacking, solver, editor | AVFoundation, Metal/Accelerate, ImageIO, AVAssetWriter, portable math |
@@ -33,7 +33,7 @@ The checked-in `StarryObservation.xcodeproj` builds an iPhone-first SwiftUI shel
 |---|---|
 | App, DesignSystem | `App/StarryObservationApp.swift` supplies five native tabs, a Home settings entry and token-derived colors. Reusable tokens/components and state restoration are DEV-01/02. App → Core. |
 | Localization | `App/Localization` loads installed tables once. StarryCore owns the locale registry, deterministic fallback, safe count messages, display formatting and stable alias interface. [DEV-03 localization architecture](LOCALIZATION_ARCHITECTURE.md) links catalog and scientific review work. |
-| Astronomy | `Core/Astronomy` holds geometry independent of camera/sensors. DEV-05 adds a versioned ephemeris interface and test fixtures. |
+| Astronomy | `Core/Astronomy` holds geometry independent of camera/sensors. DEV-05 implements an offline ephemeris, typed times and frames, and prepared stellar transforms. [Astronomy architecture](ASTRONOMY_ARCHITECTURE.md) |
 | Catalog, Observation | DEV-04/08/12–14/34–36. SQLite schemas, stable IDs and local notifications remain independent of UI. Production catalog imports depend on DATA-01–08. |
 | SkyMap, Sensors, AR | DEV-06/07/09–11. Shared math/sky domain inputs flow into a native renderer and replaceable device pose/preview adapter. AR does not mutate computed or observed evidence. |
 | Camera, CaptureSession | `Core/Camera`, `Core/CaptureSession` hold camera-independent capability facts and duration semantics. `App/CameraProbe.swift` is a Debug-only serial AVFoundation diagnostic. DEV-15–20/25 owns device negotiation, session actor and runtime state machine. |

@@ -1,0 +1,24 @@
+{
+  "repository": "https://github.com/cosinekitty/astronomy",
+  "version": "2.1.19",
+  "commit": "61dc07020aaa6885d2c7f688a4d82beaf6edb9ef",
+  "license": "MIT",
+  "modifications": [],
+  "files": [
+    {
+      "path": "Vendor/AstronomyEngine/astronomy.c",
+      "upstream": "source/c/astronomy.c",
+      "sha256": "388920479d819713963ffd0f8ab0677944f66c6c94239ceddddd3b0d5d064432"
+    },
+    {
+      "path": "Vendor/AstronomyEngine/include/astronomy.h",
+      "upstream": "source/c/astronomy.h",
+      "sha256": "83a31011957c2b87e22f0828820f370f1a495aa4d51357bb57d714cde839dc00"
+    },
+    {
+      "path": "Core/Notices/AstronomyEngine-LICENSE.txt",
+      "upstream": "LICENSE",
+      "sha256": "690dd98cb13ba4db77c6327deea852a816892bb9debbad5943405c66972f8023"
+    }
+  ]
+}

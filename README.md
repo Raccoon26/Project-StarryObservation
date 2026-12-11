@@ -32,3 +32,9 @@ The app starts in Japanese. In Settings, open Display Language to search and swi
 ### Local storage
 
 DEV-04 introduces the read-only [catalog and independent user database](DATABASE_ARCHITECTURE.md), [catalog and user schemas](DATABASE_SCHEMA.md), [private files](FILE_STORAGE_ARCHITECTURE.md), and [migration and rollback](DATA_MIGRATION_POLICY.md). A portable Linux swift build uses the system `libsqlite3-dev` package. Use `python3 scripts/benchmark_storage.py small` for the small synthetic scenario, or select `sparse33` or `dense50` for the target object scale. Scratch databases are created outside the checkout. [DEV-04 verification](DEV-04_VERIFICATION.md)
+
+### Offline astronomy
+
+The C-backed engine computes solar-system positions, stellar directions and bounded events without external downloads. [Architecture](ASTRONOMY_ARCHITECTURE.md) · [Independent accuracy](EPHEMERIS_VALIDATION.md) · [DEV-05 verification](DEV-05_VERIFICATION.md)
+
+Debug launch argument `--dev05-astronomy-diagnostic` shows a public Tokyo reference and streams a synthetic workload away from the UI. For repeatable host timing run `swift run -c release --scratch-path /tmp/starry-astronomy-build AstronomyBenchmark`.

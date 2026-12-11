@@ -2,6 +2,26 @@ import XCTest
 
 final class ShellTests: XCTestCase {
     @MainActor
+    func testDEV05AstronomyRunsOfflineInDebugDiagnostic() {
+        let app = newApp()
+        app.launchArguments = ["--dev05-astronomy-diagnostic"]
+        app.launch()
+        let report = app.staticTexts["dev05.astronomy.report"]
+        XCTAssertTrue(report.waitForExistence(timeout: 10))
+        let predicate = NSPredicate(format: "label BEGINSWITH %@", "DEV05 astronomy PASS bodies=10 streamed=665000")
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: report)],
+                                      timeout: 20), .completed, report.label)
+        let switchBody = app.buttons["dev05.astronomy.switch"]
+        XCTAssertEqual(switchBody.label, "Show Sun")
+        switchBody.tap()
+        XCTAssertEqual(switchBody.label, "Show Moon")
+        let evidence = XCTAttachment(string: report.label)
+        evidence.name = "DEV05 astronomy evidence"
+        evidence.lifetime = .keepAlways
+        add(evidence)
+    }
+
+    @MainActor
     func testDEV04PrivateStoragePersistsAndReopens() {
         let app = newApp()
         let id = UUID().uuidString.lowercased()

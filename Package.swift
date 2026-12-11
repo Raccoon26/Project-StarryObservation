@@ -8,9 +8,13 @@ let package = Package(
     targets: [
         .systemLibrary(name: "CSQLite", path: "System/CSQLite",
                        providers: [.apt(["libsqlite3-dev"])]),
-        .target(name: "StarryCore", dependencies: ["CSQLite"], path: "Core",
-                resources: [.copy("Storage/SQL")]),
+        .target(name: "CAstronomyEngine", path: "Vendor/AstronomyEngine", exclude: ["UPSTREAM.json"],
+                publicHeadersPath: "include"),
+        .target(name: "StarryCore", dependencies: ["CSQLite", "CAstronomyEngine"], path: "Core",
+                resources: [.copy("Storage/SQL"), .copy("Notices")]),
         .executableTarget(name: "SyntheticStack", dependencies: ["StarryCore"], path: "Tools/SyntheticStack"),
-        .testTarget(name: "StarryCoreTests", dependencies: ["StarryCore"], path: "Tests/Core")
+        .executableTarget(name: "AstronomyBenchmark", dependencies: ["StarryCore"], path: "Tools/AstronomyBenchmark"),
+        .testTarget(name: "StarryCoreTests", dependencies: ["StarryCore"], path: "Tests/Core",
+                    resources: [.copy("Fixtures/DEV05")])
     ]
 )

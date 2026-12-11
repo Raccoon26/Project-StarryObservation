@@ -22,3 +22,5 @@ DATA-01–08 must deliver a stand-alone, cleanly closed SQLite file with `journa
 A future update path can stage a verified immutable version alongside the currently active file and atomically publish a small active-version pointer after validating the new reader. Pin the selected version for each connection and retain the previous version while readers use it or until rollback is no longer needed. The bundled catalog can be read in place. User observations retain their stable object IDs and optional recorded labels across catalog changes. No production catalog, download job or activation UI ships with DEV-04.
 
 See [schema](DATABASE_SCHEMA.md), [migration policy](DATA_MIGRATION_POLICY.md) and [verification](DEV-04_VERIFICATION.md).
+
+The DEV-05 catalog adapter reads the v1 astrometry tables, source versions and field provenance without changing the user schema. It distinguishes unsupported frames, incomplete measurements and orbital model validity. [Astronomical coordinate and catalog convention](ASTRONOMY_COORDINATE_SYSTEMS.md)
