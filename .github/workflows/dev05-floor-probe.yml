@@ -1,9 +1,8 @@
 name: DEV-05 exact iOS 18.0
 
 on:
-  push:
-    branches: [dev/dev-05-astronomy-engine]
-    paths-ignore: ['**.md']
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
@@ -15,6 +14,7 @@ concurrency:
 jobs:
   floor:
     name: ARM iOS 18.0 astronomy and shell
+    if: github.head_ref == 'dev/dev-05-astronomy-engine'
     runs-on: macos-15
     timeout-minutes: 65
     env:
