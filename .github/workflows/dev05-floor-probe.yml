@@ -1,8 +1,10 @@
 name: DEV-05 exact iOS 18.0
 
 on:
-  pull_request:
-    branches: [main]
+  push:
+    branches: [dev/dev-05-astronomy-engine]
+    paths-ignore:
+      - '**.md'
 
 permissions:
   contents: read
@@ -14,13 +16,10 @@ concurrency:
 jobs:
   floor:
     name: ARM iOS 18.0 astronomy and shell
-    if: github.head_ref == 'dev/dev-05-astronomy-engine'
     runs-on: macos-15
     timeout-minutes: 65
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
-      STARRY_IOS_RUNTIME_VERSION: "18.0"
-      STARRY_IOS_EVIDENCE: ${{ runner.temp }}/dev05-floor
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Compile portable tests and both configurations
@@ -28,10 +27,10 @@ jobs:
           sh scripts/check-foundation.sh
           xcodebuild -project StarryObservation.xcodeproj -scheme StarryObservation \
             -configuration Release -destination 'generic/platform=iOS' \
-            -derivedDataPath "$STARRY_IOS_EVIDENCE/device" CODE_SIGNING_ALLOWED=NO -quiet build
+            -derivedDataPath "$RUNNER_TEMP/dev05-floor/device" CODE_SIGNING_ALLOWED=NO -quiet build
           xcodebuild -project StarryObservation.xcodeproj -scheme StarryObservation \
             -configuration Debug -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$STARRY_IOS_EVIDENCE/simulator" CODE_SIGNING_ALLOWED=NO -quiet build
+            -derivedDataPath "$RUNNER_TEMP/dev05-floor/simulator" CODE_SIGNING_ALLOWED=NO -quiet build
       - name: Install and boot official iOS 18.0 build 22A3351
         run: |
           uname -m
@@ -49,4 +48,7 @@ jobs:
           xcrun simctl boot "$dev"
           xcrun simctl bootstatus "$dev" -b
       - name: Verify Release and exact-floor astronomy UI
+        env:
+          STARRY_IOS_RUNTIME_VERSION: "18.0"
+          STARRY_IOS_EVIDENCE: ${{ runner.temp }}/dev05-floor
         run: sh scripts/check-ios.sh
