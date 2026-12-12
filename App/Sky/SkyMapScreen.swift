@@ -329,7 +329,11 @@ struct SkyMapScreen: View {
     private func panning(width: Double, height: Double) -> some Gesture {
         DragGesture(minimumDistance: 10)
             .onChanged { value in
-                guard width > 0, height > 0 else { return }
+                let inset = 8.0
+                let start = value.startLocation
+                guard width > 2 * inset, height > 2 * inset,
+                      (inset...(width - inset)).contains(start.x),
+                      (inset...(height - inset)).contains(start.y) else { return }
                 if dragOrigin == nil {
                     let pointing = tracked?.pointing
                     dragOrigin = (try? ManualOrientation(azimuthDegrees: pointing?.azimuthDegrees ?? manual.azimuthDegrees,

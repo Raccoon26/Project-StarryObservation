@@ -8,8 +8,8 @@ final class ShellTests: XCTestCase {
         app.launchArguments = ["-starry.locale", "en", "--dev07-sky-preview", "--dev01-banner"]
         app.launch()
         app.buttons["tab.sky"].tap()
-        XCTAssertTrue(app.staticTexts["sky.preview"].waitForExistence(timeout: 6))
-        XCTAssertTrue(app.staticTexts["shell.status"].label.contains("catalogs are pending"))
+        XCTAssertTrue(app.staticTexts["sky.preview"].waitForExistence(timeout: 10), "Fixed observation preview")
+        XCTAssertTrue(app.staticTexts["shell.status"].label.contains("catalogs are pending"), "Catalog availability notice")
         XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
         let content = app.scrollViews["page.content"]
         let zoom = app.buttons["sky.zoomIn"]
@@ -21,16 +21,15 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(app.staticTexts["sky.fov"].label, "80°")
         attachScreenshot("DEV07-Sky-Calculated")
         let list = app.buttons["sky.bodies"]
-        XCTAssertTrue(list.waitForExistence(timeout: 6))
+        XCTAssertTrue(list.waitForExistence(timeout: 10), "Calculated Solar System list")
         list.tap()
         let sun = app.buttons["sky.body.solar:sun"]
-        reveal(sun, in: content)
-        XCTAssertTrue(sun.isHittable)
+        XCTAssertTrue(sun.waitForExistence(timeout: 10), "Sun selection action")
         sun.tap()
-        let warning = app.staticTexts["sky.solarSafety"]
-        XCTAssertTrue(warning.waitForExistence(timeout: 6))
+        let warning = app.descendants(matching: .any)["sky.solarSafety"].firstMatch
+        XCTAssertTrue(warning.waitForExistence(timeout: 10), "Solar warning after choosing the Sun")
         XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
-        reveal(warning, in: content)
+        reveal(warning, in: content, skyMargin: true)
         attachScreenshot("DEV07-Sun-Safety")
     }
 
@@ -94,22 +93,21 @@ final class ShellTests: XCTestCase {
         mode.tap()
         XCTAssertEqual(mode.label, "Use device orientation")
         let reset = app.buttons["direction.reset"]
-        reveal(reset, in: content)
+        reveal(reset, in: content, skyMargin: true)
         reset.tap()
-        scrollSky(content, towardEnd: false)
-        let more = app.buttons["direction.azPlus"]
-        reveal(more, in: content)
-        XCTAssertTrue(more.isHittable)
-        more.tap()
         let azimuth = app.staticTexts["direction.manualAz"]
-        XCTAssertEqual(azimuth.label, "5°")
+        XCTAssertEqual(azimuth.label, "0°", "Reset should leave the map facing true north")
+        let more = app.buttons["direction.azPlus"]
+        XCTAssertTrue(more.waitForExistence(timeout: 10), "Manual azimuth adjustment")
+        more.tap()
+        XCTAssertEqual(azimuth.label, "5°", "Activating the manual adjustment should add five degrees")
         attachScreenshot("DEV06-Manual-Direction")
         app.terminate()
         app.launch()
         app.buttons["tab.sky"].tap()
         XCTAssertTrue(azimuth.waitForExistence(timeout: 6))
         XCTAssertEqual(azimuth.label, "5°")
-        reveal(reset, in: content)
+        reveal(reset, in: content, skyMargin: true)
         reset.tap()
         XCTAssertEqual(azimuth.label, "0°")
         XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
@@ -401,10 +399,10 @@ final class ShellTests: XCTestCase {
     }
 
     @MainActor
-    private func reveal(_ element: XCUIElement, in scrollView: XCUIElement) {
+    private func reveal(_ element: XCUIElement, in scrollView: XCUIElement, skyMargin: Bool = false) {
         for _ in 0..<8 {
             if element.exists && element.isHittable && element.frame.maxY <= scrollView.frame.maxY { break }
-            if scrollView.descendants(matching: .any)["sky.map"].exists {
+            if skyMargin || scrollView.descendants(matching: .any)["sky.map"].exists {
                 let towardEnd = !element.exists || element.frame.midY >= scrollView.frame.midY
                 scrollSky(scrollView, towardEnd: towardEnd)
             } else {

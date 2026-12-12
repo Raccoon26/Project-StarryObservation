@@ -121,6 +121,26 @@ xcodebuild -project StarryObservation.xcodeproj -scheme StarryObservation \
     CODE_SIGNING_ALLOWED=NO -quiet test || test_status=$?
 if [ -f "$scratch/ui.xcresult/Info.plist" ]; then
     xcrun xcresulttool get test-results summary --path "$scratch/ui.xcresult" || true
+    if [ "$test_status" -ne 0 ] &&
+        xcrun xcresulttool get test-results tests --path "$scratch/ui.xcresult" > "$scratch/test-tree.json"; then
+        python3 - "$scratch/test-tree.json" <<'DETAILS'
+import json
+import sys
+
+def failures(nodes, test=""):
+    for node in nodes:
+        name = node.get("name", "")
+        kind = node.get("nodeType")
+        current = name if kind == "Test Case" else test
+        if kind == "Failure Message" and current:
+            line = node.get("sourceLocation", {}).get("lineNumber")
+            print(f"UI test {current} at line {line}: {name}")
+        failures(node.get("children", []), current)
+
+with open(sys.argv[1], encoding="utf-8") as tree:
+    failures(json.load(tree).get("testNodes", []))
+DETAILS
+    fi
     if xcrun xcresulttool export attachments --test-id 'ShellTests/testDEV05AstronomyRunsOfflineInDebugDiagnostic()' \
         --path "$scratch/ui.xcresult" --output-path "$scratch/astronomy-evidence" >/dev/null 2>&1; then
         python3 - "$scratch/astronomy-evidence" <<'ASTRO'
