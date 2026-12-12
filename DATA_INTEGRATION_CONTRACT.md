@@ -16,3 +16,7 @@ Production provider admission must verify license scope, source manifest, stable
 | DEV-38/QA-05 | Real-device performance, thermal and battery measurements and final catalog and UI regression. |
 
 The renderer's software gate and actual catalog-integration gate have separate evidence. None of these downstream obligations can be closed by a synthetic rendering benchmark. [DATA-01 direction and evidence](https://github.com/Raccoon26/Project-StarryObservation/pull/8) · [Existing SQLite schema](DATABASE_SCHEMA.md)
+
+## DEV-08 search acceptance
+
+`SQLiteCelestialSearch` reads the independently verified catalog and declares the categories present in its manifest. The distribution loader must validate rights, source records, database integrity, digest, reserved namespaces and complete reviewed alias keys before activation. No operating database ships in DEV-08. Preserve each verified object's stable ID across publications or supply an explicitly approved identity migration. Expose ambiguous claims without equating their candidates, and publish any optional trigram index only after proving parity with reviewed aliases. DATA-04 owns subtype and crosswalk validation, DATA-06/07 own translations and search aliases, and QA-02 verifies retrieval and scientific labels on the actual distributed bytes. [Index policy](SEARCH_INDEX_POLICY.md)

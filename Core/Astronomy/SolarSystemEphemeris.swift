@@ -143,6 +143,11 @@ public enum OfflineAstronomy {
         if body == .sun { return .solarTarget }
         let sun = try position(of: .sun, at: time, observer: observer)
         let target = try position(of: body, at: time, observer: observer)
+        return solarGeometry(target: target, sun: sun)
+    }
+
+    static func solarGeometry(target: ApparentBodyPosition, sun: ApparentBodyPosition) -> SolarGeometryStatus {
+        if target.body == .sun { return .solarTarget }
         return sun.equatorOfDate.separationDegrees(from: target.equatorOfDate) <= 15 ? .requiresSolarReview : .positionOnly
     }
 

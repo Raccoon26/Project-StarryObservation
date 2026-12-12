@@ -113,8 +113,9 @@ public struct CatalogManifest: Codable, Equatable, Sendable {
 /// Opens an immutable-by-policy catalog (e.g. a bundled file). Holding the old actor keeps its version
 /// readable while a caller activates a different, already validated file.
 public actor CatalogDatabase {
-    private let db: SQLiteConnection
-    private let registry: LocaleRegistry
+    let db: SQLiteConnection
+    let registry: LocaleRegistry
+    var cachedSearchTrigram: Bool?
     public static let schemaVersion = StorageSchema.catalogVersion
 
     public init(readOnly url: URL, registry: LocaleRegistry = .standard) throws {
@@ -261,7 +262,7 @@ public actor CatalogDatabase {
         }
     }
 
-    private static func prefixEnd(_ value: String) -> String? {
+    static func prefixEnd(_ value: String) -> String? {
         var scalars = Array(value.unicodeScalars)
         while let scalar = scalars.popLast() {
             let next = scalar.value == 0xd7ff ? 0xe000 : scalar.value + 1

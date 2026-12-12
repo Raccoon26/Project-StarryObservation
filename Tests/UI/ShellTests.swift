@@ -760,3 +760,121 @@ extension ShellTests {
         XCTAssertTrue(heading(title, in: app).waitForExistence(timeout: 8), title, file: file, line: line)
     }
 }
+
+extension ShellTests {
+    @MainActor
+    func testDEV08SearchMapBackAndFavoriteReopen() {
+        let app = newApp()
+        app.launchEnvironment["STARRY_SEARCH_TEST_KEY"] = UUID().uuidString
+        app.launchArguments = ["-starry.locale", "en", "--dev07-sky-preview", "--dev01-banner", "--dev02-offline"]
+        app.launch()
+        app.buttons["tab.sky"].tap()
+        app.buttons["search.open.skySearch"].tap()
+        let query = app.textFields["search.query"]
+        XCTAssertTrue(query.waitForExistence(timeout: 8))
+        query.tap()
+        query.typeText("Saturn\n")
+        let saturn = app.buttons["search.result.solar:saturn"]
+        XCTAssertTrue(saturn.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.descendants(matching: .any)["search.unavailable"].firstMatch.exists)
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        attachScreenshot("DEV08-Search-Offline")
+
+        let favorite = app.buttons["search.favorite.solar:saturn"]
+        favorite.tap()
+        let saved = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Saved"), object: favorite)
+        XCTAssertEqual(XCTWaiter.wait(for: [saved], timeout: 8), .completed)
+        saturn.tap()
+        let selection = app.descendants(matching: .any)["sky.selection"].firstMatch
+        XCTAssertTrue(selection.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.descendants(matching: .any)["sky.map"].firstMatch.exists)
+        XCTAssertTrue(app.buttons["search.favorite.solar:saturn"].label.hasPrefix("Remove from favorites"))
+        attachScreenshot("DEV08-Focused-Map")
+        app.buttons["page.back"].tap()
+        XCTAssertTrue(saturn.waitForExistence(timeout: 8))
+        XCTAssertEqual(query.value as? String, "Saturn")
+
+        app.terminate()
+        // A different app language must resolve the same stored ID.
+        app.launchArguments = ["-starry.locale", "ko", "--dev07-sky-preview"]
+        app.launch()
+        app.buttons["tab.encyclopedia"].tap()
+        app.buttons["search.open.favorites"].tap()
+        XCTAssertTrue(saturn.waitForExistence(timeout: 8))
+        XCTAssertTrue(saturn.label.contains("토성"))
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        attachScreenshot("DEV08-Favorites-Korean")
+        favorite.tap()
+        XCTAssertTrue(app.staticTexts["즐겨찾기가 비어 있습니다"].waitForExistence(timeout: 8))
+    }
+
+    @MainActor
+    func testDEV08NarrowAccessibilitySunAndMissingObserver() {
+        let app = newApp()
+        app.launchEnvironment["STARRY_SEARCH_TEST_KEY"] = UUID().uuidString
+        app.launchArguments = ["-starry.locale", "en", "-starry.design.theme", "nightRed",
+                               "-starry.design.gloves", "YES", "--dev01-banner", "--dev08-rtl",
+                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        app.buttons["tab.sky"].tap()
+        app.buttons["search.open.skySearch"].tap()
+        let query = app.textFields["search.query"]
+        XCTAssertTrue(query.waitForExistence(timeout: 8))
+        query.tap()
+        query.typeText("Sun\n")
+        let scroll = app.scrollViews["page.content"]
+        let sun = app.buttons["search.result.solar:sun"]
+        XCTAssertEqual(query.value as? String, "Sun")
+        // At XXXL on a compact screen SwiftUI materializes the row when it enters the viewport.
+        reveal(sun, in: scroll)
+        XCTAssertTrue(sun.waitForExistence(timeout: 8))
+        XCTAssertGreaterThanOrEqual(sun.frame.height, 56)
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        attachScreenshot("DEV08-Search-Night-RTL-XXXL")
+        sun.tap()
+        let warning = app.descendants(matching: .any)["search.sunWarning"].firstMatch
+        XCTAssertTrue(warning.waitForExistence(timeout: 8))
+        XCTAssertTrue(warning.label.contains("solar filter"))
+        reveal(warning, in: scroll, skyMargin: true)
+        attachScreenshot("DEV08-Solar-Warning")
+        XCTAssertTrue(app.staticTexts["sky.context"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["sky.selection"].firstMatch.exists)
+    }
+
+    @MainActor
+    func testDEV08FiltersResetAndStoreFailureKeepCommittedState() {
+        let app = newApp()
+        app.launchEnvironment["STARRY_SEARCH_TEST_KEY"] = UUID().uuidString
+        app.launchArguments = ["-starry.locale", "en", "-starry.design.theme", "powerSaving",
+                               "--dev08-favorite-error", "--dev01-banner"]
+        app.launch()
+        app.buttons["tab.encyclopedia"].tap()
+        app.buttons["search.open.catalogSearch"].tap()
+        let query = app.textFields["search.query"]
+        XCTAssertTrue(query.waitForExistence(timeout: 8))
+        let filter = app.buttons["search.category"]
+        filter.tap()
+        app.buttons["Solar System"].tap()
+        query.tap()
+        query.typeText("nonesuch\n")
+        XCTAssertTrue(app.descendants(matching: .any)["search.empty"].firstMatch.waitForExistence(timeout: 8))
+        XCTAssertFalse(app.descendants(matching: .any)["search.unavailable"].firstMatch.exists)
+        app.buttons["search.clear"].tap()
+        query.tap()
+        query.typeText("Mars\n")
+
+        let favorite = app.buttons["search.favorite.solar:mars"]
+        XCTAssertTrue(favorite.waitForExistence(timeout: 8))
+        favorite.tap()
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 8))
+        app.alerts.firstMatch.buttons.firstMatch.tap()
+        XCTAssertEqual(favorite.value as? String, "Not saved")
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        app.buttons["tab.sky"].tap()
+        app.buttons["tab.encyclopedia"].tap()
+        XCTAssertTrue(query.waitForExistence(timeout: 8))
+        XCTAssertEqual(query.value as? String, "Mars")
+        XCTAssertEqual(filter.value as? String, "Solar System")
+        attachScreenshot("DEV08-Catalog-Power-Saving")
+    }
+}

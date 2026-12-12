@@ -24,3 +24,7 @@ A future update path can stage a verified immutable version alongside the curren
 See [schema](DATABASE_SCHEMA.md), [migration policy](DATA_MIGRATION_POLICY.md) and [verification](DEV-04_VERIFICATION.md).
 
 The DEV-05 catalog adapter reads the v1 astrometry tables, source versions and field provenance without changing the user schema. It distinguishes unsupported frames, incomplete measurements and orbital model validity. [Astronomical coordinate and catalog convention](ASTRONOMY_COORDINATE_SYSTEMS.md)
+
+## DEV-08 consumers
+
+The read-only catalog actor supplies ranked names/designations, category browsing and object lookups to StarryCore search. Catalog v1 remains readable. Recent builders add a derived resolved-identifier index and may supply a validated FTS5 trigram projection. Favorites add keyset reads and an atomic toggle on the existing user v3 schema. [Search index](SEARCH_INDEX_POLICY.md) · [Favorite storage](FAVORITES_ARCHITECTURE.md)

@@ -50,7 +50,12 @@ public enum RouteKind: String, CaseIterable, Sendable {
     }
 
     /// These destinations have a production view that can be reached without a side effect.
-    public var availableInShell: Bool { self == .settings || self == .language || self == .planner || self == .tips }
+    public var availableInShell: Bool {
+        switch self {
+        case .settings, .language, .planner, .tips, .skySearch, .skyObject, .catalogSearch, .catalogObject, .favorites: true
+        default: false
+        }
+    }
 
     var settingsChild: Bool {
         switch self {

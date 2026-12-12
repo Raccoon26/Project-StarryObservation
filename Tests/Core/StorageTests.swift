@@ -594,3 +594,156 @@ extension StorageFileTests {
         await reopened.close()
     }
 }
+
+extension StorageTests {
+    @Test func searchReviewedAliasesAndClaimsWithStablePages() async throws {
+        let fixture = try StorageFixture()
+        defer { fixture.remove() }
+        let url = try fixture.seedCatalog()
+        let writer = try SQLiteConnection(path: url.path, mode: .readWrite)
+        try writer.executeScript("""
+            INSERT INTO identifier_claim VALUES
+              ('M','31','M31','fx:a','s','verified','synthetic crosswalk'),
+              ('NGC','224','NGC 224','fx:a','s','verified','synthetic crosswalk'),
+              ('IC','22a','IC 22A','fx:a','s','unresolved','synthetic collision'),
+              ('IC','22a','IC 22A','fx:b','s','unresolved','synthetic collision');
+            INSERT INTO identifier_resolution VALUES
+              ('M','31','resolved','fx:a','s','synthetic crosswalk'),
+              ('NGC','224','resolved','fx:a','s','synthetic crosswalk'),
+              ('IC','22a','ambiguous',NULL,NULL,'synthetic collision');
+            INSERT INTO alias VALUES ('en','fixture extended','fx:a','Fixture Extended','s','REVIEWED'),
+              ('en','a fixture','fx:a','A Fixture','s','REVIEWED');
+            """)
+        writer.close()
+        let db = try await CatalogDatabase.open(readOnly: url)
+        let p = try SQLiteCelestialSearch(database: db, manifest: searchManifest("original"))
+        #expect(throws: CelestialSearchError.invalidCatalog) { try CelestialSearchEngine(licensed: p) }
+        let engine = CelestialSearchEngine(fixture: p)
+
+        let q = try CelestialQuery("Ｆｉ́ｘｔｕｒｅ", locale: "ja")
+        let first = try await engine.search(q, limit: 1)
+        #expect(first.hits.map(\.id.value) == ["fx:a"])
+        #expect(first.hits.first?.match == .officialName)
+        #expect(first.hits.first?.name == "試験")
+        let cursor = try #require(first.next)
+        let second = try await engine.search(q, after: cursor, limit: 1)
+        #expect(second.hits.map(\.id.value) == ["fx:b"])
+        #expect(second.hits.first?.match == .alias)
+        #expect(second.next == nil)
+
+        let substring = try await engine.search(CelestialQuery("xtu", locale: "en"))
+        #expect(substring.hits.map(\.id.value) == ["fx:a", "fx:b"])
+        #expect(substring.hits.allSatisfy { $0.match == .substring })
+        let prefix = try await engine.search(CelestialQuery("fix", locale: "en"))
+        #expect(prefix.hits.map(\.id.value) == ["fx:a", "fx:b"])
+        #expect(prefix.hits.allSatisfy { $0.match == .prefix })
+
+        for text in ["M31", "Messier 31", "ＮＧＣ ０２２４", "fx:a"] {
+            let exact = try await engine.search(CelestialQuery(text, locale: "en"))
+            #expect(exact.hits.map(\.id.value) == ["fx:a"])
+            #expect(exact.hits.first?.match == .identifier)
+        }
+        let ambiguous = try await engine.search(CelestialQuery("IC 022A", locale: "en"))
+        #expect(ambiguous.identity == .ambiguous)
+        #expect(ambiguous.hits.map(\.id.value) == ["fx:a", "fx:b"])
+        #expect(try await engine.search(CelestialQuery("NGC 224A", locale: "en")).identity == .unknown)
+        #expect(try await engine.search(CelestialQuery("اِخْتِبَار", locale: "ar")).hits.isEmpty)
+        #expect(try await engine.search(CelestialQuery("name ' % _ ; --", locale: "en")).hits.isEmpty)
+
+        let changed = try SQLiteCelestialSearch(database: db, manifest: searchManifest("changed"))
+        await #expect(throws: CelestialSearchError.invalidCursor) {
+            try await CelestialSearchEngine(fixture: changed).search(q, after: cursor)
+        }
+        await #expect(throws: CelestialSearchError.invalidCursor) {
+            try await engine.search(CelestialQuery("fixture", locale: "en"), after: cursor)
+        }
+        #expect(try await engine.search(CelestialQuery("", locale: "ja", category: .deepSky,
+                                                      magnitude: 4...5)).hits.count == 2)
+        #expect(try await engine.search(CelestialQuery("", locale: "ja", category: .deepSky,
+                                                      magnitude: 2...3)).hits.isEmpty)
+        #expect(!(try await engine.search(CelestialQuery("", locale: "ja", category: .galaxy))).catalogAvailable)
+        try await db.validate()
+    }
+
+    @Test func favoriteIdentitySurvivesReopenCatalogAndConcurrentToggles() async throws {
+        let fixture = try StorageFixture()
+        defer { fixture.remove() }
+        try fixture.seedUser(version: 3)
+        let storage = try UserStorage(locations: fixture.locations)
+        let sun = SolarSystemBody.sun.navigationID
+        let legacy = try #require(NavigationID("missing:legacy"))
+        try await storage.setFavorite(legacy, label: "Prior saved name", at: .distantPast)
+        try await storage.setFavorite(sun, label: "太陽", at: .distantPast)
+        try await storage.setFavorite(sun, label: "태양", at: .distantPast)
+        #expect(try await storage.favoriteIDs(in: [sun, legacy]) == [sun, legacy])
+        let page = try await storage.favorites(limit: 1)
+        #expect(page.records.map(\.id) == [legacy])
+        #expect(page.next == legacy)
+        #expect(try await storage.favorites(after: page.next).records.map(\.id) == [sun])
+        let toggles = try await withThrowingTaskGroup(of: Bool.self) { group in
+            for _ in 0..<8 { group.addTask { try await storage.toggleFavorite(sun, label: "Sun", at: .distantPast) } }
+            return try await group.reduce(into: [Bool]()) { $0.append($1) }
+        }
+        #expect(toggles.filter { $0 }.count == 4)
+        await #expect(throws: StorageError.invalidInput) {
+            try await storage.toggleFavorite(NavigationID("missing:invalid")!, label: String(repeating: "x", count: 1025),
+                                             at: .distantPast)
+        }
+        await storage.close()
+        await #expect(throws: StorageError.unavailable) { try await storage.toggleFavorite(sun, label: nil, at: .distantPast) }
+
+        let reopened = try UserStorage(locations: fixture.locations)
+        #expect(try await reopened.isFavorite(sun))
+        let saved = try await reopened.favorites()
+        #expect(saved.records.first?.label == "Prior saved name")
+        #expect(try await CelestialSearchEngine().object(legacy, locale: "en") == nil)
+        #expect(try await CelestialSearchEngine().object(sun, locale: "ko")?.id == sun)
+        #expect(try await reopened.observation(StorageID("old")!)?.notes == "기록")
+        #expect(try await reopened.schemaVersion() == 3)
+        try await reopened.removeFavorite(sun)
+        #expect(!(try await reopened.isFavorite(sun)))
+        try await reopened.validate()
+        await reopened.close()
+    }
+
+    private func searchManifest(_ revision: String) -> CatalogManifest {
+        CatalogManifest(schemaVersion: CatalogDatabase.schemaVersion, dataVersion: revision,
+                        createdUTC: "2026-12-13T00:00:00Z",
+                        sources: [.init(name: "Fixture", origin: "test", version: "1", license: "test", attribution: "test")],
+                        fileSHA256: String(repeating: "0", count: 64), generatorVersion: "test",
+                        objectCounts: ["deepSky": 2], review: .synthetic, scope: "Only synthetic candidates", restrictions: [])
+    }
+}
+
+extension StorageTests {
+    @Test func searchTrigramMatchesPortableQueryAndKeepsIndexes() async throws {
+        let fixture = try StorageFixture()
+        defer { fixture.remove() }
+        let file = try fixture.seedCatalog()
+        let portable = try await CatalogDatabase.open(readOnly: file)
+        let query = try CelestialQuery("xtu", locale: "en")
+        let expected = try await portable.search(query, after: nil, limit: 12)
+        #expect(expected.hits.count == 2)
+        await portable.close()
+        let builder = try SQLiteConnection(path: file.path, mode: .readWrite)
+        let prefix = try builder.query("EXPLAIN QUERY PLAN " + CatalogDatabase.aliasQuery,
+                                      [.text("en"), .text("fix"), .text("fiy"), .text("fix"), .text(""),
+                                       .text(""), .integer(20)]) { try $0[3].requiredText() }
+        #expect(prefix.contains { $0.contains("PRIMARY KEY") && $0.contains("search_key") })
+        let supported = try SQLiteCapabilities.probe().fts5
+        if supported {
+            try builder.executeScript("""
+                CREATE VIRTUAL TABLE alias_trigram USING fts5(search_key, locale_id UNINDEXED,
+                    object_id UNINDEXED, spelling UNINDEXED, tokenize='trigram');
+                INSERT INTO alias_trigram SELECT search_key,locale_id,object_id,spelling
+                    FROM alias WHERE review='REVIEWED';
+                """)
+        }
+        builder.close()
+        let reopened = try await CatalogDatabase.open(readOnly: file)
+        #expect(try await reopened.search(query, after: nil, limit: 12).hits == expected.hits)
+        #expect(await reopened.cachedSearchTrigram == supported)
+        let literal = try await reopened.search(CelestialQuery("xtu\" - test", locale: "en"), after: nil, limit: 12)
+        #expect(literal.hits.isEmpty)
+    }
+}

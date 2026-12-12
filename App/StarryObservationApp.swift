@@ -47,6 +47,8 @@ private struct ObservationTabs: View {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var navigation = NavigationCoordinator()
     @State private var sensors = DeviceSensorCoordinator()
+    @State private var favorites = SearchFavorites()
+    private let searchEngine = CelestialSearchEngine()
 
     private var language: AppLanguage {
         #if DEBUG
@@ -148,7 +150,8 @@ private struct ObservationTabs: View {
                 }
                 #endif
                 if screen.tab == .sky && screen.route == nil {
-                    SkyMapScreen(sensors: sensors, language: language, active: directionVisible && scenePhase == .active)
+                    SkyMapScreen(sensors: sensors, language: language, active: directionVisible && scenePhase == .active,
+                                 favorites: favorites)
                         .padding(.horizontal, DesignTokens.Spacing.screenInset)
                 }
             }
@@ -181,9 +184,15 @@ private struct ObservationTabs: View {
             }, openSettings: {
                 if let route = ObservationRoute(.settings) { navigation.request(.push(route), originatingAt: screen) }
             })
+        } else if !navigation.previews, let kind = screen.route?.kind,
+                  [.skySearch, .catalogSearch, .favorites, .skyObject, .catalogObject].contains(kind) {
+            searchDestination(screen, kind: kind)
         } else if screen.tab == .sky && screen.route == nil {
-            DesignPageHeader(title: language.text(.sky))
-                .padding([.horizontal, .top], DesignTokens.Spacing.screenInset)
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+                DesignPageHeader(title: language.text(.sky))
+                searchLinks(screen, kind: .skySearch)
+            }
+            .padding([.horizontal, .top], DesignTokens.Spacing.screenInset)
         } else {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
                 if let route = screen.route {
@@ -192,6 +201,9 @@ private struct ObservationTabs: View {
                     }
                 } else {
                     DesignPageHeader(title: language.text(screen.tab.message))
+                }
+                if screen.tab == .encyclopedia && screen.route == nil {
+                    searchLinks(screen, kind: .catalogSearch)
                 }
                 DesignCard {
                     DesignStatePanel(status: .unavailable, title: language.text(.unavailable))
@@ -209,6 +221,73 @@ private struct ObservationTabs: View {
                 #endif
             }
             .padding(DesignTokens.Spacing.screenInset)
+        }
+    }
+
+    private func searchLinks(_ screen: NavigationScreen, kind: RouteKind) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack { searchLink(screen, kind: kind); searchLink(screen, kind: .favorites) }
+            VStack(alignment: .leading) { searchLink(screen, kind: kind); searchLink(screen, kind: .favorites) }
+        }
+    }
+
+    private func searchLink(_ screen: NavigationScreen, kind: RouteKind) -> some View {
+        Button {
+            if let route = ObservationRoute(kind) {
+                navigation.request(.open(route), originatingAt: screen)
+            }
+        } label: {
+            Label(language.text(kind == .favorites ? .searchFavorites : .searchTitle),
+                  systemImage: kind == .favorites ? "star" : "magnifyingglass")
+        }
+        .buttonStyle(DesignActionStyle(kind: .chip))
+        .accessibilityIdentifier("search.open." + kind.rawValue)
+    }
+
+    @ViewBuilder
+    private func searchDestination(_ screen: NavigationScreen, kind: RouteKind) -> some View {
+        let active = navigation.state.screen == screen && navigation.state.presentation == nil &&
+            !navigation.dismissing && scenePhase == .active
+        if case .object(let id) = screen.route?.reference {
+            let body = SolarSystemBody(navigationID: id)
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
+                searchHeader(body.map { language.text($0.message) } ?? language.text(.searchUnavailableObject), screen: screen)
+                if body != nil {
+                    SkyMapScreen(sensors: sensors, language: language, active: active, focusedID: id, favorites: favorites)
+                } else {
+                    DesignCard {
+                        DesignStatePanel(status: .unavailable, title: language.text(.searchMissingFavorite),
+                                         detail: id.value)
+                    }
+                }
+            }
+            .padding(DesignTokens.Spacing.screenInset)
+        } else {
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
+                searchHeader(language.text(kind == .favorites ? .searchFavorites : .searchTitle), screen: screen)
+                if kind != .favorites { searchLink(screen, kind: .favorites) }
+                CelestialSearchScreen(language: language, engine: searchEngine, favorites: favorites,
+                                      favoritesOnly: kind == .favorites, active: active,
+                                      observer: SkyMapScreen.observationLocation(sensors),
+                                      initial: navigation.state.state(for: screen)) { text, category in
+                    navigation.updateScreen(screen) { state in
+                        state.setQuery(text)
+                        state.setFilters(NavigationID(category.rawValue).map { [$0] } ?? [])
+                    }
+                } open: { id in
+                    let destination: RouteKind = kind == .skySearch ? .skyObject : .catalogObject
+                    if let route = ObservationRoute(destination, reference: .object(id)) {
+                        navigation.request(.push(route), originatingAt: screen)
+                    }
+                }
+            }
+            .padding(DesignTokens.Spacing.screenInset)
+        }
+    }
+
+    private func searchHeader(_ title: String, screen: NavigationScreen) -> some View {
+        DesignPageHeader(title: title, backTitle: language.text(.commonBack)) {
+            navigation.request(.pop, originatingAt: screen)
         }
     }
 
@@ -260,7 +339,8 @@ private struct ObservationTabs: View {
 
     private var layoutDirection: LayoutDirection {
         #if DEBUG
-        if navigation.previews && ProcessInfo.processInfo.arguments.contains("--dev02-rtl") { return .rightToLeft }
+        if ProcessInfo.processInfo.arguments.contains("--dev08-rtl") ||
+            (navigation.previews && ProcessInfo.processInfo.arguments.contains("--dev02-rtl")) { return .rightToLeft }
         #endif
         return language.direction == .rtl ? .rightToLeft : .leftToRight
     }

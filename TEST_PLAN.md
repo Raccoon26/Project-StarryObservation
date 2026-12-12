@@ -81,3 +81,7 @@ For S06-01, DEV-09 and QA-02 use the separate [physical direction protocol](SENS
 ## DEV-07 map software
 
 Run the portable SkyRenderer tests and `scripts/check-ios.sh` on latest available and exactly iOS 18.0. Check the twenty-two existing UI cases together with the added sky cases. Validate offline calculation without observer and with an explicitly supplied observer, projection continuity, indexed culling equivalence, remote-dataset failure, persisted manual options, Sun safety, night, Dynamic Type and protected route banners. Release checks exclude Debug fixtures, external datasets and mock assets. Compare actual chart screenshots to the approved map, navigation, night and accessibility references. [Renderer verification](DEV-07_VERIFICATION.md)
+
+## DEV-08 search and favorites
+
+Run Foundation for identity, Unicode, provider-state, cancellation, SQLite, geometry and persistent user v3 regression. Run all inherited shell cases and the DEV-08 scenarios on the current simulator and exactly iOS 18.0. Exercise compact-screen filtering, favorites, protected routes, accessibility text, RTL, solar warning, observer fallback, Night Red, Power Saving and glove targets. Verify the Release bundle excludes fixtures and external catalogs. Record simulator SQLite/FTS and screenshot evidence separately from Mac benchmarks and physical-device acceptance. [Verification](DEV-08_VERIFICATION.md) · [Benchmark](SEARCH_BENCHMARK.md)
