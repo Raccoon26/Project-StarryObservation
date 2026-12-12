@@ -63,6 +63,9 @@ CREATE TABLE identifier_resolution (
     CHECK((status = 'resolved' AND object_id IS NOT NULL AND source_id IS NOT NULL)
         OR (status = 'ambiguous' AND object_id IS NULL AND source_id IS NULL))
 );
+-- Derived lookup index. Older v1 files are still readable without it.
+CREATE INDEX identifier_resolution_object ON identifier_resolution(object_id, namespace, normalized)
+    WHERE status='resolved';
 CREATE TABLE locale (
     id TEXT PRIMARY KEY NOT NULL CHECK(length(id) BETWEEN 2 AND 32)
 );

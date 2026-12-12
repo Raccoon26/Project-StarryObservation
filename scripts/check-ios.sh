@@ -67,7 +67,7 @@ for fixture in (b"--dev01-gallery", b"--dev01-banner", b"Banner layout fixture",
                 b"--dev05-astronomy-diagnostic", b"DEV05 astronomy PASS",
                 b"--dev06-sensor-diagnostic", b"DEV06 sensor diagnostic",
                 b"--dev07-sky-preview", b"--dev07-synthetic-sky", b"DEV07 preview", b"DEV07 synthetic sky",
-                b"--dev07-sky-performance"):
+                b"--dev07-sky-performance", b"STARRY_SEARCH_TEST_KEY", b"--dev08-favorite-error", b"--dev08-rtl", b"DEV08-Fixture-"):
     if fixture in binary:
         raise SystemExit(f"Debug design fixture present in release binary: {fixture!r}")
 if any(path.suffix.lower() in {".sqlite", ".sqlite3", ".db", ".stack", ".csv", ".gz", ".fits"} for path in app.rglob("*")):

@@ -128,3 +128,11 @@ See [DEV-02 verification](DEV-02_VERIFICATION.md).
 | S07-03 | R02/R11 | CPU frame preparation and simulator evidence are recorded separately from physical 60 FPS, GPU, energy, latency and orientation performance. DEV-09, DEV-38 and QA-02/05 retain physical gates. [Benchmark](SKY_RENDERER_BENCHMARK.md) |
 
 R01–R11, 62 existing stages, H00-01–12 and S06-01 are preserved.
+
+## DEV-08 search traceability
+
+| Gate | Requirements | Evidence and owner |
+|---|---|---|
+| S08-01 | R01–R04, R09–R11 | Offline Solar System search, bound catalog lookup, stable-ID favorites, route protection, accessible shell and exact-floor workflow. Candidate results in [verification](DEV-08_VERIFICATION.md). |
+| S08-02 | R02–R04, R09, R11 | **PENDING**. DATA-01–08 deliver licensed operating catalogs. DATA-04 verifies authoritative crosswalks, identity conflicts and subtypes. DATA-06/07 verify localized names, reviewed alias provenance, search recall and ranking. QA-02 verifies scientific display and retrieval on distributed catalogs. [Data contract](DATA_INTEGRATION_CONTRACT.md) |
+| S08-03 | R01, R02, R05, R11 | **PENDING**. DEV-09/12/14 verify real safety and guidance in their scopes. DEV-38 and QA-02/05 profile latency, memory, power and map/search transitions with approved data on hardware. S06-01 and S07-01–03 remain in effect. [Benchmark](SEARCH_BENCHMARK.md) |

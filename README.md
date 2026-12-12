@@ -40,3 +40,7 @@ The C-backed engine computes solar-system positions, stellar directions and boun
 Debug launch argument `--dev05-astronomy-diagnostic` shows a public Tokyo reference and streams a synthetic workload away from the UI. For repeatable host timing run `swift run -c release --scratch-path /tmp/starry-astronomy-build AstronomyBenchmark`.
 
 DEV-06 documents [device orientation](SENSOR_ARCHITECTURE.md) and [manual direction and calibration](SENSOR_CALIBRATION.md). [Verification](DEV-06_VERIFICATION.md) tracks the platform-independent sensor tests and physical direction acceptance.
+
+### Offline celestial search
+
+Use Search from Sky Map or Catalog. The current app can find ten Solar System bodies by names in its five installed languages. A result opens the calculated map when an observer location is available. Favorites are saved locally and persist across language changes. Star, constellation and deep-sky availability depends on the approved catalog release. [Search](SEARCH_ARCHITECTURE.md) · [DEV-08 verification](DEV-08_VERIFICATION.md)

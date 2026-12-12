@@ -12,7 +12,8 @@
 | DEV-06 | COMPLETE on verified merge of PR #7 | Portable sensor and manual-direction basis with exact iOS 18.0 software verification. Physical direction gate S06-01 remains pending in DEV-09 and QA-02. [DEV-06 evidence](DEV-06_VERIFICATION.md) |
 | DEV-07 | PARTIAL (catalog integration) | Offline sky renderer and verified Solar System calculation. Production star, constellation and deep-sky integration remains dependent on approved sources. [Evidence](DEV-07_VERIFICATION.md) |
 | DATA-01 | PARTIAL in Draft PR #8 | The separate source audit tracks stellar/constellation and other operating content rights. [Draft PR #8](https://github.com/Raccoon26/Project-StarryObservation/pull/8) |
-| DEV-08–39 / DATA-02–08 / QA-01–05 / RELEASE-01–03 | NOT_STARTED | Existing product gates and data obligations remain. |
+| DEV-08 | PARTIAL (operating catalog integration) | Offline Solar System search and stable-ID favorites. See scope, measured evidence and follow-ups in [DEV-08 verification](DEV-08_VERIFICATION.md). |
+| DEV-09–39 / DATA-02–08 / QA-01–05 / RELEASE-01–03 | NOT_STARTED | Existing product gates and data obligations remain. |
 
 DEV-00 baseline `fc1cc2b` from `origin/main`. Work branch `dev/dev-00-foundation`. [PR #1](https://github.com/Raccoon26/Project-StarryObservation/pull/1) records that stage's published commits and merge. See [traceability](REQUIREMENTS_MATRIX.md#dev-00-audit), [design evidence](DESIGN_AUDIT.md), [camera procedure](CAMERA_CAPABILITY_MATRIX.md), [technical details](TECHNICAL_FEASIBILITY.md), and [candidate licenses](DEPENDENCY_LICENSES.md). Japanese is the shell default. The other four locale resources cover the shell and await native-language and scientific review. The DEV-00 build used provisional iOS 16 deployment and newer runtimes. No production SDK, account, backend, tracking, ads, payment or App Store configuration was introduced.
 

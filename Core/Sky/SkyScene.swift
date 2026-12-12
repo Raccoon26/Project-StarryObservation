@@ -25,8 +25,7 @@ public struct SkyScene: Sendable {
                 ? Self.meridianDirection(position.equatorOfDate, latitude: latitude, sidereal: sidereal)
                 : position.airlessHorizon
             guard let direction,
-                  let id = NavigationID("solar:" + position.body.rawValue),
-                  let body = SkyObject(id: id, category: .solarSystem, direction: direction,
+                  let body = SkyObject(id: position.body.navigationID, category: .solarSystem, direction: direction,
                                        tint: position.body == .sun ? .warm : .neutral, body: position.body)
             else { throw AstronomyError.invalidCoordinates }
             return body

@@ -168,7 +168,7 @@ struct StorageDirectories {
 public actor UserStorage {
     private let directories: StorageDirectories
     private let owner: FileHandle
-    private let db: SQLiteConnection
+    let db: SQLiteConnection
     let fault: @Sendable (StorageFaultPoint) throws -> Void
     private var closed = false
 
@@ -230,7 +230,7 @@ public actor UserStorage {
     }
 
     public func setFavorite(_ object: NavigationID, label: String?, at date: Date) throws {
-        guard (label?.utf8.count ?? 0) <= 1_024 else { throw StorageError.invalidInput }
+        guard (label?.utf8.count ?? 0) <= 1_024, date.timeIntervalSince1970.isFinite else { throw StorageError.invalidInput }
         try db.execute("""
             INSERT INTO favorite VALUES (?, ?, ?) ON CONFLICT(object_id) DO UPDATE
             SET object_label=excluded.object_label, saved_utc=excluded.saved_utc
