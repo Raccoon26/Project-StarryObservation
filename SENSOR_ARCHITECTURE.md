@@ -15,7 +15,7 @@ The iPhone adapter in `App/Sensors` owns one `CMMotionManager` and an explicitly
 
 An active, uncovered Sky root may receive motion updates. Leaving the root, showing a presentation, changing to manual, becoming inactive, locking the screen, or entering the background stops live work. On return a fresh motion generation controls the requested frame. Frame changes also reset sampling and any prior alignment. Device Motion runs in pull mode and the adapter reads only its latest sample. Age, strictly increasing timestamps and generation checks discard stale or superseded work. Location updates deliver on the main run loop with identity checking against the current stream manager.
 
-Requested rates are 30 Hz in ordinary use, 60 Hz while rotating quickly and 15 Hz in Power Saving. The model publishes direction at about 10 Hz plus quality changes. The bounded filter uses no per-sample dispatch backlog and does no I/O. The UI poll suspends between ticks. Astronomy runs separately when a manual observer is set and refreshes the demonstration Sun result every 30 seconds only on the active route. Future rendering owns frame scheduling and projection.
+Requested rates are 30 Hz in ordinary use, 60 Hz while rotating quickly and 15 Hz in Power Saving or system Low Power Mode. The direction card receives published updates at about 10 Hz plus quality changes. The bounded filter uses no per-sample dispatch backlog and does no I/O. The UI poll suspends between ticks. Astronomy runs separately when a manual observer is set and refreshes the demonstration Sun result every 30 seconds only on the active route. Future rendering owns frame scheduling and projection.
 
 ## Privacy and integration
 

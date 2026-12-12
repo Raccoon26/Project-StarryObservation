@@ -103,6 +103,15 @@ struct OrientationGeometryTests {
         #expect(SolarPointingState.evaluate(pose: away.pose, sun: horizon, independentBoundDegrees: 1) == .outsideReviewCone)
     }
 
+    @Test func manualDirectionPreferenceUsesOneValidatedRecord() throws {
+        let direction = try ManualOrientation(azimuthDegrees: 359.75, altitudeDegrees: -22.125)
+        #expect(ManualOrientation(rawValue: direction.rawValue) == direction)
+        #expect(ManualOrientation(rawValue: "1|10|90.1") == nil)
+        #expect(ManualOrientation(rawValue: "1|nan|0") == nil)
+        #expect(ManualOrientation(rawValue: "2|10|3") == nil)
+        #expect(ManualOrientation(rawValue: "1|10") == nil)
+    }
+
     @Test func alignmentExpiresAcrossContextAndQualityChanges() throws {
         let original = DevicePose(deviceToLocal: ManualOrientation.initial.pose.deviceToLocal, reference: .relative)
         let east = try ManualOrientation(azimuthDegrees: 90, altitudeDegrees: 10)
@@ -159,18 +168,18 @@ struct OrientationSensorTests {
     @Test func oldFutureReorderedAndInvalidInputDoesNotReplacePose() throws {
         var filter = OrientationFilter()
         #expect(filter.status(now: 1) == .waiting)
-        let future = try filter.ingest(sample(0, 1), now: 2.1)
-        #expect(future == nil)
+        let expired = try filter.ingest(sample(0, 1), now: 2.1)
+        #expect(expired == nil)
         let future = try filter.ingest(sample(0, 2), now: 1.9)
         #expect(future == nil)
         let initialValue = try filter.ingest(sample(0, 2), now: 2)
         let initial = try #require(initialValue)
-        let invalidRate = try filter.ingest(sample(15, 1.99), now: 2)
+        let reordered = try filter.ingest(sample(15, 1.99), now: 2)
+        #expect(reordered == nil)
+        let invalidRate = try filter.ingest(sample(15, 2.1, rate: .infinity), now: 2.1)
         #expect(invalidRate == nil)
-        let invalidField = try filter.ingest(sample(15, 2.1, rate: .infinity), now: 2.1)
+        let invalidField = try filter.ingest(sample(15, 2.1, field: .nan), now: 2.1)
         #expect(invalidField == nil)
-        let wrongFrame = try filter.ingest(sample(15, 2.1, field: .nan), now: 2.1)
-        #expect(wrongFrame == nil)
         let wrongFrame = try filter.ingest(sample(15, 2.1, reference: .relative), now: 2.1)
         #expect(wrongFrame == nil)
         #expect(filter.last == initial && filter.status(now: 3.1) == .stale)
@@ -222,8 +231,8 @@ struct OrientationSensorTests {
 
     @Test func calibrationRelativeAndEnvironmentalQuality() throws {
         var filter = OrientationFilter()
-        let partiallyCalibrated = try filter.ingest(sample(0, 0, calibration: .low), now: 0)?.quality
-        #expect(partiallyCalibrated == .calibrationRecommended)
+        let uncalibrated = try filter.ingest(sample(0, 0, calibration: .low), now: 0)?.quality
+        #expect(uncalibrated == .calibrationRecommended)
         let partiallyCalibrated = try filter.ingest(sample(1, 0.05, calibration: .medium), now: 0.05)?.quality
         #expect(partiallyCalibrated == .limited)
         var relative = OrientationFilter()

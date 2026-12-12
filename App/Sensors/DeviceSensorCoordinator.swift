@@ -230,7 +230,7 @@ final class DeviceSensorCoordinator: NSObject, ObservableObject, @preconcurrency
             frame = session.frame
             frameStarted = ProcessInfo.processInfo.systemUptime
             if let frame = session.frame {
-                motion.deviceMotionUpdateInterval = powerSaving ? 1.0/15 : 1.0/30
+                motion.deviceMotionUpdateInterval = reducedUpdateRate ? 1.0/15 : 1.0/30
                 motion.startDeviceMotionUpdates(using: frame.appleFrame)
             }
         }
@@ -264,7 +264,7 @@ final class DeviceSensorCoordinator: NSObject, ObservableObject, @preconcurrency
         let uptime = ProcessInfo.processInfo.systemUptime
         let wallTime = Date()
         let heading = lastHeading.flatMap { $0.isFresh(at: wallTime) ? $0 : nil }
-        let interval = powerSaving ? 1.0/15 : (reading?.sampleRateHz != nil && moving ? 1.0/60 : 1.0/30)
+        let interval = reducedUpdateRate ? 1.0/15 : (moving ? 1.0/60 : 1.0/30)
         if motion.deviceMotionUpdateInterval != interval { motion.deviceMotionUpdateInterval = interval }
         if let data = motion.deviceMotion, data.timestamp >= frameStarted,
            data.timestamp > (session.filter.last?.timestamp ?? -1) {
@@ -301,6 +301,7 @@ final class DeviceSensorCoordinator: NSObject, ObservableObject, @preconcurrency
     }
 
     private var moving = false
+    private var reducedUpdateRate: Bool { powerSaving || ProcessInfo.processInfo.isLowPowerModeEnabled }
 
     private func publish(_ result: SensorReading, uptime: TimeInterval) {
         lastPublished = uptime

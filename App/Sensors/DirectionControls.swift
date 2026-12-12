@@ -7,8 +7,7 @@ struct DirectionControls: View {
     let language: AppLanguage
     let active: Bool
 
-    @AppStorage("starry.direction.azimuth") private var savedAzimuth = 0.0
-    @AppStorage("starry.direction.altitude") private var savedAltitude = 0.0
+    @AppStorage("starry.direction.manual") private var savedManual = ManualOrientation.initial
     @State private var azimuthInput = ""
     @State private var altitudeInput = ""
     @State private var latitudeInput = ""
@@ -22,10 +21,6 @@ struct DirectionControls: View {
     @Environment(\.designColors) private var colors
     @Environment(\.locale) private var locale
     @FocusState private var focusedField: String?
-
-    private var savedManual: ManualOrientation {
-        (try? ManualOrientation(azimuthDegrees: savedAzimuth, altitudeDegrees: savedAltitude)) ?? .initial
-    }
 
     private var manualVisible: Bool { sensors.manualSelected || sensors.displayedPose == nil }
 
@@ -318,8 +313,7 @@ struct DirectionControls: View {
     }
 
     private func save(_ direction: ManualOrientation) {
-        savedAzimuth = direction.azimuthDegrees
-        savedAltitude = direction.altitudeDegrees
+        savedManual = direction
         azimuthInput = ""
         altitudeInput = ""
         directionError = false

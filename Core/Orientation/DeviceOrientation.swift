@@ -93,7 +93,7 @@ public struct DevicePose: Equatable, Sendable {
     }
 }
 
-public struct ManualOrientation: Equatable, Sendable {
+public struct ManualOrientation: Equatable, RawRepresentable, Sendable {
     public let azimuthDegrees: Double
     public let altitudeDegrees: Double
 
@@ -106,6 +106,16 @@ public struct ManualOrientation: Equatable, Sendable {
     }
 
     public static let initial = try! Self(azimuthDegrees: 0, altitudeDegrees: 0)
+
+    /// One versioned preference stores both angles together. Location and sensor calibration are separate.
+    public init?(rawValue: String) {
+        let fields = rawValue.split(separator: "|", omittingEmptySubsequences: false)
+        guard fields.count == 3, fields[0] == "1", let azimuth = Double(fields[1]), let altitude = Double(fields[2]),
+              let value = try? Self(azimuthDegrees: azimuth, altitudeDegrees: altitude) else { return nil }
+        self = value
+    }
+
+    public var rawValue: String { "1|\(azimuthDegrees)|\(altitudeDegrees)" }
 
     public func moving(azimuth: Double, altitude: Double) throws -> Self {
         guard azimuth.isFinite, altitude.isFinite else { throw OrientationError.invalidDirection }

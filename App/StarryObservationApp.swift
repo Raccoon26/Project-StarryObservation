@@ -42,7 +42,7 @@ private struct ObservationTabs: View {
     @AppStorage("starry.design.gloves") private var gloves = false
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var navigation = NavigationCoordinator()
-    @StateObject private var sensors = DeviceSensorCoordinator()
+    @State private var sensors = DeviceSensorCoordinator()
 
     private var language: AppLanguage {
         #if DEBUG
