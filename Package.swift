@@ -14,6 +14,7 @@ let package = Package(
                 resources: [.copy("Storage/SQL"), .copy("Notices")]),
         .executableTarget(name: "SyntheticStack", dependencies: ["StarryCore"], path: "Tools/SyntheticStack"),
         .executableTarget(name: "AstronomyBenchmark", dependencies: ["StarryCore"], path: "Tools/AstronomyBenchmark"),
+        .executableTarget(name: "SensorBenchmark", dependencies: ["StarryCore"], path: "Tools/SensorBenchmark"),
         .testTarget(name: "StarryCoreTests", dependencies: ["StarryCore"], path: "Tests/Core",
                     resources: [.copy("Fixtures/DEV05")])
     ]

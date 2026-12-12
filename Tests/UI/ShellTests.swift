@@ -1,6 +1,67 @@
 import XCTest
 
 final class ShellTests: XCTestCase {
+    #if targetEnvironment(simulator)
+    @MainActor
+    func testDEV06SimulatorManualDirectionPersistsAndStaysProtected() {
+        let app = newApp()
+        app.launchArguments = ["-starry.locale", "en", "--dev01-banner", "--dev06-sensor-diagnostic"]
+        app.launch()
+        app.buttons["tab.sky"].tap()
+        XCTAssertTrue(app.staticTexts["Orientation sensors unavailable"].waitForExistence(timeout: 6))
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        let content = app.scrollViews["page.content"]
+        let mode = app.buttons["direction.mode"]
+        mode.tap()
+        XCTAssertEqual(mode.label, "Use device orientation")
+        let reset = app.buttons["direction.reset"]
+        reveal(reset, in: content)
+        reset.tap()
+        content.swipeDown()
+        let more = app.buttons["direction.azPlus"]
+        reveal(more, in: content)
+        XCTAssertTrue(more.isHittable)
+        more.tap()
+        let azimuth = app.staticTexts["direction.manualAz"]
+        XCTAssertEqual(azimuth.label, "5°")
+        attachScreenshot("DEV06-Manual-Direction")
+        app.terminate()
+        app.launch()
+        app.buttons["tab.sky"].tap()
+        XCTAssertTrue(azimuth.waitForExistence(timeout: 6))
+        XCTAssertEqual(azimuth.label, "5°")
+        reveal(reset, in: content)
+        reset.tap()
+        XCTAssertEqual(azimuth.label, "0°")
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+    }
+
+    @MainActor
+    func testDEV06ManualTrueNorthKeepsAzimuthInRTL() {
+        let app = newApp()
+        app.launchArguments = ["--dev03-language-preview", "ar",
+                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        app.buttons["tab.sky"].tap()
+        let content = app.scrollViews["page.content"]
+        let more = app.buttons["direction.azPlus"]
+        let reset = app.buttons["direction.reset"]
+        reveal(reset, in: content)
+        reset.tap()
+        for _ in 0..<4 {
+            if more.isHittable && more.frame.minY >= content.frame.minY { break }
+            content.swipeDown()
+        }
+        XCTAssertTrue(more.isHittable)
+        more.tap()
+        let azimuth = app.staticTexts["direction.manualAz"]
+        XCTAssertTrue(azimuth.label.contains("5") || azimuth.label.contains("٥"))
+        attachScreenshot("DEV06-Manual-RTL-Large-Text")
+        reveal(reset, in: content)
+        reset.tap()
+    }
+    #endif
+
     @MainActor
     func testDEV05AstronomyRunsOfflineInDebugDiagnostic() {
         let app = newApp()

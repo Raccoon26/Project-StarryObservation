@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "Starry Observation";
 "NSCameraUsageDescription" = "The camera is used when you take a photo.";
+"NSLocationWhenInUseUsageDescription" = "When you choose this option, location helps the device determine true north.";
+"NSMotionUsageDescription" = "Motion data lets the app show the direction your device points in the sky.";

@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "Starry Observation";
 "NSCameraUsageDescription" = "拍攝時會使用相機。";
+"NSLocationWhenInUseUsageDescription" = "選擇此選項後，裝置會使用位置資訊判定真北。";
+"NSMotionUsageDescription" = "使用動作資料顯示裝置在天空中指向的方向。";

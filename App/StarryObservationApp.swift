@@ -42,6 +42,7 @@ private struct ObservationTabs: View {
     @AppStorage("starry.design.gloves") private var gloves = false
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var navigation = NavigationCoordinator()
+    @StateObject private var sensors = DeviceSensorCoordinator()
 
     private var language: AppLanguage {
         #if DEBUG
@@ -85,7 +86,13 @@ private struct ObservationTabs: View {
             presentationPage(modal)
         }
         .modifier(WorkNotice(navigation: navigation, language: language, covering: false))
-        .onChange(of: scenePhase) { _, phase in if phase != .active { navigation.flush() } }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { navigation.flush() }
+            configureDirection()
+        }
+        .onChange(of: directionVisible, initial: true) { _, _ in configureDirection() }
+        .onChange(of: theme) { _, _ in configureDirection() }
+        .onDisappear { sensors.configure(visible: false, foreground: false, powerSaving: true) }
         .foregroundStyle(theme.palette.text)
         .background(theme.palette.background.ignoresSafeArea())
         .tint(theme.palette.selectedObject)
@@ -95,6 +102,15 @@ private struct ObservationTabs: View {
         .environment(\.designLanguage, language)
         .environment(\.locale, Locale(identifier: language.rawValue))
         .environment(\.layoutDirection, layoutDirection)
+    }
+
+    private var directionVisible: Bool {
+        navigation.state.screen == NavigationScreen(tab: .sky) &&
+            navigation.state.presentation == nil && !navigation.dismissing
+    }
+
+    private func configureDirection() {
+        sensors.configure(visible: directionVisible, foreground: scenePhase == .active, powerSaving: theme == .powerSaving)
     }
 
     private func path(for tab: RootTab) -> Binding<[ObservationRoute]> {
@@ -127,6 +143,10 @@ private struct ObservationTabs: View {
                     NavigationFixtures(navigation: navigation, screen: screen).padding(.horizontal, DesignTokens.Spacing.screenInset)
                 }
                 #endif
+                if screen.tab == .sky && screen.route == nil {
+                    DirectionControls(sensors: sensors, language: language, active: directionVisible && scenePhase == .active)
+                        .padding(.horizontal, DesignTokens.Spacing.screenInset)
+                }
             }
         }
         .background(theme.palette.background.ignoresSafeArea())

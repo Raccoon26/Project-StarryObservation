@@ -26,3 +26,5 @@ The manifest carries all 33 candidates. The Norwegian candidate uses BCP 47 `nb`
 ## App language and system language
 
 The app controls its own SwiftUI copy and text direction. iOS decides homescreen names and permission prompts from `InfoPlist.strings` and its system or per-app language settings. The diagnostic camera screen is a Debug tool. When capture becomes available, show a contextual localized explanation before the system permission request. The system photo picker, purchase sheet and App Store page follow OS/store rules. Display the actual StoreKit `Product.displayPrice` in DEV-39. App Store listing translation and privacy metadata have independent release evidence and settings. [Architecture](LOCALIZATION_ARCHITECTURE.md)
+
+DEV-06 adds the direction panel, calibration states and contextual motion/location purpose strings to the five installed locales through the existing registry and audit. The 33 candidates, review states, Japanese default and fallback rules are preserved. RTL changes layout while physical axes stay the same.

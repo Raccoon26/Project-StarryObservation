@@ -109,3 +109,12 @@ See [DEV-02 verification](DEV-02_VERIFICATION.md).
 | F05-02 | R03, R09, R11 | Catalog v1 sciences and different display locales stay independent. DATA-01–08 retain licensed imports, operational orbit freshness and scientific text review. |
 | F05-03 | R01, R05–R08, R10 | Sun geometry keeps safety and detection concepts separate. The original navigation, capture, recovery and monetization regressions remain. Production UI, sensor direction, camera, RGB, AR and solver gates remain assigned. |
 | F05-04 | R11 | Pinned MIT C sources, test-only public reference numbers, Linux/macOS/current and exact iOS verification. H00-01–12 keep their responsible product owners. |
+
+## DEV-06 direction traceability
+
+| Acceptance | Requirements | Evidence and continued ownership |
+|---|---|---|
+| F06-01 | R02, R03, R04 | Portable quaternion, manual coordinates, absolute/relative frame distinction, calibration and ephemeris bridge. DEV-07/09–11/13 retain rendering, physical guidance, optical axes and planner work. |
+| F06-02 | R01, R05–R09 | Localized native controls, stable physical axes with RTL, lifecycle and permission fallback. Existing navigation, imaging, SQLite and checkpoint regressions remain mandatory. |
+| F06-03 | R10, R11 | Protected Sky routes, no background tracking, scoped purpose strings and Release diagnostic exclusion. DEV-39 retains commerce and ad SDK gates. |
+| S06-01 | R02, R03, R11 | **PENDING**. DEV-09 and QA-02 verify absolute and relative direction on authorized iPhone hardware with an independent azimuth/inclination reference, interference, drift, latency and power. See [hardware protocol](SENSOR_ACCURACY.md#required-follow-up-s06-01). H00-01–12 keep their existing owners. |
