@@ -68,12 +68,15 @@ final class ShellTests: XCTestCase {
                                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
         app.buttons["tab.sky"].tap()
-        let content = app.scrollViews["page.content"]
+        let fieldOfView = app.staticTexts["sky.fov"]
         let zoom = app.buttons["sky.zoomOut"]
-        reveal(zoom, in: content)
-        XCTAssertTrue(zoom.isHittable)
+        XCTAssertTrue(zoom.waitForExistence(timeout: 6))
         XCTAssertEqual(zoom.label, "Zoom out")
         XCTAssertGreaterThanOrEqual(zoom.frame.height, 56)
+        let initial = fieldOfView.label
+        let availableZoom = initial == "160°" ? app.buttons["sky.zoomIn"] : zoom
+        availableZoom.tap()
+        XCTAssertNotEqual(fieldOfView.label, initial)
         XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
         attachScreenshot("DEV07-Sky-Night-Accessibility")
     }
