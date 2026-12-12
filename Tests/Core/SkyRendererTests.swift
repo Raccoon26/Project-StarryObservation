@@ -35,6 +35,12 @@ struct SkyRendererTests {
             #expect(map.project(try horizon(360)) == map.project(try horizon(0)))
             #expect(map.project(try horizon(50)) == nil)
         }
+        let upper = try DevicePose.localVector(horizon(0, 1))
+        let lower = try DevicePose.localVector(horizon(0, -1))
+        let clipped = try #require(SkyRenderer.aboveHorizon(upper, lower))
+        #expect(clipped.0 == upper)
+        #expect(abs(clipped.1.z) < 1e-12 && abs(clipped.1.y - 1) < 1e-12)
+        #expect(SkyRenderer.aboveHorizon(lower, lower) == nil)
         #expect(SkyViewport(width: .infinity, height: 400, fieldOfView: 80,
                             kind: .perspective, pose: ManualOrientation.initial.pose) == nil)
         #expect(SkyViewport(width: 400, height: 400, fieldOfView: 180,

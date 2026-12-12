@@ -62,7 +62,7 @@
 "direction.longitude" = "経度";
 "direction.invalidObserver" = "緯度は−90°から90°、経度は−180°から180°の範囲で入力してください。";
 "direction.clearObserver" = "観測地を消去";
-"direction.sun" = "現在の太陽の位置";
+"direction.sun" = "計算上の太陽の位置";
 "direction.sunWarning" = "太陽の近くです。適切な太陽観測用フィルターのない望遠鏡や双眼鏡を向けないでください。";
 "direction.retry" = "センサーを再開";
 "direction.locationReason" = "位置情報を使うと端末の向きを真北に合わせられます。位置情報はこの画面の使用中に使います。";
@@ -128,3 +128,4 @@
 "sky.uranus" = "天王星";
 "sky.neptune" = "海王星";
 "sky.pluto" = "冥王星";
+"sky.sun" = "太陽";

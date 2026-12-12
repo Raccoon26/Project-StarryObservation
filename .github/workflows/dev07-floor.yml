@@ -3,6 +3,7 @@ name: DEV-07 exact iOS 18.0
 on:
   push:
     branches: [dev/dev-07-sky-renderer]
+    paths-ignore: ['**.md']
 
 permissions:
   contents: read

@@ -77,8 +77,10 @@ public enum SkyRenderer {
             if (stroke.kind == .constellationLine || stroke.kind == .constellationBoundary) &&
                 !options.categories.contains(.constellation) { continue }
             for (a, b) in zip(stroke.samples, stroke.samples.dropFirst()) {
-                if !options.belowHorizon && (a.z < -1e-12 || b.z < -1e-12) { continue }
-                if let segment = viewport.segment(a, b) { paths[stroke.kind, default: []].append(segment) }
+                let rays = options.belowHorizon ? (a, b) : aboveHorizon(a, b)
+                if let (start, end) = rays, let segment = viewport.segment(start, end) {
+                    paths[stroke.kind, default: []].append(segment)
+                }
             }
         }
         var labels = [SkyLabel]()
@@ -116,6 +118,15 @@ public enum SkyRenderer {
             }
         }
         return SkyFrame(marks: marks, labels: labels, strokes: paths, candidatesExamined: candidatesExamined)
+    }
+
+    /// The minor great-circle arc lies in the origin/chord plane. Normalize its z=0 intersection.
+    static func aboveHorizon(_ first: SIMD3<Double>, _ last: SIMD3<Double>) -> (SIMD3<Double>, SIMD3<Double>)? {
+        if first.z >= 0 && last.z >= 0 { return (first, last) }
+        guard (first.z >= 0) != (last.z >= 0) else { return nil }
+        let fraction = first.z / (first.z - last.z)
+        guard let crossing = try? orientationUnit(first + fraction * (last - first)) else { return nil }
+        return first.z >= 0 ? (first, crossing) : (crossing, last)
     }
 }
 

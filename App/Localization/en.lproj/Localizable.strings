@@ -63,7 +63,7 @@
 "direction.longitude" = "Longitude";
 "direction.invalidObserver" = "Enter latitude from −90° to 90° and longitude from −180° to 180°.";
 "direction.clearObserver" = "Clear observing location";
-"direction.sun" = "Current Sun position";
+"direction.sun" = "Calculated Sun position";
 "direction.sunWarning" = "Near the Sun. Keep telescopes and binoculars away unless fitted with a suitable solar filter.";
 "direction.retry" = "Restart sensors";
 "direction.locationReason" = "Location helps the device determine true north and is used while this screen is active.";
@@ -129,3 +129,4 @@
 "sky.uranus" = "Uranus";
 "sky.neptune" = "Neptune";
 "sky.pluto" = "Pluto";
+"sky.sun" = "Sun";

@@ -11,7 +11,7 @@
 
 ## Design comparison
 
-The chart keeps the approved navy/purple palette, direction marks, selected-object detail, five-tab structure and lower map controls. The background is generated vector geometry in all palettes. The night chart uses the existing low-light red palette. Native controls grow with Dynamic Type, retain glove targets and make the calculated body selection accessible. Search, guidance and AR retain their assigned later stages. The decorative galaxy, terrain and artificial star pattern in the reference are outside a scientific scene. Review simulator captures attached to the renderer PR alongside DESIGN-05 02, 03, 05, 18 and 19.
+The chart keeps the approved navy/purple palette, direction marks, selected-object detail, five-tab structure and lower map controls. The background is generated vector geometry in all palettes. The night chart uses the existing low-light red palette. Native controls grow with Dynamic Type, retain glove targets and make the calculated body selection accessible. Search, guidance and AR retain their assigned later stages. The decorative galaxy, terrain and artificial star pattern in the reference are outside a scientific scene. Review the simulator capture evidence alongside DESIGN-05 02, 03, 05, 18 and 19. The protected-route context and preview fixtures are recorded with the validation run.
 
 ## Requirements
 

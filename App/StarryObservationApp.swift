@@ -181,6 +181,9 @@ private struct ObservationTabs: View {
             }, openSettings: {
                 if let route = ObservationRoute(.settings) { navigation.request(.push(route), originatingAt: screen) }
             })
+        } else if screen.tab == .sky && screen.route == nil {
+            DesignPageHeader(title: language.text(.sky))
+                .padding([.horizontal, .top], DesignTokens.Spacing.screenInset)
         } else {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
                 if let route = screen.route {
@@ -191,8 +194,7 @@ private struct ObservationTabs: View {
                     DesignPageHeader(title: language.text(screen.tab.message))
                 }
                 DesignCard {
-                    DesignStatePanel(status: .unavailable, title: screen.tab == .sky && screen.route == nil
-                                     ? language.text(.skyCatalogUnavailable) : language.text(.unavailable))
+                    DesignStatePanel(status: .unavailable, title: language.text(.unavailable))
                         .accessibilityIdentifier("shell.status")
                 }
                 #if DEBUG

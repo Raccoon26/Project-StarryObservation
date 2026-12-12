@@ -23,6 +23,7 @@ struct SkyMapScreen: View {
     @State private var sceneEpoch = 0
     @State private var timeShown = Date()
     @State private var failed = false
+    @State private var showsBodies = false
     @State private var drag: ManualOrientation?
     @State private var dragOrigin: ManualOrientation?
     @State private var manualViewportOverride = false
@@ -56,6 +57,12 @@ struct SkyMapScreen: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
+            if scene.catalog.availability == .unavailable {
+                DesignCard {
+                    DesignStatePanel(status: .unavailable, title: language.text(.skyCatalogUnavailable))
+                        .accessibilityIdentifier("shell.status")
+                }
+            }
             toolbar
             GeometryReader { geometry in
                 let pose = tracked ?? (drag ?? manual).pose
@@ -75,6 +82,9 @@ struct SkyMapScreen: View {
                     .simultaneousGesture(zooming)
             }
             .frame(height: dynamicType.isAccessibilitySize ? 244 : 326)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(language.text(.sky))
+            .accessibilityValue(angle(currentPreferences.fieldOfView))
             .accessibilityIdentifier("sky.map")
             controls
             if let object = selectedObject { details(object) }
@@ -232,36 +242,47 @@ struct SkyMapScreen: View {
                 .padding(.vertical, DesignTokens.Spacing.sm)
             }
             .designFont(.body)
-            .accessibilityIdentifier("sky.options")
         }
     }
 
     private var bodyPicker: some View {
         DesignCard {
-            DisclosureGroup(language.text(.skyBodies)) {
-                VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
-                    ForEach(scene.bodies.filter {
-                        preferences.categories.contains(.solarSystem) &&
-                            (preferences.belowHorizon || $0.direction.altitudeDegrees >= 0)
-                    }, id: \.id) { object in
-                        Button(objectTitle(object)) {
-                            select(object)
-                            if let azimuth = object.direction.azimuthDegrees ?? (abs(object.direction.altitudeDegrees) == 90
-                                                                                    ? manual.azimuthDegrees : nil),
-                               let center = try? ManualOrientation(azimuthDegrees: azimuth, altitudeDegrees: object.direction.altitudeDegrees) {
-                                takeManualControl()
-                                manual = center
-                            }
-                        }
-                        .buttonStyle(DesignActionStyle())
-                        .accessibilityIdentifier("sky.body." + object.id.value)
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+                Button {
+                    showsBodies.toggle()
+                } label: {
+                    Label(language.text(.skyBodies), systemImage: showsBodies ? "chevron.down" : "chevron.forward")
+                }
+                .buttonStyle(DesignActionStyle(kind: .chip))
+                .accessibilityAddTraits(showsBodies ? .isSelected : [])
+                .accessibilityIdentifier("sky.bodies")
+                if showsBodies {
+                    bodyChoices
+                }
+            }
+        }
+    }
+
+    private var bodyChoices: some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+            ForEach(scene.bodies.filter {
+                preferences.categories.contains(.solarSystem) &&
+                    (preferences.belowHorizon || $0.direction.altitudeDegrees >= 0)
+            }, id: \.id) { object in
+                Button(objectTitle(object)) {
+                    select(object)
+                    if let azimuth = object.direction.azimuthDegrees ?? (abs(object.direction.altitudeDegrees) == 90
+                                                                            ? manual.azimuthDegrees : nil),
+                       let center = try? ManualOrientation(azimuthDegrees: azimuth, altitudeDegrees: object.direction.altitudeDegrees) {
+                        takeManualControl()
+                        manual = center
                     }
                 }
-                .padding(.vertical, DesignTokens.Spacing.sm)
+                .buttonStyle(DesignActionStyle())
+                .accessibilityIdentifier("sky.body." + object.id.value)
             }
-            .designFont(.body)
-            .accessibilityIdentifier("sky.bodies")
         }
+        .padding(.vertical, DesignTokens.Spacing.sm)
     }
 
     private var selectedObject: SkyObject? {
@@ -401,8 +422,10 @@ private struct ActiveSkyContext: Equatable {
 
 private actor SkyMapWorker {
     func scene(at time: AstronomyTime, observer: ObserverLocation, provider: any SkyCatalogProvider) async throws -> SkyScene {
-        let catalog = try await provider.snapshot(at: time, observer: observer)
-        return try SkyScene(time: time, observer: observer, catalog: catalog)
+        let snapshot = try? await provider.snapshot(at: time, observer: observer)
+        try Task.checkCancellation()
+        let catalog = snapshot?.availability == .synthetic ? nil : snapshot
+        return try SkyScene(time: time, observer: observer, catalog: catalog ?? .unavailable)
     }
 
     func project(scene: SkyScene, request: SkyFrameRequest, sizes: [String: SkyPoint]) throws -> SkyFrame? {
@@ -462,7 +485,7 @@ private struct SkyMapSurface: View {
 extension SolarSystemBody {
     fileprivate var message: MessageKey {
         switch self {
-        case .sun: .directionSun
+        case .sun: .skySun
         case .moon: .skyMoon
         case .mercury: .skyMercury
         case .venus: .skyVenus

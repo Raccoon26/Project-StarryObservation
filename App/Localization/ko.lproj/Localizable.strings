@@ -62,7 +62,7 @@
 "direction.longitude" = "경도";
 "direction.invalidObserver" = "위도는 −90°에서 90°, 경도는 −180°에서 180° 사이로 입력하세요.";
 "direction.clearObserver" = "관측 위치 지우기";
-"direction.sun" = "현재 태양 위치";
+"direction.sun" = "계산한 태양 위치";
 "direction.sunWarning" = "태양 근처입니다. 적합한 태양 관측용 필터를 장착하지 않은 망원경이나 쌍안경을 이쪽으로 향하지 마세요.";
 "direction.retry" = "센서 다시 시작";
 "direction.locationReason" = "위치 정보로 기기가 진북을 찾습니다. 이 화면이 활성화된 동안 사용합니다.";
@@ -128,3 +128,4 @@
 "sky.uranus" = "천왕성";
 "sky.neptune" = "해왕성";
 "sky.pluto" = "명왕성";
+"sky.sun" = "태양";

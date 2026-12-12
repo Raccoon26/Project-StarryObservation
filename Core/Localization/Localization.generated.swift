@@ -126,6 +126,7 @@ public enum MessageKey: String, CaseIterable, Sendable {
     case skyUranus = "sky.uranus"
     case skyNeptune = "sky.neptune"
     case skyPluto = "sky.pluto"
+    case skySun = "sky.sun"
 }
 
 public enum CountMessage: String, CaseIterable, Sendable {

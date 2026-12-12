@@ -20,18 +20,18 @@ final class ShellTests: XCTestCase {
         zoom.tap()
         XCTAssertEqual(app.staticTexts["sky.fov"].label, "80°")
         attachScreenshot("DEV07-Sky-Calculated")
-        let list = app.buttons["Solar System bodies"]
-        reveal(list, in: content)
-        XCTAssertTrue(list.isHittable)
+        let list = app.buttons["sky.bodies"]
+        XCTAssertTrue(list.waitForExistence(timeout: 6))
         list.tap()
         let sun = app.buttons["sky.body.solar:sun"]
         reveal(sun, in: content)
         XCTAssertTrue(sun.isHittable)
         sun.tap()
-        XCTAssertTrue(app.staticTexts["sky.solarSafety"].exists)
+        let warning = app.staticTexts["sky.solarSafety"]
+        XCTAssertTrue(warning.waitForExistence(timeout: 6))
         XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
-        reveal(reset, in: content)
-        reset.tap()
+        reveal(warning, in: content)
+        attachScreenshot("DEV07-Sun-Safety")
     }
 
     @MainActor
@@ -41,7 +41,7 @@ final class ShellTests: XCTestCase {
         app.launch()
         app.buttons["tab.sky"].tap()
         XCTAssertTrue(app.staticTexts["sky.context"].label.contains("latitude and longitude"))
-        XCTAssertFalse(app.buttons["Solar System bodies"].exists)
+        XCTAssertFalse(app.buttons["sky.bodies"].exists)
         let zoom = app.buttons["sky.zoomOut"]
         let content = app.scrollViews["page.content"]
         let reset = app.buttons["sky.reset"]
@@ -93,7 +93,7 @@ final class ShellTests: XCTestCase {
         let reset = app.buttons["direction.reset"]
         reveal(reset, in: content)
         reset.tap()
-        content.swipeDown()
+        scrollSky(content, towardEnd: false)
         let more = app.buttons["direction.azPlus"]
         reveal(more, in: content)
         XCTAssertTrue(more.isHittable)
@@ -126,7 +126,7 @@ final class ShellTests: XCTestCase {
         reset.tap()
         for _ in 0..<4 {
             if more.isHittable && more.frame.minY >= content.frame.minY { break }
-            content.swipeDown()
+            scrollSky(content, towardEnd: false)
         }
         XCTAssertTrue(more.isHittable)
         more.tap()
@@ -402,14 +402,22 @@ final class ShellTests: XCTestCase {
         for _ in 0..<8 {
             if element.exists && element.isHittable && element.frame.maxY <= scrollView.frame.maxY { break }
             if scrollView.descendants(matching: .any)["sky.map"].exists {
-                // Pan gestures own the chart. Use the surrounding scroll margin.
-                let bottom = scrollView.coordinate(withNormalizedOffset: CGVector(dx: 0.025, dy: 0.75))
-                let top = scrollView.coordinate(withNormalizedOffset: CGVector(dx: 0.025, dy: 0.25))
-                bottom.press(forDuration: 0.05, thenDragTo: top)
+                let towardEnd = !element.exists || element.frame.midY >= scrollView.frame.midY
+                scrollSky(scrollView, towardEnd: towardEnd)
             } else {
                 scrollView.swipeUp()
             }
         }
+    }
+
+    @MainActor
+    private func scrollSky(_ scrollView: XCUIElement, towardEnd: Bool) {
+        // The chart consumes pan gestures. Scroll from the margin beside it.
+        let origin = scrollView.coordinate(withNormalizedOffset: .zero)
+        let height = scrollView.frame.height
+        let bottom = origin.withOffset(CGVector(dx: 8, dy: height * 0.75))
+        let top = origin.withOffset(CGVector(dx: 8, dy: height * 0.25))
+        (towardEnd ? bottom : top).press(forDuration: 0.05, thenDragTo: towardEnd ? top : bottom)
     }
 
     @MainActor

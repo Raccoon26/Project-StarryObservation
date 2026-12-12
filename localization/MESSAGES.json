@@ -124,7 +124,8 @@
     "skySaturn": "sky.saturn",
     "skyUranus": "sky.uranus",
     "skyNeptune": "sky.neptune",
-    "skyPluto": "sky.pluto"
+    "skyPluto": "sky.pluto",
+    "skySun": "sky.sun"
   },
   "plurals": {
     "languageMatches": {

@@ -62,7 +62,7 @@
 "direction.longitude" = "經度";
 "direction.invalidObserver" = "請輸入 −90° 至 90° 的緯度，以及 −180° 至 180° 的經度。";
 "direction.clearObserver" = "清除觀測地點";
-"direction.sun" = "目前太陽位置";
+"direction.sun" = "計算的太陽位置";
 "direction.sunWarning" = "方向接近太陽。請勿將未裝上適用太陽濾鏡的望遠鏡或雙筒望遠鏡朝向該方向。";
 "direction.retry" = "重新啟動感測器";
 "direction.locationReason" = "位置資訊可協助裝置判定真北，只會在此畫面使用時存取。";
@@ -128,3 +128,4 @@
 "sky.uranus" = "天王星";
 "sky.neptune" = "海王星";
 "sky.pluto" = "冥王星";
+"sky.sun" = "太陽";
