@@ -8,3 +8,5 @@
 - [ ] TestFlight internal/external testing, real device outdoor capture, long-session reliability, migration/backup/restore, offline and accessibility, crash/thermal checks; fix blockers.
 - [ ] Archive release build, signing, build number and version 1.0.0; no design ref files/test fixtures/secrets/test ads in production; review notes explain offline core, optional IAP, limitations, permissions. Submit only with user authorization.
 - [ ] Release plan, rollback/patch, issue reporting, user support; no unsupported promise of partnerships. Track release status and post-release defects. Android later, separate platform review.
+
+- [ ] Verify the exact approved source, field, asset and platform scopes against a reviewed manifest and tested payload. Publish required license, offline attribution, change notices and associated derivative database terms. Confirm compatible EULA and technical measures at release. Check that invalid activation preserves the previous catalog and user records. [Delivery policy](DATA_DISTRIBUTION_POLICY.md)

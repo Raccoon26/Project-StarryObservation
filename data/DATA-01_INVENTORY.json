@@ -1,0 +1,474 @@
+{
+  "constellation_reference": {
+    "artifacts": [
+      {
+        "epoch": "B1875",
+        "file": "bound_18.dat",
+        "region_labels": 89,
+        "rows": 1565,
+        "sha256": "3f563d0e3002a410afbc551791db6297cbfc3d291a20deb18f1fd7b4df60d7b8",
+        "size": 40690,
+        "url": "https://vizier.cfa.harvard.edu/vizier/ftp/cats/6/49/bound_18.dat"
+      },
+      {
+        "epoch": "J2000",
+        "file": "bound_20.dat.gz",
+        "region_labels": 89,
+        "rows": 12948,
+        "sha256": "879cd6e7a1c908f1e19a5f5fe8cc75fb1d1077564e3890f9152a3680affe9aac",
+        "size": 121254,
+        "url": "https://vizier.cfa.harvard.edu/vizier/ftp/cats/6/49/bound_20.dat.gz"
+      },
+      {
+        "epoch": "B1875 adjacent",
+        "file": "constbnd.dat",
+        "region_labels": 89,
+        "rows": 1651,
+        "sha256": "865cdf4218f676eb304587c75c63231948d29cd0abe6892a8a8130c1c4fe3592",
+        "size": 45825,
+        "url": "https://vizier.cfa.harvard.edu/vizier/ftp/cats/6/49/constbnd.dat"
+      },
+      {
+        "epoch": "B1875 membership",
+        "file": "data.dat",
+        "region_labels": 88,
+        "rows": 357,
+        "sha256": "daf9e2b39ec57446d862a445276ae2ea50490ee455540972906098f5f9187957",
+        "size": 10710,
+        "url": "https://vizier.cfa.harvard.edu/vizier/ftp/cats/6/42/data.dat"
+      }
+    ],
+    "review_status": "REFERENCE_ONLY"
+  },
+  "hyg": {
+    "component_indicators": 1083,
+    "coordinate_candidates": 119613,
+    "coordinate_representation_conflicts": 2,
+    "distance_sentinel": 10224,
+    "duplicate_primary_keys": 0,
+    "identifier_collision_groups": {
+      "bf": 34,
+      "gl": 0,
+      "hd": 58,
+      "hip": 0,
+      "hr": 11,
+      "proper": 0
+    },
+    "issue_examples": {
+      "parallel_coordinate_disagreement": [
+        {
+          "file": "hyg",
+          "record": 119601
+        },
+        {
+          "file": "hyg",
+          "record": 119610
+        }
+      ],
+      "parallel_proper_motion_disagreement": [
+        {
+          "file": "hyg",
+          "record": 87666
+        },
+        {
+          "file": "hyg",
+          "record": 119601
+        },
+        {
+          "file": "hyg",
+          "record": 119602
+        },
+        {
+          "file": "hyg",
+          "record": 119603
+        },
+        {
+          "file": "hyg",
+          "record": 119604
+        }
+      ]
+    },
+    "issues": {
+      "parallel_coordinate_disagreement": 2,
+      "parallel_proper_motion_disagreement": 16
+    },
+    "max_decimal_vs_radian_axis_difference_degrees": 0.15635912618329684,
+    "max_decimal_vs_radian_motion_difference_mas_year": 1100.712111702745,
+    "non_solar_rows": 119613,
+    "nulls": {
+      "ci": 1890,
+      "distance_pc": 10224
+    },
+    "positive_usable_distance": 109389,
+    "proper_motion_representation_conflicts": 16,
+    "proper_names": 548,
+    "ranges": {
+      "absmag": [
+        -16.23,
+        19.629
+      ],
+      "ci": [
+        -0.4,
+        5.46
+      ],
+      "dec_degrees": [
+        -89.782428,
+        89.569427
+      ],
+      "distance_pc": [
+        1.2959,
+        990.099
+      ],
+      "mag": [
+        -1.44,
+        21.0
+      ],
+      "pmdec": [
+        -5813.0,
+        9999.99
+      ],
+      "pmra": [
+        -4432.65,
+        6767.26
+      ],
+      "ra_degrees": [
+        0.0009,
+        359.97891
+      ],
+      "rv": [
+        -386.9,
+        471.0
+      ]
+    },
+    "raw_empty_fields": {
+      "base": 118531,
+      "bayer": 118075,
+      "bf": 116513,
+      "ci": 1890,
+      "con": 1,
+      "flam": 116877,
+      "gl": 115815,
+      "hd": 20731,
+      "hip": 1663,
+      "hr": 110574,
+      "proper": 119065,
+      "spect": 3048,
+      "var": 113622,
+      "var_max": 102623,
+      "var_min": 102623
+    },
+    "rows": 119614,
+    "solar_rows": 1
+  },
+  "openngc": {
+    "duplicate_primary_keys": 0,
+    "files": {
+      "openngc-addendum": {
+        "designation_rows_without_coordinates": 0,
+        "dso_coordinate_candidates": 62,
+        "raw_empty_fields": {
+          "B-Mag": 18,
+          "Common names": 44,
+          "Cstar B-Mag": 64,
+          "Cstar Names": 64,
+          "Cstar U-Mag": 64,
+          "Cstar V-Mag": 64,
+          "H-Mag": 33,
+          "Hubble": 24,
+          "IC": 64,
+          "Identifiers": 10,
+          "J-Mag": 33,
+          "K-Mag": 29,
+          "M": 61,
+          "MajAx": 3,
+          "MinAx": 20,
+          "NED notes": 50,
+          "NGC": 64,
+          "OpenNGC notes": 63,
+          "Pax": 47,
+          "Pm-Dec": 38,
+          "Pm-RA": 38,
+          "PosAng": 22,
+          "RadVel": 8,
+          "Redshift": 8,
+          "SurfBr": 24,
+          "V-Mag": 10
+        },
+        "rows": 64,
+        "types": {
+          "**": 1,
+          "*Ass": 2,
+          "DrkN": 2,
+          "Dup": 1,
+          "G": 40,
+          "GCl": 4,
+          "GGroup": 2,
+          "HII": 1,
+          "OCl": 11
+        },
+        "uncertain_other": 0
+      },
+      "openngc-main": {
+        "designation_rows_without_coordinates": 7,
+        "dso_coordinate_candidates": 12097,
+        "raw_empty_fields": {
+          "B-Mag": 2634,
+          "Common names": 13838,
+          "Const": 7,
+          "Cstar B-Mag": 13858,
+          "Cstar Names": 13882,
+          "Cstar U-Mag": 13953,
+          "Cstar V-Mag": 13873,
+          "Dec": 7,
+          "H-Mag": 4276,
+          "Hubble": 3808,
+          "IC": 13509,
+          "Identifiers": 1788,
+          "J-Mag": 4317,
+          "K-Mag": 4317,
+          "M": 13862,
+          "MajAx": 1959,
+          "MinAx": 2921,
+          "NED notes": 11683,
+          "NGC": 13061,
+          "OpenNGC notes": 13756,
+          "Pax": 13249,
+          "Pm-Dec": 12925,
+          "Pm-RA": 12925,
+          "PosAng": 3236,
+          "RA": 7,
+          "RadVel": 3386,
+          "Redshift": 3386,
+          "SurfBr": 3742,
+          "V-Mag": 9755
+        },
+        "rows": 13969,
+        "types": {
+          "*": 546,
+          "**": 243,
+          "*Ass": 62,
+          "Cl+N": 67,
+          "Dup": 651,
+          "EmN": 8,
+          "G": 10481,
+          "GCl": 204,
+          "GGroup": 11,
+          "GPair": 231,
+          "GTrpl": 26,
+          "HII": 82,
+          "Neb": 94,
+          "NonEx": 10,
+          "Nova": 3,
+          "OCl": 652,
+          "Other": 419,
+          "PN": 130,
+          "RfN": 38,
+          "SNR": 11
+        },
+        "uncertain_other": 419
+      }
+    },
+    "flagged_dup_with_any_candidate_target": 649,
+    "flagged_dup_without_one_candidate": 3,
+    "issue_examples": {},
+    "issues": {},
+    "m40": [
+      [
+        "openngc-addendum",
+        "M040"
+      ]
+    ],
+    "m45": [
+      [
+        "openngc-addendum",
+        "Mel022"
+      ]
+    ],
+    "messier_ids": 109,
+    "messier_multiple_claims": [
+      101
+    ],
+    "missing_messier": [
+      102
+    ],
+    "nulls": {
+      "B-Mag": 2652,
+      "H-Mag": 4309,
+      "J-Mag": 4350,
+      "K-Mag": 4346,
+      "MajAx": 1962,
+      "MinAx": 2941,
+      "Pax": 13296,
+      "Pm-RA": 12963,
+      "V-Mag": 9765
+    },
+    "producer_counts_by_field": {
+      "B-Mag": {
+        "2": 791,
+        "3": 10590
+      },
+      "Const": {
+        "99": 14026
+      },
+      "Cstar B-Mag": {
+        "8": 111
+      },
+      "Cstar U-Mag": {
+        "8": 16
+      },
+      "Cstar V-Mag": {
+        "8": 96
+      },
+      "Dec": {
+        "1": 13933,
+        "2": 27,
+        "3": 2,
+        "4": 48,
+        "99": 16
+      },
+      "H-Mag": {
+        "2": 9724
+      },
+      "Hubble": {
+        "3": 10201
+      },
+      "J-Mag": {
+        "2": 9683
+      },
+      "K-Mag": {
+        "2": 9687
+      },
+      "MajAx": {
+        "11": 1,
+        "2": 60,
+        "3": 10552,
+        "4": 1,
+        "5": 579,
+        "6": 47,
+        "7": 330,
+        "8": 115,
+        "9": 91,
+        "99": 295
+      },
+      "MinAx": {
+        "2": 59,
+        "3": 10531,
+        "4": 1,
+        "6": 47,
+        "7": 330,
+        "9": 79,
+        "99": 44
+      },
+      "Pax": {
+        "2": 737
+      },
+      "Pm-Dec": {
+        "2": 1070
+      },
+      "Pm-RA": {
+        "2": 1070
+      },
+      "PosAng": {
+        "2": 53,
+        "3": 10463,
+        "6": 16,
+        "7": 204,
+        "99": 38
+      },
+      "RA": {
+        "1": 13933,
+        "2": 27,
+        "3": 2,
+        "4": 48,
+        "99": 16
+      },
+      "RadVel": {
+        "1": 2,
+        "2": 10637
+      },
+      "Redshift": {
+        "1": 2,
+        "2": 10637
+      },
+      "SurfBr": {
+        "3": 10267
+      },
+      "Type": {
+        "1": 13939,
+        "2": 23,
+        "4": 51,
+        "99": 20
+      },
+      "V-Mag": {
+        "10": 9,
+        "2": 1066,
+        "3": 3193
+      }
+    },
+    "ranges": {
+      "B-Mag": [
+        0.8,
+        21.01
+      ],
+      "H-Mag": [
+        0.83,
+        16.67
+      ],
+      "J-Mag": [
+        1.11,
+        17.02
+      ],
+      "K-Mag": [
+        0.72,
+        15.76
+      ],
+      "MajAx": [
+        1.2,
+        38760.0
+      ],
+      "MinAx": [
+        1.2,
+        33000.0
+      ],
+      "Pax": [
+        0.003,
+        22.8
+      ],
+      "Pm-RA": [
+        -43.57,
+        104.92
+      ],
+      "V-Mag": [
+        0.29,
+        20.41
+      ],
+      "dec_degrees": [
+        -89.33452777777778,
+        89.09305555555555
+      ],
+      "ra_degrees": [
+        0.03825,
+        359.9605833333333
+      ]
+    },
+    "rows": 14033
+  },
+  "published_rows": 0,
+  "receipts": {
+    "hyg-v44": {
+      "sha256": "00b349893b9a53106dd488d8371e8d2fa586043e500bb3cdb8bff3931682197d",
+      "size": 13636362,
+      "status": "REVIEW_PENDING"
+    },
+    "openngc-addendum": {
+      "sha256": "1d8f0914e643ada325a5a94d88d8fefad6a4937a2f77cc34f21483af22b11983",
+      "size": 17484,
+      "status": "REVIEW_PENDING"
+    },
+    "openngc-main": {
+      "sha256": "840fe0c9ee1332e551b2e722a0e92726cd7b157914a3d2177602832aadd3aa9e",
+      "size": 3876288,
+      "status": "REVIEW_PENDING"
+    }
+  }
+}

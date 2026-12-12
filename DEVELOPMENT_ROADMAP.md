@@ -80,3 +80,10 @@ DEV-00R reconciles the DEV-00 gate under the existing foundation branch and PR. 
 - DEV-02/15 and QA-05 own **H00-11**. DEV-02R verifies the shell on iOS 18.0, DEV-15 verifies camera capabilities on compatible physical hardware at the floor, and QA-05 verifies the integrated product and release configuration. DEV-01, QA-01 and RELEASE-01 own **H00-12**.
 
 A gate owned by multiple stages needs evidence appropriate to each stage. The QA and release owners validate the integrated product and approval status. These assignments preserve the original 62 stages and final quality criteria.
+
+## Data source gates
+
+- DATA-01 remains partial while essential stellar and constellation rights or schema gates are open. DATA-02 may enter formally after licensed fixed-star inputs are evidenced and DATA-01 closes.
+- DATA-03 owns lawful boundary artifacts, topology and revision plus Sun/Moon/planet validation. DATA-04 owns rights, completeness and audited identity for Messier/NGC/IC.
+- DATA-05 owns per-product event and orbit rights, validity windows and stale behavior. DATA-06 owns scientific copy, credits and image rights. DATA-07 owns reviewed locale search aliases and reproducible Swift normalizations. DATA-08 owns solver input provenance, redistribution and quality.
+- DEV-07 and QA-02 retain scientifically tested offline catalog dependencies. QA-05 and RELEASE-02/03 verify exact licensed assets, App Store delivery conditions and the distributable manifest. [Data gates](REQUIREMENTS_MATRIX.md#data-01-traceability)

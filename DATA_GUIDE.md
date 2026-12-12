@@ -15,3 +15,7 @@ The synthetic benchmark and test fixtures are isolated, ineligible for productio
 ## DEV-05 validated calculation contract
 
 Use ICRS, explicit TT Julian epochs, east-positive site longitude, and named units. Record RA proper-motion conventions in field provenance using `mu-alpha-cos-delta` or `d-alpha-dt`. Preserve NULL and measurement uncertainties. Moving models must declare source versions and validity intervals; available records alone do not enable a propagator. The independent DEV-05 numeric fixtures are confined to tests. DATA-01–08 still own licensed operating data and scientific review. [Reference provenance](EPHEMERIS_VALIDATION.md)
+
+## DATA-01 source admission
+
+Use the [source registry](data/SOURCE_REGISTRY.json), [audit](DATA_SOURCE_AUDIT.md), [license matrix](DATA_LICENSE_MATRIX.md) and [distribution policy](DATA_DISTRIBUTION_POLICY.md) together. DATA-02 needs a commercial stellar field grant or a verified replacement. DATA-03 needs an exact lawful boundary dataset and versioned geometry. DATA-04 needs field-level OpenNGC and Messier crosswalk review. DATA-05–08 retain the [source, science, locale and index gates](DEVELOPMENT_ROADMAP.md#data-source-gates).

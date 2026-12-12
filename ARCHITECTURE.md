@@ -55,3 +55,7 @@ Android reuse means algorithm specs/fixtures, camera-independent contracts and t
 A Foundation-only route model and reducer in `Core/Navigation` own five independent paths, context IDs, presentation policy, safe exit acknowledgements and versioned checkpoint validation. `App/Navigation` handles the selected SwiftUI stack, route render lifecycle, viewport anchors and app-private persistence. Service lifecycle and protected real capture recovery remain with the owning features. See [navigation architecture](NAVIGATION_ARCHITECTURE.md) and [minimum-runtime evidence](DEV-02R_VERIFICATION.md#h00-11-runtime-verification).
 
 DEV-06 adds quaternion-based [device orientation](SENSOR_ARCHITECTURE.md), foreground Core Motion and contextual Core Location. Astronomy and rendering remain separately scheduled. The Sky shell exposes localized manual fallback and an independent observer input while production rendering remains DEV-07.
+
+## DATA-01 developer tooling
+
+External acquisition and offline catalog building are separate entry points. The latter uses Core's catalog v1 SQL and a release receipt with pinned upstream bytes, reviewed stable identity, per-field provenance and a verified publication scope. This layer is independent of SwiftUI, sensors, startup, user DB and ad eligibility. [Import architecture](DATA_IMPORT_ARCHITECTURE.md) · [Schema crosswalk](DATA_SCHEMA_VALIDATION.md)

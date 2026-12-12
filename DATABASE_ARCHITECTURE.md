@@ -24,3 +24,7 @@ A future update path can stage a verified immutable version alongside the curren
 See [schema](DATABASE_SCHEMA.md), [migration policy](DATA_MIGRATION_POLICY.md) and [verification](DEV-04_VERIFICATION.md).
 
 The DEV-05 catalog adapter reads the v1 astrometry tables, source versions and field provenance without changing the user schema. It distinguishes unsupported frames, incomplete measurements and orbital model validity. [Astronomical coordinate and catalog convention](ASTRONOMY_COORDINATE_SYSTEMS.md)
+
+## Developer catalog validation
+
+[DATA-01's offline tools](DATA_IMPORT_ARCHITECTURE.md) build catalog v1 from reviewed normalized input and verify the exact Swift-owned DDL, foreign keys and file and semantic digests. Catalog, user DB and source versions evolve independently. A trusted manifest digest and reviewed licensing are required before future activation. Failed validation preserves the previous catalog and user database. Catalog activation remains a separate product task.
