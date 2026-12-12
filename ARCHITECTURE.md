@@ -59,3 +59,7 @@ DEV-06 adds quaternion-based [device orientation](SENSOR_ARCHITECTURE.md), foreg
 ## DEV-07 sky renderer
 
 The protected Sky root consumes a portable projection and immutable context-scoped catalog snapshot. The app drives SwiftUI Canvas from independent ephemeris, sensor and frame preparation, and inputs use the existing design tokens and direction preferences. SQLite and user storage are unchanged. Production renders the existing ephemeris with a distinct unavailable catalog state. [Renderer](SKY_RENDERER_ARCHITECTURE.md) · [Dataset contract](DATA_INTEGRATION_CONTRACT.md)
+
+## DEV-08 search and favorites
+
+StarryCore separates query input, catalog identity, result ranking, page-scoped geometry and persisted favorites. The SwiftUI shell connects the protected search and result destinations to the same map engine and DEV-04 user database. The current production provider serves the ten live Solar System bodies. [Search design](SEARCH_ARCHITECTURE.md) · [Favorites design](FAVORITES_ARCHITECTURE.md)

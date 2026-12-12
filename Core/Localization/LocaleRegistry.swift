@@ -26,6 +26,24 @@ public struct LocaleEntry: Sendable, Identifiable {
     public let science: TranslationReview
     public let releaseReady: Bool
 
+    public init(id: String, autonym: String, script: String, direction: LocaleDirection, regions: [String],
+                selection: LocaleSelection, resource: LocaleResource, review: TranslationReview, aliases: [String],
+                cardinal: CardinalRule?, fallback: [String], science: TranslationReview, releaseReady: Bool) {
+        self.id = id
+        self.autonym = autonym
+        self.script = script
+        self.direction = direction
+        self.regions = regions
+        self.selection = selection
+        self.resource = resource
+        self.review = review
+        self.aliases = aliases
+        self.cardinal = cardinal
+        self.fallback = fallback
+        self.science = science
+        self.releaseReady = releaseReady
+    }
+
     public var isSelectable: Bool {
         resource == .installed && ((selection == .existingShell && LocaleRegistry.existingShell.contains(id)) ||
                                   (selection == .approved && review == .reviewed))

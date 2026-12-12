@@ -7,6 +7,8 @@ struct SkyMapScreen: View {
     let language: AppLanguage
     let active: Bool
     var provider: any SkyCatalogProvider = UnavailableSkyCatalog()
+    var focusedID: NavigationID?
+    var favorites: SearchFavorites?
 
     @AppStorage("starry.direction.manual") private var manual = ManualOrientation.initial
     @AppStorage("starry.sky.options") private var preferences = SkyPreferences()
@@ -29,20 +31,21 @@ struct SkyMapScreen: View {
     @State private var manualViewportOverride = false
     @State private var zoom = 1.0
     @State private var worker = SkyMapWorker()
+    @State private var focusCenter: ManualOrientation?
 
     private var tracked: DevicePose? {
-        guard !manualViewportOverride, observer?.latitudeDegrees.magnitude != 90 else { return nil }
+        guard focusedID == nil, !manualViewportOverride, observer?.latitudeDegrees.magnitude != 90 else { return nil }
         return SkyDirection.trackedPose(sensors.displayedPose, quality: sensors.quality, manual: sensors.manualSelected)
     }
 
-    private var observer: ObserverLocation? {
+    static func observationLocation(_ sensors: DeviceSensorCoordinator) -> ObserverLocation? {
         #if DEBUG
         if let preview = Self.preview { return preview }
         #endif
         return sensors.manualObserver ?? sensors.deviceSkyObserver
     }
 
-    private var fixedTime: Date? {
+    static func observationTime(_ savedTime: Double) -> Date? {
         #if DEBUG
         if Self.preview != nil, savedTime == 0 {
             return try? AstronomyTime.utc(year: 2025, month: 1, day: 15, hour: 9).instant
@@ -53,11 +56,34 @@ struct SkyMapScreen: View {
         return (AstronomyTime.start..<AstronomyTime.end).contains(date) ? date : nil
     }
 
-    private var currentPreferences: SkyPreferences { preferences.zoomed(by: zoom) }
+    private var observer: ObserverLocation? { Self.observationLocation(sensors) }
+    private var fixedTime: Date? { Self.observationTime(savedTime) }
+
+    private var currentPreferences: SkyPreferences {
+        var shown = preferences.zoomed(by: zoom)
+        if focusedID != nil {
+            shown.categories.insert(.solarSystem)
+            shown.belowHorizon = true
+        }
+        return shown
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
-            if scene.catalog.availability == .unavailable {
+            if let focusedID, let body = SolarSystemBody(navigationID: focusedID) {
+                if body == .sun {
+                    DesignCard {
+                        DesignStatePanel(status: .warning, title: language.text(.searchSunWarning))
+                            .accessibilityIdentifier("search.sunWarning")
+                    }
+                }
+                if let favorites {
+                    FavoriteControl(id: focusedID, name: language.text(body.message),
+                                    language: language, favorites: favorites)
+                }
+                if let selectedObject { details(selectedObject) }
+            }
+            if focusedID == nil, scene.catalog.availability == .unavailable {
                 DesignCard {
                     DesignStatePanel(status: .unavailable, title: language.text(.skyCatalogUnavailable))
                         .accessibilityIdentifier("shell.status")
@@ -65,7 +91,7 @@ struct SkyMapScreen: View {
             }
             toolbar
             GeometryReader { geometry in
-                let pose = tracked ?? (drag ?? manual).pose
+                let pose = tracked ?? (drag ?? focusCenter ?? manual).pose
                 let viewport = SkyViewport(width: geometry.size.width, height: geometry.size.height,
                                            fieldOfView: currentPreferences.fieldOfView,
                                            kind: preferences.projection, pose: pose,
@@ -87,7 +113,7 @@ struct SkyMapScreen: View {
             .accessibilityValue(angle(currentPreferences.fieldOfView))
             .accessibilityIdentifier("sky.map")
             controls
-            if let object = selectedObject { details(object) }
+            if focusedID == nil, let object = selectedObject { details(object) }
             displayOptions
             if !scene.bodies.isEmpty { bodyPicker }
             DirectionControls(sensors: sensors, language: language, sun: scene.bodies.first { $0.body == .sun }?.direction)
@@ -101,8 +127,11 @@ struct SkyMapScreen: View {
     private var toolbar: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
             ViewThatFits(in: .horizontal) {
-                HStack { timeLabel; Spacer(minLength: 8); modeButton }
-                VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) { timeLabel; modeButton }
+                HStack { timeLabel; Spacer(minLength: 8); if focusedID == nil { modeButton } }
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+                    timeLabel
+                    if focusedID == nil { modeButton }
+                }
             }
             Text(language.text(referenceKey))
                 .designFont(.secondary)
@@ -188,7 +217,8 @@ struct SkyMapScreen: View {
             iconButton("plus", language.text(.skyZoomIn), id: "sky.zoomIn") { preferences = preferences.zoomed(by: 1.25) }
             iconButton("arrow.counterclockwise", language.text(.directionReset), id: "sky.reset") {
                 takeManualControl()
-                manual = .initial
+                if focusedID != nil { focusCenter = .initial }
+                else { manual = .initial }
                 preferences.fieldOfView = SkyPreferences().fieldOfView
                 selected = nil
             }
@@ -287,8 +317,8 @@ struct SkyMapScreen: View {
 
     private var selectedObject: SkyObject? {
         guard let selected, let object = scene.object(withID: selected),
-              preferences.categories.contains(object.category),
-              preferences.belowHorizon || object.direction.altitudeDegrees >= 0
+              currentPreferences.categories.contains(object.category),
+              currentPreferences.belowHorizon || object.direction.altitudeDegrees >= 0
         else { return nil }
         return object
     }
@@ -299,7 +329,16 @@ struct SkyMapScreen: View {
                 DesignSectionHeader(title: objectTitle(object), symbol: "scope")
                     .accessibilityIdentifier("sky.selection")
                 Text(language.text(.skyCalculated)).designFont(.secondary)
-                if object.body == .sun {
+                if let body = object.body, body != .sun,
+                   let sun = scene.bodies.first(where: { $0.body == .sun }),
+                   let separation = object.direction.separationDegrees(from: sun.direction), separation <= 15 {
+                    DesignStatePanel(status: .warning, title: language.text(.searchSolarReview))
+                        .accessibilityIdentifier("search.solarReview")
+                }
+                if focusedID == nil, let favorites {
+                    FavoriteControl(id: object.id, name: objectTitle(object), language: language, favorites: favorites)
+                }
+                if object.body == .sun && focusedID == nil {
                     DesignStatePanel(status: .warning, title: language.text(.directionSunWarning))
                         .accessibilityIdentifier("sky.solarSafety")
                 }
@@ -319,6 +358,7 @@ struct SkyMapScreen: View {
     }
 
     private func takeManualControl() {
+        guard focusedID == nil else { return }
         if observer?.source == .device && !sensors.manualSelected {
             manualViewportOverride = true
         } else if !sensors.manualSelected {
@@ -336,8 +376,9 @@ struct SkyMapScreen: View {
                       (inset...(height - inset)).contains(start.y) else { return }
                 if dragOrigin == nil {
                     let pointing = tracked?.pointing
-                    dragOrigin = (try? ManualOrientation(azimuthDegrees: pointing?.azimuthDegrees ?? manual.azimuthDegrees,
-                                                         altitudeDegrees: pointing?.altitudeDegrees ?? manual.altitudeDegrees)) ?? manual
+                    let origin = focusCenter ?? manual
+                    dragOrigin = (try? ManualOrientation(azimuthDegrees: pointing?.azimuthDegrees ?? origin.azimuthDegrees,
+                                                         altitudeDegrees: pointing?.altitudeDegrees ?? origin.altitudeDegrees)) ?? origin
                 }
                 let degreesPerPoint = currentPreferences.fieldOfView / min(width, height)
                 drag = try? (dragOrigin ?? manual).moving(azimuth: -Double(value.translation.width) * degreesPerPoint,
@@ -345,7 +386,10 @@ struct SkyMapScreen: View {
                 takeManualControl()
             }
             .onEnded { _ in
-                if let drag { manual = drag }
+                if let drag {
+                    if focusedID != nil { focusCenter = drag }
+                    else { manual = drag }
+                }
                 drag = nil
                 dragOrigin = nil
             }
@@ -373,6 +417,12 @@ struct SkyMapScreen: View {
                     let newScene = try await worker.scene(at: time, observer: observer, provider: provider)
                     try Task.checkCancellation()
                     scene = newScene
+                    if let focusedID, let target = newScene.object(withID: focusedID), selected == nil {
+                        selected = focusedID
+                        let azimuth = target.direction.azimuthDegrees ?? manual.azimuthDegrees
+                        focusCenter = try? ManualOrientation(azimuthDegrees: azimuth,
+                                                            altitudeDegrees: target.direction.altitudeDegrees)
+                    }
                     failed = false
                 } catch {
                     guard !Task.isCancelled else { return }
@@ -460,6 +510,7 @@ private struct SkyMapSurface: View {
 
     @Environment(\.designHitTarget) private var hitTarget
     @State private var worker = SkyMapWorker()
+    @State private var focusCenter: ManualOrientation?
     @State private var frame: SkyFrame?
     @State private var frameEpoch: Int?
 
@@ -487,7 +538,7 @@ private struct SkyMapSurface: View {
 }
 
 extension SolarSystemBody {
-    fileprivate var message: MessageKey {
+    var message: MessageKey {
         switch self {
         case .sun: .skySun
         case .moon: .skyMoon
