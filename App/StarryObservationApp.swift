@@ -10,7 +10,11 @@ struct StarryObservationApp: App {
         WindowGroup {
             #if DEBUG
             let arguments = ProcessInfo.processInfo.arguments
-            if arguments.contains("--dev05-astronomy-diagnostic") {
+            if let index = arguments.firstIndex(of: "--dev07-sky-performance"),
+               arguments.count > index + 1, let count = Int(arguments[index + 1]),
+               [1_000, 133_000, 500_000].contains(count) {
+                SkyPerformancePreview(count: count)
+            } else if arguments.contains("--dev05-astronomy-diagnostic") {
                 AstronomyDiagnosticView()
             } else if let fixtureIndex = arguments.firstIndex(of: "--dev04-storage-smoke"),
                arguments.count > fixtureIndex + 2,
@@ -144,7 +148,7 @@ private struct ObservationTabs: View {
                 }
                 #endif
                 if screen.tab == .sky && screen.route == nil {
-                    DirectionControls(sensors: sensors, language: language, active: directionVisible && scenePhase == .active)
+                    SkyMapScreen(sensors: sensors, language: language, active: directionVisible && scenePhase == .active)
                         .padding(.horizontal, DesignTokens.Spacing.screenInset)
                 }
             }
@@ -177,6 +181,9 @@ private struct ObservationTabs: View {
             }, openSettings: {
                 if let route = ObservationRoute(.settings) { navigation.request(.push(route), originatingAt: screen) }
             })
+        } else if screen.tab == .sky && screen.route == nil {
+            DesignPageHeader(title: language.text(.sky))
+                .padding([.horizontal, .top], DesignTokens.Spacing.screenInset)
         } else {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
                 if let route = screen.route {

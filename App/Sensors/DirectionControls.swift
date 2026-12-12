@@ -5,7 +5,7 @@ import UIKit
 struct DirectionControls: View {
     @ObservedObject var sensors: DeviceSensorCoordinator
     let language: AppLanguage
-    let active: Bool
+    let sun: HorizonDirection?
 
     @AppStorage("starry.direction.manual") private var savedManual = ManualOrientation.initial
     @State private var azimuthInput = ""
@@ -16,7 +16,6 @@ struct DirectionControls: View {
     @State private var showGuide = false
     @State private var directionError = false
     @State private var observerError = false
-    @State private var sun: HorizonDirection?
     @Environment(\.designHitTarget) private var hitTarget
     @Environment(\.designColors) private var colors
     @Environment(\.locale) private var locale
@@ -30,11 +29,6 @@ struct DirectionControls: View {
                 DesignSectionHeader(title: language.text(.directionTitle), symbol: "location.north.circle")
                 DesignStatePanel(status: style, title: language.text(statusKey))
                     .accessibilityIdentifier("direction.status")
-                Button(sensors.manualSelected ? language.text(.directionAutomatic) : language.text(.directionManual)) {
-                    sensors.chooseManual(!sensors.manualSelected)
-                }
-                .buttonStyle(DesignActionStyle())
-                .accessibilityIdentifier("direction.mode")
                 if manualVisible {
                     manualFields
                 } else if let pose = sensors.displayedPose {
@@ -61,19 +55,7 @@ struct DirectionControls: View {
             }
         }
         .background(ScreenOrientationReader(update: sensors.updateContext).allowsHitTesting(false).accessibilityHidden(true))
-        .task(id: active ? sensors.manualObserver : nil) {
-            sun = nil
-            guard active, let observer = sensors.manualObserver else { return }
-            while !Task.isCancelled {
-                let result = await Task.detached(priority: .utility) {
-                    guard let time = try? AstronomyTime(Date()) else { return nil as HorizonDirection? }
-                    return try? OfflineAstronomy.position(of: .sun, at: time, observer: observer).airlessHorizon
-                }.value
-                guard !Task.isCancelled else { return }
-                sun = result
-                try? await Task.sleep(for: .seconds(30))
-            }
-        }
+
     }
 
     #if DEBUG

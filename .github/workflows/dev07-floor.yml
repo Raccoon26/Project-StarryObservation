@@ -1,0 +1,66 @@
+name: DEV-07 exact iOS 18.0
+
+on:
+  push:
+    branches: [dev/dev-07-sky-renderer]
+    paths-ignore: ['**.md']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev07-ios18
+  cancel-in-progress: true
+
+jobs:
+  floor:
+    name: ARM iOS 18.0 renderer and shell
+    runs-on: macos-15
+    timeout-minutes: 70
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      STARRY_IOS_RUNTIME_VERSION: "18.0"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Initialize CoreSimulator and build the candidate
+        run: |
+          export STARRY_IOS_EVIDENCE="$RUNNER_TEMP/dev07-floor"
+          printf 'STARRY_IOS_EVIDENCE=%s\n' "$STARRY_IOS_EVIDENCE" >> "$GITHUB_ENV"
+          uname -m
+          sw_vers
+          xcodebuild -version
+          if ! xcrun simctl list runtimes; then
+            sudo env DEVELOPER_DIR="$DEVELOPER_DIR" xcodebuild -runFirstLaunch
+            xcrun simctl list runtimes
+          fi
+          xcodebuild -project StarryObservation.xcodeproj -scheme StarryObservation \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath "$STARRY_IOS_EVIDENCE/device" CODE_SIGNING_ALLOWED=NO -quiet build
+          xcodebuild -project StarryObservation.xcodeproj -scheme StarryObservation \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$STARRY_IOS_EVIDENCE/simulator" CODE_SIGNING_ALLOWED=NO -quiet build
+      - name: Install official iOS 18.0 simulator
+        run: |
+          if ! xcodebuild -downloadPlatform iOS -buildVersion 18.0; then
+            export_dir="$RUNNER_TEMP/dev07-ios18-image"
+            mkdir -p "$export_dir"
+            xcodebuild -downloadPlatform iOS -buildVersion 18.0 -exportPath "$export_dir"
+            images=("$export_dir"/*.dmg "$export_dir"/*.exportedBundle)
+            imported=false
+            for image in "${images[@]}"; do
+              if [[ -e "$image" ]]; then
+                xcodebuild -importPlatform "$image"
+                imported=true
+                break
+              fi
+            done
+            test "$imported" = true
+          fi
+          xcrun simctl list runtimes -j | python3 -c \
+            'import json,sys; assert any(r.get("version") == "18.0" and r.get("buildversion") == "22A3351" and r.get("isAvailable") for r in json.load(sys.stdin)["runtimes"])'
+          simulator=$(xcrun simctl create 'DEV-07 iPhone 16' com.apple.CoreSimulator.SimDeviceType.iPhone-16 com.apple.CoreSimulator.SimRuntime.iOS-18-0)
+          echo "STARRY_SIMULATOR_ID=$simulator" >> "$GITHUB_ENV"
+          xcrun simctl boot "$simulator"
+          xcrun simctl bootstatus "$simulator" -b
+      - name: Verify exact-floor UI and Release
+        run: sh scripts/check-ios.sh

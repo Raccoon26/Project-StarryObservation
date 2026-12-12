@@ -65,10 +65,12 @@ for fixture in (b"--dev01-gallery", b"--dev01-banner", b"Banner layout fixture",
                 b"--dev03-language-preview", "Alle verfügbaren Anzeigesprachen durchsuchen".encode(),
                 b"--dev04-storage-smoke", b"DEV04-Fixture-", b"DEV04 synthetic observation",
                 b"--dev05-astronomy-diagnostic", b"DEV05 astronomy PASS",
-                b"--dev06-sensor-diagnostic", b"DEV06 sensor diagnostic"):
+                b"--dev06-sensor-diagnostic", b"DEV06 sensor diagnostic",
+                b"--dev07-sky-preview", b"--dev07-synthetic-sky", b"DEV07 preview", b"DEV07 synthetic sky",
+                b"--dev07-sky-performance"):
     if fixture in binary:
         raise SystemExit(f"Debug design fixture present in release binary: {fixture!r}")
-if any(path.suffix.lower() in {".sqlite", ".sqlite3", ".db", ".stack"} for path in app.rglob("*")):
+if any(path.suffix.lower() in {".sqlite", ".sqlite3", ".db", ".stack", ".csv", ".gz", ".fits"} for path in app.rglob("*")):
     raise SystemExit("Unexpected test/catalog database or checkpoint in Release")
 if any(path.name in {"solar-system.json", "stellar.json"} for path in app.rglob("*.json")):
     raise SystemExit("Unexpected astronomy reference fixture in Release")
@@ -119,6 +121,26 @@ xcodebuild -project StarryObservation.xcodeproj -scheme StarryObservation \
     CODE_SIGNING_ALLOWED=NO -quiet test || test_status=$?
 if [ -f "$scratch/ui.xcresult/Info.plist" ]; then
     xcrun xcresulttool get test-results summary --path "$scratch/ui.xcresult" || true
+    if [ "$test_status" -ne 0 ] &&
+        xcrun xcresulttool get test-results tests --path "$scratch/ui.xcresult" > "$scratch/test-tree.json"; then
+        python3 - "$scratch/test-tree.json" <<'DETAILS'
+import json
+import sys
+
+def failures(nodes, test=""):
+    for node in nodes:
+        name = node.get("name", "")
+        kind = node.get("nodeType")
+        current = name if kind == "Test Case" else test
+        if kind == "Failure Message" and current:
+            line = node.get("sourceLocation", {}).get("lineNumber")
+            print(f"UI test {current} at line {line}: {name}")
+        failures(node.get("children", []), current)
+
+with open(sys.argv[1], encoding="utf-8") as tree:
+    failures(json.load(tree).get("testNodes", []))
+DETAILS
+    fi
     if xcrun xcresulttool export attachments --test-id 'ShellTests/testDEV05AstronomyRunsOfflineInDebugDiagnostic()' \
         --path "$scratch/ui.xcresult" --output-path "$scratch/astronomy-evidence" >/dev/null 2>&1; then
         python3 - "$scratch/astronomy-evidence" <<'ASTRO'

@@ -77,3 +77,7 @@ Run `python3 scripts/audit_astronomy.py`, `sh scripts/check-foundation.sh` and `
 Run `swift test --filter Orientation` for known-axis quaternion math, reference and quality policy, manual alignment, bounded filtering and discarded generations. Run `SensorBenchmark` in optimized mode for synthetic latency and memory. Use the ordinary UI suite and exact iOS 18.0 runner for actual platform capability fallback, manual controls, protection and relaunch. Compact RTL and Dynamic Type additionally exercise the fixed physical sign.
 
 For S06-01, DEV-09 and QA-02 use the separate [physical direction protocol](SENSOR_ACCURACY.md#required-follow-up-s06-01). Track DEV-11 optical accuracy and DEV-38 power and sustained resource measurements separately. Existing H00-01–12 remain required.
+
+## DEV-07 map software
+
+Run the portable SkyRenderer tests and `scripts/check-ios.sh` on latest available and exactly iOS 18.0. Check the twenty-two existing UI cases together with the added sky cases. Validate offline calculation without observer and with an explicitly supplied observer, projection continuity, indexed culling equivalence, remote-dataset failure, persisted manual options, Sun safety, night, Dynamic Type and protected route banners. Release checks exclude Debug fixtures, external datasets and mock assets. Compare actual chart screenshots to the approved map, navigation, night and accessibility references. [Renderer verification](DEV-07_VERIFICATION.md)
