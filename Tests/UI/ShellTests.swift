@@ -3,6 +3,82 @@ import XCTest
 final class ShellTests: XCTestCase {
     #if targetEnvironment(simulator)
     @MainActor
+    func testDEV07CalculatedSkyZoomAndSolarSafety() {
+        let app = newApp()
+        app.launchArguments = ["-starry.locale", "en", "--dev07-sky-preview", "--dev01-banner"]
+        app.launch()
+        app.buttons["tab.sky"].tap()
+        XCTAssertTrue(app.staticTexts["sky.preview"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts["shell.status"].label.contains("catalogs are pending"))
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        let content = app.scrollViews["page.content"]
+        let zoom = app.buttons["sky.zoomIn"]
+        let reset = app.buttons["sky.reset"]
+        reveal(reset, in: content)
+        reset.tap()
+        XCTAssertEqual(app.staticTexts["sky.fov"].label, "100°")
+        zoom.tap()
+        XCTAssertEqual(app.staticTexts["sky.fov"].label, "80°")
+        attachScreenshot("DEV07-Sky-Calculated")
+        let list = app.buttons["Solar System bodies"]
+        reveal(list, in: content)
+        XCTAssertTrue(list.isHittable)
+        list.tap()
+        let sun = app.buttons["sky.body.solar:sun"]
+        reveal(sun, in: content)
+        XCTAssertTrue(sun.isHittable)
+        sun.tap()
+        XCTAssertTrue(app.staticTexts["sky.solarSafety"].exists)
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        reveal(reset, in: content)
+        reset.tap()
+    }
+
+    @MainActor
+    func testDEV07ManualWithoutLocationAndRestoresZoom() {
+        let app = newApp(persistent: true)
+        app.launchArguments = ["-starry.locale", "en"]
+        app.launch()
+        app.buttons["tab.sky"].tap()
+        XCTAssertTrue(app.staticTexts["sky.context"].label.contains("latitude and longitude"))
+        XCTAssertFalse(app.buttons["Solar System bodies"].exists)
+        let zoom = app.buttons["sky.zoomOut"]
+        let content = app.scrollViews["page.content"]
+        let reset = app.buttons["sky.reset"]
+        reveal(reset, in: content)
+        reset.tap()
+        zoom.tap()
+        XCTAssertEqual(app.staticTexts["sky.fov"].label, "125°")
+        app.terminate()
+        app.launch()
+        app.buttons["tab.sky"].tap()
+        XCTAssertTrue(app.staticTexts["sky.fov"].waitForExistence(timeout: 6))
+        XCTAssertEqual(app.staticTexts["sky.fov"].label, "125°")
+        reveal(reset, in: content)
+        reset.tap()
+        XCTAssertEqual(app.staticTexts["sky.fov"].label, "100°")
+    }
+
+    @MainActor
+    func testDEV07NightSkyAndLargeTextHaveAccessibleControls() {
+        let app = newApp()
+        app.launchArguments = ["-starry.locale", "en", "-starry.design.theme", "nightRed",
+                               "--dev07-sky-preview", "-starry.direction.manual", "1|180|25",
+                               "-starry.design.gloves", "YES",
+                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        app.buttons["tab.sky"].tap()
+        let content = app.scrollViews["page.content"]
+        let zoom = app.buttons["sky.zoomOut"]
+        reveal(zoom, in: content)
+        XCTAssertTrue(zoom.isHittable)
+        XCTAssertEqual(zoom.label, "Zoom out")
+        XCTAssertGreaterThanOrEqual(zoom.frame.height, 56)
+        XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
+        attachScreenshot("DEV07-Sky-Night-Accessibility")
+    }
+
+    @MainActor
     func testDEV06SimulatorManualDirectionPersistsAndStaysProtected() {
         let app = newApp()
         app.launchArguments = ["-starry.locale", "en", "--dev01-banner", "--dev06-sensor-diagnostic"]
@@ -325,7 +401,14 @@ final class ShellTests: XCTestCase {
     private func reveal(_ element: XCUIElement, in scrollView: XCUIElement) {
         for _ in 0..<8 {
             if element.exists && element.isHittable && element.frame.maxY <= scrollView.frame.maxY { break }
-            scrollView.swipeUp()
+            if scrollView.descendants(matching: .any)["sky.map"].exists {
+                // Pan gestures own the chart. Use the surrounding scroll margin.
+                let bottom = scrollView.coordinate(withNormalizedOffset: CGVector(dx: 0.025, dy: 0.75))
+                let top = scrollView.coordinate(withNormalizedOffset: CGVector(dx: 0.025, dy: 0.25))
+                bottom.press(forDuration: 0.05, thenDragTo: top)
+            } else {
+                scrollView.swipeUp()
+            }
         }
     }
 

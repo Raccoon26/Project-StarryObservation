@@ -118,3 +118,13 @@ See [DEV-02 verification](DEV-02_VERIFICATION.md).
 | F06-02 | R01, R05–R09 | Localized native controls, stable physical axes with RTL, lifecycle and permission fallback. Existing navigation, imaging, SQLite and checkpoint regressions remain mandatory. |
 | F06-03 | R10, R11 | Protected Sky routes, no background tracking, scoped purpose strings and Release diagnostic exclusion. DEV-39 retains commerce and ad SDK gates. |
 | S06-01 | R02, R03, R11 | **PENDING**. DEV-09 and QA-02 verify absolute and relative direction on authorized iPhone hardware with an independent azimuth/inclination reference, interference, drift, latency and power. See [hardware protocol](SENSOR_ACCURACY.md#required-follow-up-s06-01). H00-01–12 keep their existing owners. |
+
+## DEV-07 sky traceability
+
+| Gate | Requirements | Evidence and ownership |
+|---|---|---|
+| S07-01 | R01/R02/R09/R10 | Native chart, gestures, independent controls, ad suppression, offline localization, accessibility, supported runtimes. [Verification](DEV-07_VERIFICATION.md) |
+| S07-02 | R02/R03/R11 | Product integration remains pending for lawfully redistributed stellar, constellation and other operating catalogs. DATA-01–08 retain their gates. [Catalog contract](DATA_INTEGRATION_CONTRACT.md) |
+| S07-03 | R02/R11 | CPU frame preparation and simulator evidence are recorded separately from physical 60 FPS, GPU, energy, latency and orientation performance. DEV-09, DEV-38 and QA-02/05 retain physical gates. [Benchmark](SKY_RENDERER_BENCHMARK.md) |
+
+R01–R11, 62 existing stages, H00-01–12 and S06-01 are preserved.

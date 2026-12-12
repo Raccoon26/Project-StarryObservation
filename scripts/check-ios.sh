@@ -65,10 +65,12 @@ for fixture in (b"--dev01-gallery", b"--dev01-banner", b"Banner layout fixture",
                 b"--dev03-language-preview", "Alle verfügbaren Anzeigesprachen durchsuchen".encode(),
                 b"--dev04-storage-smoke", b"DEV04-Fixture-", b"DEV04 synthetic observation",
                 b"--dev05-astronomy-diagnostic", b"DEV05 astronomy PASS",
-                b"--dev06-sensor-diagnostic", b"DEV06 sensor diagnostic"):
+                b"--dev06-sensor-diagnostic", b"DEV06 sensor diagnostic",
+                b"--dev07-sky-preview", b"--dev07-synthetic-sky", b"DEV07 preview", b"DEV07 synthetic sky",
+                b"--dev07-sky-performance"):
     if fixture in binary:
         raise SystemExit(f"Debug design fixture present in release binary: {fixture!r}")
-if any(path.suffix.lower() in {".sqlite", ".sqlite3", ".db", ".stack"} for path in app.rglob("*")):
+if any(path.suffix.lower() in {".sqlite", ".sqlite3", ".db", ".stack", ".csv", ".gz", ".fits"} for path in app.rglob("*")):
     raise SystemExit("Unexpected test/catalog database or checkpoint in Release")
 if any(path.name in {"solar-system.json", "stellar.json"} for path in app.rglob("*.json")):
     raise SystemExit("Unexpected astronomy reference fixture in Release")

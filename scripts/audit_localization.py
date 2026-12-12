@@ -236,7 +236,7 @@ def audit(args):
             r"\b(?:text|count|shortcut|input|directionValue|labeledValue|adjustment)\(\s*(?:key:\s*)?\.(\w+)",
             app_source))
         for typed_mapping in (RUNTIME / "AppLanguage.swift", APP / "DesignSystem/DesignTheme.swift",
-                              APP / "Sensors/DirectionControls.swift"):
+                              APP / "Sensors/DirectionControls.swift", APP / "Sky/SkyMapScreen.swift"):
             referenced.update(re.findall(r"case\s+\.\w+:\s*\.(\w+)", read_text(typed_mapping)))
         for key in [*plain, *plurals]:
             require(key in referenced, f"{key}: unused message key")

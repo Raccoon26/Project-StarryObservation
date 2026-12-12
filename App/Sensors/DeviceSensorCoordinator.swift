@@ -18,6 +18,8 @@ final class DeviceSensorCoordinator: NSObject, ObservableObject, @preconcurrency
     @Published private(set) var locationError = false
     @Published private(set) var motionError = false
     @Published private(set) var manualObserver: ObserverLocation?
+    @Published private(set) var deviceSkyObserver: ObserverLocation?
+    @Published private(set) var screen = ScreenOrientation.portrait
 
     private lazy var motion = CMMotionManager()
     private var location: CLLocationManager?
@@ -35,7 +37,6 @@ final class DeviceSensorCoordinator: NSObject, ObservableObject, @preconcurrency
     private var lastPublished: TimeInterval = 0
     private var calibration: DirectionCalibration?
     private var observerRevision = UUID()
-    private var screen = ScreenOrientation.portrait
     private var explicitCalibration = false
     private var deviceDeclination: Double?
     private var trueNorthUnavailable = false
@@ -204,6 +205,7 @@ final class DeviceSensorCoordinator: NSObject, ObservableObject, @preconcurrency
             location = nil
             lastHeading = nil
             lastLocationFix = nil
+            deviceSkyObserver = nil
             deviceDeclination = nil
             resetAlignment()
         }
@@ -357,6 +359,17 @@ final class DeviceSensorCoordinator: NSObject, ObservableObject, @preconcurrency
             resetAlignment()
         }
         lastLocationFix = latest
+        if let current = deviceSkyObserver,
+           let previous = current.measuredAt,
+           latest.timestamp.timeIntervalSince(previous) < 30 {
+            reconcileMotion()
+            return
+        }
+        let height = latest.ellipsoidalAltitude
+        let altitude = latest.verticalAccuracy > 0 && (-500...100_000).contains(height) ? height : 0
+        deviceSkyObserver = try? ObserverLocation(latitudeDegrees: latest.coordinate.latitude,
+            longitudeDegrees: latest.coordinate.longitude, ellipsoidalHeightMeters: altitude, source: .device,
+            horizontalAccuracyMeters: latest.horizontalAccuracy, measuredAt: latest.timestamp)
         reconcileMotion()
     }
 
