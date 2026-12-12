@@ -23,7 +23,7 @@ The chart keeps the approved navy/purple palette, direction marks, selected-obje
 | R04 | User DB v3, private storage, favorites and backup work remain under existing owners. |
 | R05–R07 | Existing camera, workflow, image stack, checkpoints and Photos contracts preserved. |
 | R08 | Geometry is explicitly calculated and never describes detection. Existing scientific pipeline and future solver rights preserved. |
-| R09 | Japanese default and five installed locales retained. New map text is mechanically validated; native and scientific editorial gates remain. |
+| R09 | Japanese default and five installed locales retained. New map text passed mechanical validation. Native-language and scientific editorial reviews remain open. |
 | R10 | The Sky root remains protected without an ad or purchase action. Existing banner and ownership policies preserved. |
 | R11 | Minimum OS 18.0, release packaging and independent source guarantees checked through the assigned gates. |
 
