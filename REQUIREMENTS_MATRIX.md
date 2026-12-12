@@ -118,3 +118,16 @@ See [DEV-02 verification](DEV-02_VERIFICATION.md).
 | F06-02 | R01, R05–R09 | Localized native controls, stable physical axes with RTL, lifecycle and permission fallback. Existing navigation, imaging, SQLite and checkpoint regressions remain mandatory. |
 | F06-03 | R10, R11 | Protected Sky routes, no background tracking, scoped purpose strings and Release diagnostic exclusion. DEV-39 retains commerce and ad SDK gates. |
 | S06-01 | R02, R03, R11 | **PENDING**. DEV-09 and QA-02 verify absolute and relative direction on authorized iPhone hardware with an independent azimuth/inclination reference, interference, drift, latency and power. See [hardware protocol](SENSOR_ACCURACY.md#required-follow-up-s06-01). H00-01–12 keep their existing owners. |
+
+## DATA-01 traceability
+
+| Gate | Evidence and owner | State |
+|---|---|---|
+| D01-01 (R02, R03, R11) | Commercial stellar field grants, exact licensed pin and astrometric discrepancy adjudication. DATA-01/02. | OPEN |
+| D01-02 (R02, R03, R11) | Official 88 constellation names, lawful numerical topology, epoch and point-in-region verification. DATA-01/03. | OPEN |
+| D01-03 (R02, R03, R11) | OpenNGC field rights, DSO type and group/component review, Messier ambiguity and versioned crosswalk. DATA-04. | OPEN |
+| D01-04 (R02, R03, R11) | Exact operating orbit/event source, attribution, offline lifetime and stale failure. DATA-05. | OPEN |
+| D01-05 (R02, R03, R08, R09, R11) | Asset grants, localized credit and science review, aliases and solver input rights. DATA-06–08. | OPEN |
+| D01-06 (R02–R04, R10, R11) | Source and field approval, reviewed identity, trusted manifest and independent validation before Store delivery or catalog activation. QA-02/05 and release. | OPEN |
+
+The [stage review](DATA-01_VERIFICATION.md#requirements-review) covers all eleven requirements. The numerical and licensing gates above are independent of H00-01–12 and S06-01.

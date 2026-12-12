@@ -40,3 +40,7 @@ The C-backed engine computes solar-system positions, stellar directions and boun
 Debug launch argument `--dev05-astronomy-diagnostic` shows a public Tokyo reference and streams a synthetic workload away from the UI. For repeatable host timing run `swift run -c release --scratch-path /tmp/starry-astronomy-build AstronomyBenchmark`.
 
 DEV-06 documents [device orientation](SENSOR_ARCHITECTURE.md) and [manual direction and calibration](SENSOR_CALIBRATION.md). [Verification](DEV-06_VERIFICATION.md) tracks the platform-independent sensor tests and physical direction acceptance.
+
+### Catalog source review
+
+[DATA-01](DATA-01_VERIFICATION.md) records pinned HYG and OpenNGC audits, offline import validation and pending source admission gates. `python3 -B scripts/catalog_import.py registry` validates the [source registry](data/SOURCE_REGISTRY.json) without downloads. Scientific catalog distribution begins after rights and quality approval in the assigned stages.

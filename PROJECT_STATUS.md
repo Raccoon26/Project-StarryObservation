@@ -10,7 +10,8 @@
 | DEV-04 | COMPLETE on verified merge of PR #5 | Independent SQLite, protected files and migrations pass local and exact iOS 18.0 verification. Stage acceptance requires the final Foundation checks and verified merge. [DEV-04 evidence](DEV-04_VERIFICATION.md) |
 | DEV-05 | COMPLETE on verified merge of PR #6 | Offline solar-system and stellar engine passed independent accuracy budgets and the exact iOS 18.0 regression. iPhone execution remains unverified. [DEV-05 evidence](DEV-05_VERIFICATION.md) |
 | DEV-06 | COMPLETE on verified merge of PR #7 | Portable sensor and manual-direction basis with exact iOS 18.0 software verification. Physical direction gate S06-01 remains pending in DEV-09 and QA-02. [DEV-06 evidence](DEV-06_VERIFICATION.md) |
-| DEV-07–39 / DATA-01–08 / QA-01–05 / RELEASE-01–03 | NOT_STARTED | Roadmap intact. No production observation, camera, catalog, language, accessibility, monetization or distribution capability declared complete. |
+| DATA-01 | PARTIAL | Reproducible offline validation and a source registry are implemented. Production field grants for the stellar catalog and redistribution rights and topology for constellation boundaries remain open. [Verification](DATA-01_VERIFICATION.md) |
+| DEV-07–39 / DATA-02–08 / QA-01–05 / RELEASE-01–03 | NOT_STARTED | Roadmap intact. No production observation, camera, catalog, language, accessibility, monetization or distribution capability declared complete. |
 
 DEV-00 baseline `fc1cc2b` from `origin/main`. Work branch `dev/dev-00-foundation`. [PR #1](https://github.com/Raccoon26/Project-StarryObservation/pull/1) records that stage's published commits and merge. See [traceability](REQUIREMENTS_MATRIX.md#dev-00-audit), [design evidence](DESIGN_AUDIT.md), [camera procedure](CAMERA_CAPABILITY_MATRIX.md), [technical details](TECHNICAL_FEASIBILITY.md), and [candidate licenses](DEPENDENCY_LICENSES.md). Japanese is the shell default. The other four locale resources cover the shell and await native-language and scientific review. The DEV-00 build used provisional iOS 16 deployment and newer runtimes. No production SDK, account, backend, tracking, ads, payment or App Store configuration was introduced.
 
@@ -80,3 +81,7 @@ The user approved iOS 18.0 for the app and its UI tests in DEV-02R. The standalo
 ## DEV-04 local storage
 
 The baseline is the DEV-03 merge at `09b1ba21a3e9b0bb2646cfb469a1a93ba3a9fab6`. The catalog and user DB have separate schema identities and lifecycles. The local foundation includes typed SQLite access, migration snapshots, private file protection and reconciliation, a storage budget and session-owned v1 A/B recovery. Device storage replay passed on iPhone 13 Pro Max, and exact iOS 18.0 passed all 19 UI tests. DEV-05 keeps its separate astronomy-engine scope. [Verification and remaining gates](DEV-04_VERIFICATION.md) · [PR #5](https://github.com/Raccoon26/Project-StarryObservation/pull/5)
+
+## DATA-01 source audit
+
+Baseline DEV-06 merge `2c53096548fe8404cf1ee85b8a9e9e82a6337b5d`. The audit reviewed 30 source scopes and verified exact HYG 4.4 and OpenNGC v20260501 bytes. Offline validation preserves catalog v1, user DB v3 and all previous release and sensor gates. Stellar distribution rights and exact constellation geometry permissions and representation block acceptance. See commands, evidence and downstream owners in [DATA-01 verification](DATA-01_VERIFICATION.md).

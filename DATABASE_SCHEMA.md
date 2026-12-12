@@ -27,3 +27,7 @@ Observation create/read/update/delete, favorite mutations and queries, session r
 ## Version evolution
 
 The DB and checkpoint format versions are separate. Changes to IDs, meaning, coordinate/unit definitions or provenance require a documented schema/data release and reviewed migration before shipping. Restore a snapshot only through the explicit recovery procedure. Previous versions and intermediate fixtures stay outside the production bundle. [Migration policy](DATA_MIGRATION_POLICY.md)
+
+## DATA-01 field compatibility
+
+The [schema crosswalk](DATA_SCHEMA_VALIDATION.md) records how HYG and OpenNGC fields fit v1 and tracks held fields. Constellation region and vertex topology require a versioned catalog schema change in DATA-03. Extended measurements, representation precision and additional passbands require explicit review. User v3 and catalog v1 DDL remain unchanged.

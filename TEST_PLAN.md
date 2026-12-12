@@ -77,3 +77,7 @@ Run `python3 scripts/audit_astronomy.py`, `sh scripts/check-foundation.sh` and `
 Run `swift test --filter Orientation` for known-axis quaternion math, reference and quality policy, manual alignment, bounded filtering and discarded generations. Run `SensorBenchmark` in optimized mode for synthetic latency and memory. Use the ordinary UI suite and exact iOS 18.0 runner for actual platform capability fallback, manual controls, protection and relaunch. Compact RTL and Dynamic Type additionally exercise the fixed physical sign.
 
 For S06-01, DEV-09 and QA-02 use the separate [physical direction protocol](SENSOR_ACCURACY.md#required-follow-up-s06-01). Track DEV-11 optical accuracy and DEV-38 power and sustained resource measurements separately. Existing H00-01–12 remain required.
+
+## DATA-01 source and import checks
+
+Run `python3 -B scripts/catalog_import.py registry` and `python3 -B -m unittest discover -s Tests/DataImport` off-network. CI uses repository-owned synthetic fixtures. For candidate snapshots acquired separately, run the [raw audit command](DATA_IMPORT_ARCHITECTURE.md) and compare its aggregate receipt, raw byte pins, field and collision diagnostics. Production verification requires an independently trusted manifest digest and the exact catalog v1 compatibility checks. [Stage evidence](DATA-01_VERIFICATION.md)
