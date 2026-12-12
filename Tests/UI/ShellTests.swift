@@ -824,8 +824,10 @@ extension ShellTests {
         query.typeText("Sun\n")
         let scroll = app.scrollViews["page.content"]
         let sun = app.buttons["search.result.solar:sun"]
-        XCTAssertTrue(sun.waitForExistence(timeout: 8))
+        XCTAssertEqual(query.value as? String, "Sun")
+        // At XXXL on a compact screen SwiftUI materializes the row when it enters the viewport.
         reveal(sun, in: scroll)
+        XCTAssertTrue(sun.waitForExistence(timeout: 8))
         XCTAssertGreaterThanOrEqual(sun.frame.height, 56)
         XCTAssertFalse(app.staticTexts["fixture.banner"].exists)
         attachScreenshot("DEV08-Search-Night-RTL-XXXL")

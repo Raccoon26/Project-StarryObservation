@@ -13,6 +13,10 @@ Baseline `212066f9b8df5e6de5257ac7b5cf4437c142370e`. Work branch `dev/dev-08-sea
 
 Reproduce Foundation with `sh scripts/check-foundation.sh`. Latest and exact-floor UI and Release use `sh scripts/check-ios.sh`. The hosted floor checks ARM iOS **18.0 (22A3351)** specifically and then executes the full inherited and new UI suite. Review the branch's [exact-floor workflow](https://github.com/Raccoon26/Project-StarryObservation/actions/workflows/dev08-floor.yml) and [Foundation workflow](https://github.com/Raccoon26/Project-StarryObservation/actions/workflows/foundation.yml). iOS simulator SQLite capability is also emitted by the existing isolated DEV-04 storage test. No physical iPhone discovery, signing or performance test took place. [Search measurements](SEARCH_BENCHMARK.md)
 
+## Local verification
+
+Apple Silicon macOS 27.0 with Xcode 27.2. Foundation passed 104 Swift cases (38 XCTest and 66 Swift Testing), seven localization audit cases, design PNG/tokens, twelve H00 gate references, SQLite interruption recovery, and the pinned Astronomy Engine notice/reference checks. Seven search/storage tests also passed in a process sandbox with all networking denied. The unsigned app declares iOS 18.0 in Info.plist and Mach-O, with five locales and no external catalog or fixtures. Three focused iPhone 17e UI cases passed on iOS 27.2. The compact iPhone SE at RTL, maximum text and glove sizing exposed a test-order issue. A lazy result row only enters the accessibility hierarchy after scrolling, so the scenario now scrolls before checking the same result, tap target and solar warning.
+
 ## Requirements audit
 
 | ID | DEV-08 coverage and inherited verification |
