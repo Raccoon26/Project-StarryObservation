@@ -8,36 +8,36 @@ Drafts are AI-assisted and available only to explicit Debug preview launches. Sc
 
 | Locale | Autonym | Shell keys | Resource | Mechanical | Editorial | Science | Product release |
 |---|---|---:|---|---|---|---|---|
-| ja | 日本語 | 45/45 (100.0%) | installed | AUTOMATED_VALIDATED | REVIEW_PENDING | MISSING | PENDING |
-| ko | 한국어 | 45/45 (100.0%) | installed | AUTOMATED_VALIDATED | REVIEW_PENDING | MISSING | PENDING |
-| en | English | 45/45 (100.0%) | installed | AUTOMATED_VALIDATED | REVIEW_PENDING | MISSING | PENDING |
-| zh-Hans | 简体中文 | 45/45 (100.0%) | installed | AUTOMATED_VALIDATED | REVIEW_PENDING | MISSING | PENDING |
-| zh-Hant | 繁體中文 | 45/45 (100.0%) | installed | AUTOMATED_VALIDATED | REVIEW_PENDING | MISSING | PENDING |
-| es | Español | 14/45 (31.1%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
-| fr | Français | 13/45 (28.9%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
-| de | Deutsch | 42/45 (93.3%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
-| it | Italiano | 0/45 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
-| pt | Português | 13/45 (28.9%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
-| ru | Русский | 14/45 (31.1%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
-| ar | العربية | 42/45 (93.3%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
-| hi | हिन्दी | 13/45 (28.9%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
-| id | Bahasa Indonesia | 0/45 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
-| vi | Tiếng Việt | 0/45 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
-| th | ไทย | 13/45 (28.9%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
-| tr | Türkçe | 0/45 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
-| nl | Nederlands | 0/45 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
-| pl | Polski | 0/45 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
-| sv | Svenska | 0/45 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
-| da | Dansk | 0/45 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
-| nb | Norsk bokmål | 0/45 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
-| fi | Suomi | 0/45 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
-| cs | Čeština | 0/45 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
-| uk | Українська | 0/45 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
-| ro | Română | 0/45 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
-| el | Ελληνικά | 0/45 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
-| he | עברית | 13/45 (28.9%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
-| ms | Bahasa Melayu | 0/45 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
-| fil | Filipino | 0/45 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
-| hu | Magyar | 0/45 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
-| bn | বাংলা | 13/45 (28.9%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
-| fa | فارسی | 13/45 (28.9%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
+| ja | 日本語 | 87/87 (100.0%) | installed | AUTOMATED_VALIDATED | REVIEW_PENDING | MISSING | PENDING |
+| ko | 한국어 | 87/87 (100.0%) | installed | AUTOMATED_VALIDATED | REVIEW_PENDING | MISSING | PENDING |
+| en | English | 87/87 (100.0%) | installed | AUTOMATED_VALIDATED | REVIEW_PENDING | MISSING | PENDING |
+| zh-Hans | 简体中文 | 87/87 (100.0%) | installed | AUTOMATED_VALIDATED | REVIEW_PENDING | MISSING | PENDING |
+| zh-Hant | 繁體中文 | 87/87 (100.0%) | installed | AUTOMATED_VALIDATED | REVIEW_PENDING | MISSING | PENDING |
+| es | Español | 14/87 (16.1%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
+| fr | Français | 13/87 (14.9%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
+| de | Deutsch | 42/87 (48.3%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
+| it | Italiano | 0/87 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
+| pt | Português | 13/87 (14.9%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
+| ru | Русский | 14/87 (16.1%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
+| ar | العربية | 42/87 (48.3%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
+| hi | हिन्दी | 13/87 (14.9%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
+| id | Bahasa Indonesia | 0/87 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
+| vi | Tiếng Việt | 0/87 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
+| th | ไทย | 13/87 (14.9%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
+| tr | Türkçe | 0/87 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
+| nl | Nederlands | 0/87 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
+| pl | Polski | 0/87 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
+| sv | Svenska | 0/87 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
+| da | Dansk | 0/87 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
+| nb | Norsk bokmål | 0/87 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
+| fi | Suomi | 0/87 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
+| cs | Čeština | 0/87 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
+| uk | Українська | 0/87 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
+| ro | Română | 0/87 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
+| el | Ελληνικά | 0/87 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
+| he | עברית | 13/87 (14.9%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
+| ms | Bahasa Melayu | 0/87 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
+| fil | Filipino | 0/87 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
+| hu | Magyar | 0/87 (0.0%) | none | MISSING | MISSING | MISSING | PENDING |
+| bn | বাংলা | 13/87 (14.9%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |
+| fa | فارسی | 13/87 (14.9%) | debugDraft | AUTOMATED_VALIDATED | DRAFT | MISSING | PENDING |

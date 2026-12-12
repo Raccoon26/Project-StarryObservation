@@ -16,6 +16,8 @@ GENERATED = ROOT / "Core/Localization/Localization.generated.swift"
 PREVIEWS = RUNTIME / "LocalizationPreviews.generated.swift"
 COVERAGE = ROOT / "TRANSLATION_COVERAGE.md"
 SHELL = ["ja", "ko", "en", "zh-Hans", "zh-Hant"]
+SYSTEM_KEYS = {"CFBundleDisplayName", "NSCameraUsageDescription",
+               "NSLocationWhenInUseUsageDescription", "NSMotionUsageDescription"}
 STATES = {"MISSING", "DRAFT", "AUTOMATED_VALIDATED", "REVIEW_PENDING", "REVIEWED"}
 FORMS = {"other": {"other"}, "one": {"one", "other"},
          "arabic": {"zero", "one", "two", "few", "many", "other"},
@@ -191,7 +193,7 @@ def build_coverage(manifest, plain, plurals, actual, drafts):
              "",
              "| Locale | Autonym | Shell keys | Resource | Mechanical | Editorial | Science | Product release |",
              "|---|---|---:|---|---|---|---|---|"]
-    total=len(plain)+len(plurals)+2
+    total=len(plain)+len(plurals)+len(SYSTEM_KEYS)
     for e in manifest["locales"]:
         tag=e["id"]
         table = actual.get(tag, drafts.get(tag, {}))
@@ -201,7 +203,7 @@ def build_coverage(manifest, plain, plurals, actual, drafts):
             if forms and all(item["key"]+"."+form in table for form in forms):
                 complete+=1
         if tag in actual:
-            complete+=2
+            complete+=len(SYSTEM_KEYS)
         coverage=f"{complete}/{total} ({complete * 100 / total:.1f}%)"
         mechanical="AUTOMATED_VALIDATED" if e["resource"]!="none" else "MISSING"
         lines.append(f"| {tag} | {e['autonym']} | {coverage} | {e['resource']} | {mechanical} | {e['review']} | {e['science']} | {'READY' if e['releaseReady'] else 'PENDING'} |")
@@ -230,8 +232,11 @@ def audit(args):
     require(set(drafts) == {e["id"] for e in manifest["locales"] if e["resource"]=="debugDraft"}, "draft registry differs from files")
     if not args.write:
         app_source = "\n".join(read_text(p) for p in APP.rglob("*.swift") if p != PREVIEWS)
-        referenced = set(re.findall(r"\b(?:text|count|shortcut)\(\s*\.(\w+)", app_source))
-        for typed_mapping in (RUNTIME / "AppLanguage.swift", APP / "DesignSystem/DesignTheme.swift"):
+        referenced = set(re.findall(
+            r"\b(?:text|count|shortcut|input|directionValue|labeledValue|adjustment)\(\s*(?:key:\s*)?\.(\w+)",
+            app_source))
+        for typed_mapping in (RUNTIME / "AppLanguage.swift", APP / "DesignSystem/DesignTheme.swift",
+                              APP / "Sensors/DirectionControls.swift"):
             referenced.update(re.findall(r"case\s+\.\w+:\s*\.(\w+)", read_text(typed_mapping)))
         for key in [*plain, *plurals]:
             require(key in referenced, f"{key}: unused message key")
@@ -241,7 +246,7 @@ def audit(args):
         if tag in installed:
             actual[tag]=strings(RUNTIME/(tag+".lproj")/"Localizable.strings")
             info[tag]=strings(RUNTIME/(tag+".lproj")/"InfoPlist.strings")
-            require(set(info[tag]) == {"CFBundleDisplayName","NSCameraUsageDescription"}, f"{tag}: incomplete InfoPlist strings")
+            require(set(info[tag]) == SYSTEM_KEYS, f"{tag}: incomplete InfoPlist strings")
             check_values(info[tag], plain, plurals)
             require(set(actual[tag]) == expected, f"{tag}: missing {expected-set(actual[tag])}; extra {set(actual[tag])-expected}")
             check_values(actual[tag], plain, plurals)

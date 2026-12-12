@@ -71,3 +71,9 @@ Run the three synthetic scenarios using `python3 scripts/benchmark_storage.py sm
 ## DEV-05 astronomy
 
 Run `python3 scripts/audit_astronomy.py`, `sh scripts/check-foundation.sh` and `sh scripts/check-ios.sh`. The astronomy tests compare per-body ray distance to independent Horizons data spanning 12 public/synthetic sites, and compare JPL geometric contacts, USNO Moon phases/seasons, and ESA HIP2/ERFA stellar and time results. Explicitly test time and longitude discontinuities, undefined azimuth, polar events, safe catalog interpretation, immutable context use and cancellation. The Debug route checks Sun/Moon position and a large off-main stream. The Release audit requires the MIT notice and fixture exclusion. Report current and exact iOS 18.0 results and the physical device separately. [Stage evidence](DEV-05_VERIFICATION.md)
+
+## DEV-06 direction software and physical evidence
+
+Run `swift test --filter Orientation` for known-axis quaternion math, reference and quality policy, manual alignment, bounded filtering and discarded generations. Run `SensorBenchmark` in optimized mode for synthetic latency and memory. Use the ordinary UI suite and exact iOS 18.0 runner for actual platform capability fallback, manual controls, protection and relaunch. Compact RTL and Dynamic Type additionally exercise the fixed physical sign.
+
+For S06-01, DEV-09 and QA-02 use the separate [physical direction protocol](SENSOR_ACCURACY.md#required-follow-up-s06-01). Track DEV-11 optical accuracy and DEV-38 power and sustained resource measurements separately. Existing H00-01–12 remain required.

@@ -38,3 +38,5 @@ DEV-04 introduces the read-only [catalog and independent user database](DATABASE
 The C-backed engine computes solar-system positions, stellar directions and bounded events without external downloads. [Architecture](ASTRONOMY_ARCHITECTURE.md) · [Independent accuracy](EPHEMERIS_VALIDATION.md) · [DEV-05 verification](DEV-05_VERIFICATION.md)
 
 Debug launch argument `--dev05-astronomy-diagnostic` shows a public Tokyo reference and streams a synthetic workload away from the UI. For repeatable host timing run `swift run -c release --scratch-path /tmp/starry-astronomy-build AstronomyBenchmark`.
+
+DEV-06 documents [device orientation](SENSOR_ARCHITECTURE.md) and [manual direction and calibration](SENSOR_CALIBRATION.md). [Verification](DEV-06_VERIFICATION.md) tracks the platform-independent sensor tests and physical direction acceptance.

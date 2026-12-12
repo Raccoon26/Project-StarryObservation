@@ -37,6 +37,14 @@ checks = (
     (info.get("NSCameraUsageDescription") != "カメラが対応する撮影設定と出力サイズを確認します。",
      "diagnostic camera permission text present in release"),
     (privacy.get("NSPrivacyTracking") is False, "unexpected privacy tracking declaration"),
+    (privacy.get("NSPrivacyCollectedDataTypes") == [], "unexpected off-device data collection declaration"),
+    (info.get("NSLocationWhenInUseUsageDescription") and info.get("NSMotionUsageDescription"),
+     "missing contextual motion or location purpose string"),
+    (not info.get("NSLocationAlwaysAndWhenInUseUsageDescription")
+     and not info.get("NSLocationAlwaysUsageDescription")
+     and "location" not in info.get("UIBackgroundModes", []), "unexpected always/background location"),
+    ("35F9.1" in reasons.get("NSPrivacyAccessedAPICategorySystemBootTime", []),
+     "missing reason for sensor sample age measurement"),
     ("C617.1" in reasons.get("NSPrivacyAccessedAPICategoryFileTimestamp", []),
      "missing reason for private checkpoint metadata"),
     ("E174.1" in reasons.get("NSPrivacyAccessedAPICategoryDiskSpace", []),
@@ -56,7 +64,8 @@ for fixture in (b"--dev01-gallery", b"--dev01-banner", b"Banner layout fixture",
                 b"--dev02-routes", b"STARRY_NAVIGATION_TEST_KEY", b"Navigation test fixture",
                 b"--dev03-language-preview", "Alle verfügbaren Anzeigesprachen durchsuchen".encode(),
                 b"--dev04-storage-smoke", b"DEV04-Fixture-", b"DEV04 synthetic observation",
-                b"--dev05-astronomy-diagnostic", b"DEV05 astronomy PASS"):
+                b"--dev05-astronomy-diagnostic", b"DEV05 astronomy PASS",
+                b"--dev06-sensor-diagnostic", b"DEV06 sensor diagnostic"):
     if fixture in binary:
         raise SystemExit(f"Debug design fixture present in release binary: {fixture!r}")
 if any(path.suffix.lower() in {".sqlite", ".sqlite3", ".db", ".stack"} for path in app.rglob("*")):
